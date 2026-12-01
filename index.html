@@ -450,6 +450,10 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .dlg.open .sn-door.l{transform:rotateY(-105deg)}.dlg.open .sn-door.r{transform:rotateY(105deg)}
 .sn-tip{margin:6px 0 0;text-align:center;font-size:12px;color:#b39aa6}
 @media (prefers-reduced-motion:reduce){.sn-door{transition:none}.sn-item.hop img{animation:none}}
+/* 지난주 두더지 기록 */
+#moleDlg{width:min(320px,92vw)}.mo-t{margin:4px 0 0;text-align:center;font-size:12px;color:#b39aa6}.mo-board{display:grid;gap:8px;margin:10px 0}
+.mo-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:3px solid #f2c1d0;border-radius:10px;background:#fff7fa;font-size:14px;color:#4a3a42}.mo-row b{font-size:20px}.mo-row i{font-style:normal;margin-right:6px}.mo-row.win{background:#fff3c4;border-color:#e2c56f}
+.mo-msg{margin:0;text-align:center;font-size:13px;color:#7a5a68}
 /* 냉장고 */
 #frDlg{width:min(340px,92vw)}#frDlg .sn-cab{height:206px;background:#dfe8f0;border-color:#a9bccd;box-shadow:inset 0 6px 0 #c9d6e2}
 #frDlg .sn-in{display:grid;grid-template-columns:repeat(2,1fr);align-items:end;justify-items:center;padding:8px 10px 14px;background:linear-gradient(#f4fbff 100%);padding-bottom:12px}
@@ -610,6 +614,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="dlg-h"><h2 id="plTitle"><span class="pixt">PLANT</span><span class="memo-sub">우리 하트 화분</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
   <div class="pl-stage"><img id="plImg" alt=""><p id="plName"></p><div class="pl-bar"><i id="plBar"></i></div><p class="pl-next" id="plNext"></p></div>
   <p class="pl-today" id="plToday"></p>
+  <p class="pl-today" id="plPrev" hidden></p>
   <div class="fd-btns"><button class="solid" id="plWater">물 주기</button></div>
 </dialog>
 <dialog class="dlg" id="foodDlg" aria-labelledby="fdTitle">
@@ -630,6 +635,13 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   </div>
   <p class="fc-hint" id="fcHint">쿠키를 눌러서 열어 보세요.</p>
   <ul class="fc-luck" id="fcLuck" hidden></ul>
+</dialog>
+<dialog class="dlg" id="moleDlg" aria-labelledby="moTitle">
+  <div class="dlg-h"><h2 id="moTitle"><span class="pixt">LAST WEEK</span><span class="memo-sub" id="moRange">지난주 두더지 잡기</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <p class="mo-t">지난주 최고 기록이에요</p>
+  <div class="mo-board"><div class="mo-row" id="moJ"><span>주훈</span><span><i></i><b>0점</b></span></div><div class="mo-row" id="moG"><span>건호</span><span><i></i><b>0점</b></span></div></div>
+  <p class="mo-msg" id="moMsg" role="status"></p>
+  <div class="fd-btns"><button class="solid" id="moOk" data-close>확인</button></div>
 </dialog>
 <dialog class="dlg" id="gameDlg" aria-labelledby="gmTitle">
   <div class="dlg-h"><h2 id="gmTitle"><span class="pixt">GAME</span><span class="memo-sub">두더지 잡기</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
@@ -952,12 +964,18 @@ const PLANT_SPR=[
   {rows:[".kkk.kkk.","kGGgkgggk","kGggggggk","kgggggggk",".kgggggk.","..kgggk..","...kgk...","....k...."],pal:PLANT_PAL,stem:2,name:'하트 나무'},
   {rows:[".kfk.kFk.","kGFgkgfgk","kGggfgggk","kfggggFgk",".kgFggfk.","..kgggk..","...kgk...","....k...."],pal:PLANT_PAL,stem:2,name:'꽃 핀 하트 나무'}];
 const DOOR_ON=()=>true;
-function plantSeason(){const m=new Date().getMonth()+1;return m>=3&&m<=5?'spring':m<=8&&m>=6?'summer':m>=9&&m<=11?'autumn':'winter';}
+function plantSeason(m=new Date().getMonth()+1){return m>=3&&m<=5?'spring':m<=8&&m>=6?'summer':m>=9&&m<=11?'autumn':'winter';}
 const SEASON={spring:{n:'봄 벚꽃 하트 나무',pal:{k:'#c97a92',g:'#ffc2d2',G:'#ffe3ec',f:'#ff9fb6',F:'#ffffff'}},summer:{n:'여름 초록 하트 나무',pal:{k:'#4f9a5c',g:'#62b56c',G:'#a8e3a0',f:'#ffd25a',F:'#ff9fb6'}},
   autumn:{n:'가을 단풍 하트 나무',pal:{k:'#b0603a',g:'#f2a05a',G:'#ffd08a',f:'#e0603a',F:'#ffe08a'}},winter:{n:'겨울 눈꽃 하트 나무',pal:{k:'#6a8a9a',g:'#9fc9b0',G:'#ffffff',f:'#ffffff',F:'#d6ecff'}}};
 const plantPal=st=>st===3?SEASON[plantSeason()].pal:PLANT_SPR[st].pal;
 const plantName=st=>st===3?SEASON[plantSeason()].n:PLANT_SPR[st].name;
-function plantStage(){const p=(JSON.parse(localStorage.getItem('mr-plant')||'{}').pts)||0;return p>=9?3:p>=5?2:p>=2?1:0;}
+const PLANT_RESET='reset-1';   // ← 하트 화분을 지금 당장 처음부터 다시 키우고 싶을 때 'reset-2'처럼 번호를 바꿔서 올리세요 (모든 기기에서 한 번씩 새싹으로 돌아가요)
+const PLANT_NEED=[3,9,18];      // 이번 달 물 준 횟수가 3번 → 떡잎, 9번 → 하트 나무, 18번 → 계절 나무
+const stageOf=p=>p>=PLANT_NEED[2]?3:p>=PLANT_NEED[1]?2:p>=PLANT_NEED[0]?1:0;
+function plantMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function plantStage(){let pl={};try{pl=JSON.parse(localStorage.getItem('mr-plant')||'{}')||{};}catch(e){}
+  const stale=Object.keys(pl).length&&pl._r!==PLANT_RESET;   // 강제 초기화 번호가 다르면 0부터
+  return stale||pl.m!==plantMonth()?0:stageOf(pl.pts||0);}
 function walls(){
   quad(P(-.3,10,0),P(14,10,0),P(14,10,-6),P(-.3,10,-6),'#f2c2d1',WO);
   quad(P(14,10,0),P(14,-.3,0),P(14,-.3,-6),P(14,10,-6),'#e9adc0',WO);
@@ -1936,7 +1954,7 @@ giftDlg.addEventListener('close',()=>{if(!giftAck&&ls.get('mr-user','')==='geonh
 function showStep(n){if(giftDlg.open){giftAck=true;giftDlg.close();}login.hidden=false;app.hidden=true;step1.hidden=n!==1;step2.hidden=n!==2;
   if(n===1){const acct=ls.get('mr-acct',null);msg('공동 아이디(영문·숫자)와 비밀번호로 로그인해요.');lgId.value=acct?.id||'';(acct?lgPw:lgId).focus();}
   else{msg('');step2.querySelector('button').focus();}}
-function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;if(typeof drawComments==='function')drawComments();maybeGift(u);}
+function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);}
 document.querySelectorAll('.lg-who button').forEach(b=>{drawMinimi(b.querySelector('canvas'),CHARS.find(c=>c.id===b.dataset.u));b.onclick=()=>enter(b.dataset.u);});
 document.getElementById('lgForm').onsubmit=async e=>{e.preventDefault();const id=lgId.value.trim().toLowerCase(),p=lgPw.value;
   if(!id){msg('아이디를 적어 주세요.',true);lgId.focus();return;}if(!p){msg('비밀번호를 적어 주세요.',true);lgPw.focus();return;}
@@ -1946,7 +1964,7 @@ document.getElementById('lgForm').onsubmit=async e=>{e.preventDefault();const id
   let err=null;try{const r=await SB.auth.signInWithPassword({email:id+ACCT_DOMAIN,password:p});err=r.error;}catch(x){err=x;}
   if(err){msg(/fetch|network/i.test(err.message||'')?'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.':'아이디 또는 비밀번호가 맞지 않아요.',true);lgPw.select();return;}
   ls.set('mr-acct',{id});lgPw.value='';ls.set('mr-session',true);
-  const changed=await pullAll();syncMedia();subscribe();
+  const changed=await pullAll();molePullDone=true;syncMedia();subscribe();
   if(changed){reloadOnce();return;}
   migrateAnni(true);showStep(2);};
 document.getElementById('switchBtn').onclick=()=>{ls.set('mr-user','');showStep(2);};
@@ -2105,9 +2123,9 @@ const syncMedia=()=>{syncAlbum();syncMusic();};
 
 /* 페이지를 열 때: 로그인이 살아 있으면 서버 내용을 받아 오고 실시간 구독 시작 */
 if(SB)SB.auth.getSession().then(({data})=>{
-  if(!data||!data.session){if(navigator.onLine&&ls.get('mr-session',false)){ls.set('mr-session',false);ls.set('mr-user','');showStep(1);}return;}
-  pullAll().then(c=>{if(c)scheduleReload();else migrateAnni(true);});syncMedia();subscribe();
-}).catch(()=>{});
+  if(!data||!data.session){molePullDone=true;if(navigator.onLine&&ls.get('mr-session',false)){ls.set('mr-session',false);ls.set('mr-user','');showStep(1);}return;}
+  pullAll().then(c=>{if(c)scheduleReload();else migrateAnni(true);}).finally(()=>{molePullDone=true;});syncMedia();subscribe();
+}).catch(()=>{molePullDone=true;});
 
 /* ---------- 컴퓨터: 두더지 잡기 ---------- */
 const MOLE=["...kkkkkk...","..kbbbbbbk..",".kbbbbbbbbk.",".kbebbbbebk.",".kbbbppbbbk.","kbcbbwwbbcbk","kbbbbbbbbbbk","kpbbbbbbbbpk","kbbbbbbbbbbk","kkkkkkkkkkkk"];
@@ -2124,8 +2142,33 @@ function swingAt(x,y){const r=gmField.getBoundingClientRect();hammer.style.left=
 gmField.addEventListener('pointerdown',e=>{if(!gm.on)return;swingAt(e.clientX,e.clientY);const h=holes.find(h=>h.el.contains(e.target));squeak(!!(h&&h.up));});
 const holes=[];for(let i=0;i<9;i++){const b=document.createElement('button');b.className='gm-hole';b.type='button';b.setAttribute('aria-label',`${i+1}번 구멍`);b.innerHTML='<img alt="">';gmField.appendChild(b);holes.push({el:b,up:false,gold:false,until:0});}
 let gm={on:false,score:0,end:0,next:0,timer:0};
-const bestOf=()=>ls.get('mr-mole',{});
-function drawBest(){const b=bestOf();document.getElementById('gmBest').textContent=`최고 기록  주훈 ${b.juhun||0}점 · 건호 ${b.geonho||0}점`;}
+// 점수는 매주 월요일 0시 0분에 초기화: 기록에 '그 주 월요일 날짜'를 같이 저장해 두고, 주가 바뀌면 비워요
+function moleWeek(){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');}
+const MOLE_RESET='reset-1';   // ← 두더지 점수를 지금 당장 0점으로 되돌리고 싶을 때 'reset-2'처럼 번호를 바꿔서 올리세요 (모든 기기에서 한 번씩 0점이 돼요)
+function bestOf(){const b=ls.get('mr-mole',{}),w=moleWeek();
+  if(Object.keys(b).length&&b._r!==MOLE_RESET){const n={_w:w,_r:MOLE_RESET};ls.set('mr-mole',n);return n;}   // 강제 초기화
+  if(b._w===w)return b;
+  if(b._w===undefined){   // 예전 기록(주 표시 없음)은 이번 주 기록으로 이어 가요. 기록이 하나도 없으면 아무것도 쓰지 않아요
+    if(!Object.keys(b).length)return{_w:w,_r:MOLE_RESET};
+    const n=Object.assign({},b,{_w:w,_r:MOLE_RESET});ls.set('mr-mole',n);return n;}
+  const n={_w:w,_r:MOLE_RESET},jh=b.juhun||0,gh=b.geonho||0;
+  if(jh||gh)n._prev={w:b._w,juhun:jh,geonho:gh};   // 지난주 최고 기록을 따로 보관 → 처음 들어갈 때 팝업으로 보여 줘요
+  ls.set('mr-mole',n);return n;}
+var molePullDone=!SB;   // 서버 내용을 받아 온 뒤에 지난주 기록 팝업을 판단해요
+function moleRecap(u,n=0){
+  const dlg=document.getElementById('moleDlg');if(!dlg||dlg.open||ls.get('mr-user','')!==u)return;
+  if((!molePullDone||document.querySelector('dialog[open]'))&&n<10){setTimeout(()=>moleRecap(u,n+1),1500);return;}
+  const b=bestOf(),p=b._prev;if(!p||!p.w)return;
+  let seen={};try{seen=JSON.parse(localStorage.getItem('mr-mole-seen'))||{};}catch(e){}
+  if(seen[u]===b._w)return;
+  seen[u]=b._w;try{localStorage.setItem('mr-mole-seen',JSON.stringify(seen));}catch(e){}   // 이 기기에서만 기록 (같이 쓰지 않아요)
+  const [y,m,d]=p.w.split('-').map(Number),a=new Date(y,m-1,d),z=new Date(y,m-1,d+6),f=t=>`${t.getMonth()+1}월 ${t.getDate()}일`;
+  document.getElementById('moRange').textContent=`${f(a)} ~ ${f(z)} 두더지 잡기`;
+  const jh=p.juhun||0,gh=p.geonho||0;
+  for(const [id,sc,rival] of [['moJ',jh,gh],['moG',gh,jh]]){const row=document.getElementById(id);row.classList.toggle('win',sc>rival);row.querySelector('b').textContent=sc+'점';row.querySelector('i').textContent=sc>rival?'👑':'';}
+  document.getElementById('moMsg').textContent=jh===gh?'무승부예요! 이번 주에 겨뤄 봐요.':`${jh>gh?'주훈':'건호'} 님이 지난주 1등이에요! 이번 주도 도전해 봐요.`;
+  dlg.showModal();document.getElementById('moOk').focus();}
+function drawBest(){const b=bestOf();document.getElementById('gmBest').textContent=`이번 주 최고 기록  주훈 ${b.juhun||0}점 · 건호 ${b.geonho||0}점`;}
 function hide(h){h.up=false;h.el.classList.remove('up','hit');h.el.setAttribute('aria-label','빈 구멍');}
 holes.forEach(h=>h.el.addEventListener('pointerdown',e=>{e.preventDefault();whack(h);}));
 holes.forEach(h=>h.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const b=h.el.getBoundingClientRect();if(gm.on){swingAt(b.left+b.width/2,b.top+b.height*.55);squeak(h.up);}whack(h);}}));
@@ -2278,13 +2321,19 @@ const POT=["qqqqqqq","qwwwwwq",".qwwwq.",".qwwwq.","..qqq.."];
 function plantImg(st){const S=PLANT_SPR[st],w=Math.max(S.rows[0].length,7),rows=S.rows.map(r=>r.padStart(Math.floor((w+r.length)/2)).padEnd(w,'.').replace(/ /g,'.'));
   const stem=[...Array(S.stem)].map(()=>'.'.repeat(Math.floor(w/2))+'s'+'.'.repeat(w-Math.floor(w/2)-1));const pot=POT.map(r=>r.padStart(Math.floor((w+r.length)/2)).padEnd(w,'.').replace(/ /g,'.'));
   return pixIcon([...rows,...stem,...pot],{...plantPal(st),s:'#7ab67e',w:'#fffafc',q:'#d9a7b8'},8);}
-function drawPlant(){const pl=ls.get('mr-plant',{pts:0,log:{}}),st=plantStage(),need=[2,5,9,null][st],k=dkey(today0()),tl=pl.log[k]||{};
-  document.getElementById('plImg').src=plantImg(st);document.getElementById('plName').textContent=plantName(st);
-  const lo=[0,2,5,9][st];document.getElementById('plBar').style.width=need?Math.min(100,(pl.pts-lo)/(need-lo)*100)+'%':'100%';
-  document.getElementById('plNext').textContent=need?`다음 단계까지 물 ${need-pl.pts}번 남았어요 (지금까지 ${pl.pts}번)`:`다 자랐어요! 이제 계절마다 모습이 바뀌어요 (지금까지 물 ${pl.pts}번)`;
+// 이번 달 기록 (달이 바뀌면 새싹부터 다시 키워요. 지난달 결과는 prev에 남겨 둬요)
+function plantNorm(){const pl=ls.get('mr-plant',{}),cur=plantMonth(),ok=!Object.keys(pl).length||pl._r===PLANT_RESET;
+  if(ok&&pl.m===cur)return pl;
+  const n={m:cur,pts:0,log:{},_r:PLANT_RESET};if(ok&&pl.m&&pl.m!==cur)n.prev={m:pl.m,pts:pl.pts||0};return n;}
+function drawPlant(){const pl=plantNorm(),st=stageOf(pl.pts),need=[...PLANT_NEED,null][st],k=dkey(today0()),tl=pl.log[k]||{};
+  document.getElementById('plImg').src=plantImg(st);document.getElementById('plName').textContent=`${+pl.m.slice(5)}월 · ${plantName(st)}`;
+  const lo=[0,...PLANT_NEED][st];document.getElementById('plBar').style.width=need?Math.min(100,(pl.pts-lo)/(need-lo)*100)+'%':'100%';
+  document.getElementById('plNext').textContent=need?`다음 단계까지 물 ${need-pl.pts}번 남았어요 (이번 달 ${pl.pts}번)`:`다 자랐어요! 이번 달은 ${SEASON[plantSeason()].n}로 활짝 폈어요 (이번 달 물 ${pl.pts}번)`;
+  const pv=pl.prev,pe=document.getElementById('plPrev');
+  if(pv){const mm=+pv.m.slice(5),ps=stageOf(pv.pts);pe.textContent=`지난달(${mm}월): ${ps===3?SEASON[plantSeason(mm)].n:PLANT_SPR[ps].name}까지 자랐어요 (물 ${pv.pts}번)`;pe.hidden=false;}else pe.hidden=true;
   document.getElementById('plToday').textContent='오늘 물 준 사람: '+CHARS.map(c=>`${c.name} ${tl[c.id]?'💧':'—'}`).join('  ');
   const me=ls.get('mr-user','');const btn=document.getElementById('plWater');btn.disabled=!!tl[me];btn.textContent=tl[me]?'오늘은 물을 줬어요':'물 주기';}
-document.getElementById('plWater').onclick=()=>{const me=ls.get('mr-user','');if(!me)return;const pl=ls.get('mr-plant',{pts:0,log:{}}),k=dkey(today0());pl.log[k]=pl.log[k]||{};if(pl.log[k][me])return;
+document.getElementById('plWater').onclick=()=>{const me=ls.get('mr-user','');if(!me)return;const pl=plantNorm(),k=dkey(today0());pl.log[k]=pl.log[k]||{};if(pl.log[k][me])return;
   const before=plantStage();pl.log[k][me]=true;pl.pts=(pl.pts||0)+1;const keys=Object.keys(pl.log).sort();while(keys.length>40)delete pl.log[keys.shift()];ls.set('mr-plant',pl);
   try{squeak(true);}catch(e){}render();drawPlant();if(plantStage()>before)document.getElementById('plNext').textContent=`쑥! ${plantName(plantStage())}(으)로 자랐어요 🌱`;};
 document.getElementById('hotPlant').onclick=()=>{drawPlant();plDlg.showModal();};
