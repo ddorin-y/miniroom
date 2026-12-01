@@ -438,6 +438,16 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .lt-to{margin:0 0 6px;font-weight:700;color:#d4567a;font-size:13px;line-height:1.7}
 .lt-tx{margin:0;padding-right:30px;font-size:14.5px;line-height:1.7;color:#4a3a42;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3.4em}
 .lt-fr{margin:8px 0 0;text-align:right;font-size:12px;color:#8a7a80;line-height:1.7}
+/* 마당 비행기: 우리가 가고 싶은 곳 */
+#hotHorse{z-index:8}   /* 꽃밭 누르는 곳보다 위에 */
+.tr-act{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.tr-act .by{flex:1}
+.rv-list{margin:4px 0 2px;padding:6px 8px;border-radius:6px;background:#fff5f8;display:grid;gap:3px;font-size:12.5px;color:#4a3a42;overflow-wrap:anywhere}
+.rv-list p{margin:0}.rv-list b{color:#d4567a;margin-right:6px}
+.rv-form{display:flex;gap:6px;margin-top:4px}.rv-form input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid #ecd5dc;border-radius:999px;padding:5px 12px;background:#fffdfb}
+.rv-form button{appearance:none;border:1px solid #d4567a;background:#f27a98;color:#fff;border-radius:999px;font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;flex:none}
+.tr-act .seen{appearance:none;border:1px solid #ffc4d2;background:#fff5f8;color:#ff5a7a;border-radius:999px;font:inherit;font-size:11.5px;padding:3px 10px;cursor:pointer;flex:none}
+.mv-list .when{font-size:11.5px;color:#e0809c}
 /* 선물 팝업 (옛날 윈도우 스타일) */
 .gift95{border:0;padding:0;background:#c0c0c0;width:min(340px,90vw);max-width:none;font-family:"Courier New",Courier,monospace;color:#000;
   box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,0 8px 28px rgba(0,0,0,.35)}
@@ -512,12 +522,15 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <button class="hot" id="hotBath" aria-label="욕실로 들어가기"></button>
       <button class="hot" id="hotYard" aria-label="마당으로 나가기"></button>
       <button class="hot yard-ui" id="hotYardDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
+      <button class="hot yard-ui" id="hotHorse" aria-haspopup="dialog" aria-label="흔들목마, 우리가 하고 싶은 데이트"></button>
+      <button class="hot yard-ui" id="hotPlane" aria-haspopup="dialog" aria-label="하늘의 비행기, 우리가 가고 싶은 곳"></button>
       <button class="hot yard-ui" id="hotYardBench" aria-label="벤치, 누르면 미니미가 앉아요"></button>
       <button class="hot yard-ui" id="hotMailbox" aria-haspopup="dialog" aria-label="우체통, 편지함 열기"></button>
       <button class="hot yard-ui" id="hotYardBed" aria-haspopup="dialog" aria-label="꽃밭 열기, 물 주기"></button>
 
       <button class="hot bath-ui" id="hotBathDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
-      <button class="hot bath-ui" id="hotTub" aria-pressed="false" aria-label="욕조에 물 받기"></button>
+      <button class="hot bath-ui" id="hotTub" aria-pressed="false" aria-label="욕조. 누르면 미니미가 욕조에 들어가요"></button>
+      <button class="hot bath-ui" id="hotTubTap" aria-pressed="false" aria-label="욕조 수도꼭지, 물 받기"></button>
       <button class="hot bath-ui" id="hotDuck" aria-label="오리 인형 누르기"></button>
       <button class="hot bath-ui" id="hotBathDrawer" aria-expanded="false" aria-label="서랍장 열기, 수건 보기"></button>
       <button class="hot bath-ui" id="hotScale" aria-label="체중계 올라가기"></button>
@@ -662,6 +675,40 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <div class="mv-f"><input id="qtPage" maxlength="6" inputmode="numeric" placeholder="쪽 (선택)" aria-label="쪽수" style="width:7em"><button class="solid" type="submit">구절 남기기</button></div>
     </form>
     <ul class="qt-list" id="qtList"></ul>
+  </div>
+</dialog>
+<dialog class="dlg wide" id="dtDlg" aria-labelledby="dtTitle">
+  <div class="dlg-h"><h2 id="dtTitle"><span class="pixt">DATE</span><span class="memo-sub">우리가 하고 싶은 것</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <div class="tv-tabs" role="tablist" id="dtTabs"><button role="tab" aria-selected="true" data-p="wish">하고 싶은 것</button><button role="tab" aria-selected="false" data-p="done">해 본 것</button></div>
+  <div id="dtWish">
+    <form class="mv-form" id="dtForm">
+      <input id="dtWhat" maxlength="40" placeholder="하고 싶은 데이트 (예: 한강 피크닉, 방탈출)" aria-label="하고 싶은 것">
+      <textarea id="dtMemo" maxlength="200" rows="2" placeholder="자세한 내용이나 장소 (선택)" aria-label="자세한 내용"></textarea>
+      <div class="mv-f"><span class="mv-who" id="dtWho"></span><button class="solid" type="submit">담기</button></div>
+    </form>
+    <p class="tv-sum" id="dtSumW" style="margin-top:12px"></p>
+    <ul class="mv-list" id="dtList"></ul>
+  </div>
+  <div id="dtDone" hidden>
+    <p class="tv-sum" id="dtSumD"></p>
+    <ul class="mv-list" id="dtDoneList"></ul>
+  </div>
+</dialog>
+<dialog class="dlg wide" id="trDlg" aria-labelledby="trTitle">
+  <div class="dlg-h"><h2 id="trTitle"><span class="pixt">TRAVEL</span><span class="memo-sub">우리가 가고 싶은 곳</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <div class="tv-tabs" role="tablist" id="trTabs"><button role="tab" aria-selected="true" data-p="wish">가고 싶은 곳</button><button role="tab" aria-selected="false" data-p="done">다녀온 곳</button></div>
+  <div id="trWish">
+    <form class="mv-form" id="trForm">
+      <input id="trPlace" maxlength="40" placeholder="가고 싶은 곳 (예: 제주도, 오사카)" aria-label="가고 싶은 곳">
+      <textarea id="trMemo" maxlength="200" rows="2" placeholder="거기에서 하고 싶은 것 (선택)" aria-label="하고 싶은 것"></textarea>
+      <div class="mv-f"><span class="mv-who" id="trWho"></span><button class="solid" type="submit">담기</button></div>
+    </form>
+    <p class="tv-sum" id="trSumW" style="margin-top:12px"></p>
+    <ul class="mv-list" id="trList"></ul>
+  </div>
+  <div id="trDone" hidden>
+    <p class="tv-sum" id="trSumD"></p>
+    <ul class="mv-list" id="trDoneList"></ul>
   </div>
 </dialog>
 <dialog class="dlg wide" id="tvDlg" aria-labelledby="tvTitle">
@@ -1285,14 +1332,17 @@ const room=document.getElementById('room');
 const state={};
 CHARS.forEach(c=>{
   const s=saved[c.id]||{};
-  state[c.id]={x:s.x??c.pos[0],y:s.y??c.pos[1],bx:s.bx,by:s.by,yx:s.yx,yy:s.yy,ysit:!!s.ysit,sit:!!s.sit,lie:!!s.lie,say:s.say??(c.id==='juhun'?'놀러 왔구나!':'')};
+  state[c.id]={x:s.x??c.pos[0],y:s.y??c.pos[1],bx:s.bx,by:s.by,yx:s.yx,yy:s.yy,ysit:!!s.ysit,sit:!!s.sit,lie:!!s.lie,tub:!!s.tub,say:s.say??(c.id==='juhun'?'놀러 왔구나!':'')};
   const el=document.createElement('div');el.className='mm';el.tabIndex=0;el.setAttribute('role','img');el.setAttribute('aria-label',c.name+' 미니미. 끌어서 옮길 수 있어요.');
   el.innerHTML='<div class="bubble"></div><canvas></canvas>';el.setAttribute('aria-label',c.name+' 미니미. 끌어서 옮기고, 누르면 말풍선을 적을 수 있어요.');
   drawMinimi(el.querySelector('canvas'),c);room.appendChild(el);c.el=el;
+  c.bareCv=document.createElement('canvas');   // 반신욕할 때 모습: 상의를 벗은 그림 (화면에는 안 붙이고 욕조에 옮겨 그릴 때만 씀)
+  drawMinimi(c.bareCv,Object.assign({},c,{topC:c.skinC,sleeveC:c.skinC,shortSleeve:false,cuff:null,detail:S=>{S.px(13,32,c.skinC.d);}}));
   { const st=el.querySelector('canvas'),sc=document.createElement('canvas');sc.width=26;sc.height=44;sc.className='seated';sc.style.display='none';   // 앉은 모습: 허벅지 줄이고 종아리만 늘어뜨림
     const g=sc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(st,0,0,26,39,0,0,26,39);g.drawImage(st,0,44,26,5,0,39,26,5);el.appendChild(sc); }
 });
 const isLie=c=>!!state[c.id].lie&&!BATH&&!YARD;
+const isTub=c=>!!state[c.id].tub&&BATH;   // 욕실에서 욕조에 들어가 있는지 (그때는 캔버스에 직접 그림)
 const SEATS=[[6.85,7.65],[6.85,6.28]],SEATZ=6;   // 소파 자리 (주훈=오른쪽, 건호=왼쪽)
 const BENCH=[[8.75,1.55],[9.75,1.55]],BENCHZ=4.4;   // 마당 벤치 자리 (주훈=왼쪽, 건호=오른쪽)
 const seatZ=()=>YARD?BENCHZ:SEATZ;
@@ -1301,7 +1351,7 @@ function gp(c){const s=state[c.id];if(isSit(c)){const k=CHARS.indexOf(c);return 
 function sp2(c,x,y){const s=state[c.id];if(YARD){s.yx=x;s.yy=y;}else if(BATH){s.bx=x;s.by=y;}else{s.x=x;s.y=y;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}push(KEY,state);}
 function place(c){
-  c.el.style.display=isLie(c)?'none':'';document.getElementById('hotBear').hidden=CHARS.some(isLie);
+  c.el.style.display=isLie(c)||isTub(c)?'none':'';document.getElementById('hotBear').hidden=CHARS.some(isLie);
   const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?seatZ():0);
   c.el.querySelector('canvas:not(.seated)').style.display=isSit(c)?'none':'';c.el.querySelector('canvas.seated').style.display=isSit(c)?'block':'none';
   c.el.style.left=(p[0]/CW*100)+'%';c.el.style.top=((p[1]+2)/CH*100)+'%';
@@ -1341,7 +1391,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift'];
 const lastPush={},myPush={};   // myPush: 최근 1분 동안 내가 올린 값들 (늦게 돌아온 메아리를 알아보려고)
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -1384,8 +1434,8 @@ function scheduleReload(){   // 창을 열어 두었거나 글을 쓰는 중이�
 function applyState(v){   // 상대 미니미의 위치·말풍선은 새로고침 없이 바로 반영
   const me=ls.get('mr-user','');let fix=false;
   CHARS.forEach(c=>{const s=v&&v[c.id];if(!s)return;
-    if(c.id===me){const m=state[c.id];if(m.x!==s.x||m.y!==s.y||m.say!==s.say||m.bx!==s.bx||m.by!==s.by||m.yx!==s.yx||m.yy!==s.yy||!!m.sit!==!!s.sit||!!m.ysit!==!!s.ysit||!!m.lie!==!!s.lie)fix=true;return;}
-    const wl=!!state[c.id].lie;Object.assign(state[c.id],{x:s.x??state[c.id].x,y:s.y??state[c.id].y,bx:s.bx,by:s.by,yx:s.yx,yy:s.yy,ysit:!!s.ysit,sit:!!s.sit,lie:!!s.lie,say:s.say??state[c.id].say});place(c);if(wl!==!!s.lie)render();});
+    if(c.id===me){const m=state[c.id];if(m.x!==s.x||m.y!==s.y||m.say!==s.say||m.bx!==s.bx||m.by!==s.by||m.yx!==s.yx||m.yy!==s.yy||!!m.sit!==!!s.sit||!!m.ysit!==!!s.ysit||!!m.lie!==!!s.lie||!!m.tub!==!!s.tub)fix=true;return;}
+    const wl=!!state[c.id].lie,wt=!!state[c.id].tub;Object.assign(state[c.id],{x:s.x??state[c.id].x,y:s.y??state[c.id].y,bx:s.bx,by:s.by,yx:s.yx,yy:s.yy,ysit:!!s.ysit,sit:!!s.sit,lie:!!s.lie,tub:!!s.tub,say:s.say??state[c.id].say});place(c);if(wt!==!!s.tub&&BATH)render();if(wl!==!!s.lie)render();});
   if(fix)save();   // 내 미니미 값이 덮어씌워졌다면 내 값으로 다시 저장
 }
 let subbed=false;
@@ -1657,6 +1707,17 @@ function sprEach(FL,col,fn){const s=FL.spr,w=s[0].length,h=s.length,mid=w>>1,pal
   s.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.')fn(i-mid,j-(h-1),pal[ch]);}));}
 for(const k in FLOWERS){const F=FLOWERS[k];F.draw=(x,y,c)=>sprEach(F,c,(dx,dy,col)=>R.px(x+dx,y+dy-1,col));}
 function yardBlob(cx,cy,r,col){const p=[];for(let a=0;a<22;a++){const t=a/22*Math.PI*2;p.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r*.9]);}R.fill(p,col);}
+// 꽃밭 옆 흔들목마 (누르면 '우리가 하고 싶은 것')
+const HORSE=["...............kk...","..............kmmk..",".............kmwwwk.","............kmwwewwk","............kmwwwwwk","...........kmwwwkkk.","..kk.......kmwwk....",".kmmk.....kmwwwk....",".kmk.kkkkkwwwwwk....","..k.kwwssswwwwk.....","....kwwssswwwwk.....",".....kwwwwwwwk......",".....kwk...kwk......",".....kwk...kwk......","k....kwk...kwk.....k","kk..kkrrkkkkrrk...kk",".krrrrrrrrrrrrrrrrk.","..kkkkkkkkkkkkkkkk.."];
+const HSX=7.0,HSY=2.4;   // 흔들목마 자리 (꽃밭 오른쪽 앞, 벤치 옆)
+function drawHorse(){sp(HORSE,{k:'#8a5a6a',m:'#f7a3ba',w:'#fff6ea',e:'#3a2a2a',s:'#a8e3cc',r:'#e0b07a'},HSX,HSY,0);}
+// 마당 하늘의 비행기 (누르면 '우리가 가고 싶은 곳')
+const PLANE=["..kk..............","..kpk.............","..kppk............",".kkwwwkkkkkkkkkk...","kwwwwbwbwbwbwbwwkk.","kwwwwwwwwwwwwwwwwwk",".ksssssssssssssskk.","......kpppppk......",".......kkkkk......."];
+const PLX=6.2,PLZ=66;   // 비행기 자리 (뒤쪽 하늘)
+function drawPlane(sm){const p=P(PLX,0,PLZ),x0=p[0]-18,y0=p[1]-9,night=sm==='night';
+  for(let i=0;i<7;i++)R.rect(x0-8-i*7,y0+9+(i%2),4,2,night?'#8a96c4':'#ffffff');   // 비행기구름(점선)
+  R.sprite(PLANE,{k:'#7a8aa8',w:'#ffffff',s:'#dfe7f2',p:'#f7a3ba',b:night?'#ffe08a':'#8fc4ee'},x0,y0,2);
+  if(night){R.rect(x0+4,y0,2,2,'#ff6b6b');R.rect(x0+34,y0+10,2,2,'#7fe0a0');}}   // 밤에는 날개 불
 function drawYard(){
   const sm=skyMode(),[top,bot]=SKY[sm],WOOD=T('#f1d7ac','#e3c18c','#d2aa72','#a9804e'),PAL=SEASON[plantSeason()].pal;
   // 뒤쪽 하늘
@@ -1700,6 +1761,7 @@ function drawYard(){
     box(8.1,1.2,0,.2,.2,6,WOOD2);
     box(8.0,1.1,6,2.4,.9,1.2,WOOD2);box(8.0,1.0,7,2.4,.2,5.5,WOOD2);
     for(const [x,y] of [[10.2,1.2],[8.1,1.9],[10.2,1.9]])box(x,y,0,.2,.2,6,WOOD2); }
+  drawHorse();
   // 우편함
   box(13.2,6.7,0,.18,.18,12,T('#dcc7a8','#c9ad86','#b39368','#8b6f47'));box(13.0,6.5,12,.6,.62,4,T('#ffd1dd','#f7a3ba','#e98aa6','#b85a78'));qX(13.6,6.55,7.0,12.6,15.4,'#ffe3ec','#b85a78');R.rect(P(13.1,6.5,14)[0]-1,P(13.1,6.5,18)[1],2,4,'#e0567a');
   // 나무 (계절마다 다른 옷)
@@ -1710,6 +1772,7 @@ function drawYard(){
   for(const [dx,dy,r] of [[-6,-17,9],[-18,3,6],[6,-4,5]])yardBlob(C[0]+dx*K,C[1]+dy*K,r*K,PAL.G);
   for(const [dx,dy,c] of [[-12,-2,PAL.f],[10,-8,PAL.F],[-2,-14,PAL.f],[16,6,PAL.F],[-20,10,PAL.F],[4,8,PAL.f],[-8,14,PAL.F],[22,-1,PAL.f]])R.rect(C[0]+dx*K,C[1]+dy*K,3,3,c);
   streetLamp(streetLit(sm));
+  drawPlane(sm);
   // 나비
   for(const [x,y,c] of [[5.4,5.6,'#f7a3ba'],[9.6,6.8,'#ffd25a']]){const p=P(x,y,12);R.rect(p[0]-3,p[1]-2,3,3,c);R.rect(p[0]+1,p[1]-2,3,3,c);R.px(p[0],p[1]-1,'#6b4a5a');R.px(p[0],p[1],'#6b4a5a');}
 }
@@ -1782,6 +1845,7 @@ function bathTub(){
   }else{
     const p=P(7.2,1.5,fl);R.sprite(BDUCK,BDUCKP,p[0]-12,p[1]-17-DUCKY,2);   // 빈 욕조 바닥에 앉은 오리
   }
+  drawTubbers(fl,TUB>0?fl+TUB*7:fl);
   // 물이 앞쪽 가장자리를 넘어 그려진 부분을 앞면·테두리로 다시 덮음
   qZ(h,x0,x1,2.6,y1,WHT,OUT);qZ(h,9.75,x1,y0,y1,WHT,OUT);
   qY(y1,x0,x1,0,h,FR,OUT);qX(x1,y0,y1,0,h,RT,OUT);
@@ -1792,6 +1856,15 @@ function bathTub(){
   const tp=P(3.2,.12,20);R.rect(tp[0]-2,tp[1]-10,4,8,'#cfd6e4');R.rect(tp[0]-2,tp[1]-12,10,3,'#cfd6e4');R.rect(tp[0]+6,tp[1]-10,3,5,'#cfd6e4');R.rect(tp[0]-4,tp[1]-4,2,2,'#f27a98');R.rect(tp[0]+2,tp[1]-4,2,2,'#7fb6e8');
   if(BATHFILL){const sx=tp[0]+7,sy=tp[1]-5,ex=P(3.2,1.4,fl+TUB*7)[1];for(let y=sy;y<ex;y+=2)R.rect(sx-1,y,2,2,(y/2|0)%2?'#bfe5fb':'#9fd4f5');}
 }
+const TUBPOS={geonho:[3.6,1.7],juhun:[6.25,1.9]};   // 욕조 안 자리 (가운데로 수도꼭지 물줄기가 지나가게, 오리는 7.2)
+function drawTubbers(fl,wl){   // 욕조에 들어간 미니미: 물이 반 넘게 차면 상의를 벗고 반신욕, 물 아래는 가려짐
+  CHARS.forEach(c=>{if(!isTub(c))return;const [x,y]=TUBPOS[c.id],bare=TUB>=.5;
+    const cv=bare?c.bareCv:c.el.querySelector('canvas:not(.seated)'),d=cv.getContext('2d').getImageData(0,0,26,52).data;
+    const base=P(x,y,fl),top=base[1]-45,left=base[0]-13,cut=P(x,y,wl)[1];   // cut: 이 줄부터 아래는 물(또는 욕조 바닥) 속
+    for(let j=0;j<52;j++){const py=top+j;if(py>=cut)break;
+      for(let i=0;i<26;i++){const k=(j*26+i)*4;if(d[k+3]<128)continue;R.px(left+i,py,'#'+[d[k],d[k+1],d[k+2]].map(n=>n.toString(16).padStart(2,'0')).join(''));}}
+    if(TUB>0){R.line(left+5,cut,left+20,cut,'#e2f4ff');R.px(left+4,cut+1,'#cfeaff');R.px(left+21,cut+1,'#cfeaff');}   // 몸 둘레 물결
+  });}
 function bathFurniture(){
   // 욕실 매트(욕조 앞)
   const m=[[4.4,3.5],[8.6,3.5],[8.6,5.3],[4.4,5.3]].map(q=>P(q[0],q[1],.15));R.fill(m,'#ffc7d6');R.outline(m,'#e08ba6');
@@ -1835,10 +1908,10 @@ function drawBath(){bathWalls();bathDecor();bathTub();bathFurniture();}
 let bathRaf=0,bathLast=0,bathSayT=0;
 function bathAnim(goal){   // 욕조에 물 받기/빼기
   BATHFILL=goal>TUB;cancelAnimationFrame(bathRaf);const from=TUB,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:(goal>from?2600:1400);
-  document.getElementById('hotTub').setAttribute('aria-pressed',goal>0?'true':'false');
+  {const tp=document.getElementById('hotTubTap');tp.setAttribute('aria-pressed',goal>0?'true':'false');tp.setAttribute('aria-label',goal>0?'욕조 수도꼭지, 물 빼기':'욕조 수도꼭지, 물 받기');}
   const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1;
     if(k<1&&now-bathLast<45){bathRaf=requestAnimationFrame(step);return;}
-    bathLast=now;TUB=from+(goal-from)*k;if(k>=1)BATHFILL=false;render();if(k<1)bathRaf=requestAnimationFrame(step);else if(goal>0)bathSay('hotTub','같이 들어가자');};
+    bathLast=now;TUB=from+(goal-from)*k;if(k>=1)BATHFILL=false;render();if(k<1)bathRaf=requestAnimationFrame(step);else if(goal>0)bathSay('hotTub',CHARS.some(isTub)?'우리 야하다':'같이 들어가자');};
   bathRaf=requestAnimationFrame(step);
 }
 function bathSay(hotId,txt){
@@ -1901,7 +1974,11 @@ document.getElementById('hotYardBed').onclick=()=>{drawGarden();gdDlg.showModal(
 document.getElementById('hotYardBench').onclick=()=>{const all=CHARS.every(c=>state[c.id].ysit);closePop();CHARS.forEach(c=>{state[c.id].ysit=!all;place(c);});save();};
 document.getElementById('hotBathDoor').onclick=()=>bathEnter(false);
 placeHot(document.getElementById('hotBathDoor'),bboxOf(0,8,0,.01,1.75,44));
-document.getElementById('hotTub').onclick=()=>bathAnim(TUB>.5||BATHFILL?0:1);
+document.getElementById('hotTubTap').onclick=()=>bathAnim(TUB>.5||BATHFILL?0:1);   // 수도꼭지: 물 받기 ↔ 물 빼기
+document.getElementById('hotTub').onclick=()=>{   // 욕조: 둘 다 들어가기 ↔ 나오기
+  const all=CHARS.every(c=>state[c.id].tub);closePop();CHARS.forEach(c=>{state[c.id].tub=!all;place(c);});
+  document.getElementById('hotTub').setAttribute('aria-pressed',!all?'true':'false');render();save();
+  bathSay('hotTub',!all?(TUB>=.5?'우리 야하다':'같이 씻자'):'소리 울리지');};
 document.getElementById('hotDuck').onclick=()=>{
   const t0=performance.now(),dur=520;cancelAnimationFrame(window.__duckRaf);
   const st=now=>{const k=Math.min(1,(now-t0)/dur);DUCKY=Math.round(Math.sin(k*Math.PI*2)**2*(k<1?1:0)*10*(1-k));render();if(k<1)window.__duckRaf=requestAnimationFrame(st);else{DUCKY=0;render();}};
@@ -1909,6 +1986,7 @@ document.getElementById('hotDuck').onclick=()=>{
 };
 document.getElementById('hotMirror').onclick=()=>bathSay('hotMirror',['예쁘네 건호','까치집 어쩔래','안 봐도 이뻐'][Math.floor(Math.random()*3)]);
 placeHot(document.getElementById('hotTub'),bboxOf(2.2,.25,0,8,2.8,13));
+{const tp=P(3.2,.12,20);placeHot(document.getElementById('hotTubTap'),[tp[0]-6,tp[1]-14,tp[0]+11,tp[1]]);}
 placeHot(document.getElementById('hotDuck'),bboxOf(6.6,.9,3,1.2,1.2,8));
 placeHot(document.getElementById('hotMirror'),bboxOf(0,5.25,31,.01,2.3,28));
 { const sw=document.getElementById('hotBathSwitch');placeHot(sw,bboxOf(0,7.52,21,.01,.28,4.5));   // 욕실 불 스위치 (방 불과 따로)
@@ -1996,6 +2074,17 @@ document.getElementById('hotDiary').onclick=openMemo;
 const mailDlg=document.getElementById('mailDlg'),letterDlg=document.getElementById('letterDlg'),mailText=document.getElementById('mailText'),mailMsg=document.getElementById('mailMsg');
 const getLetters=()=>{const a=ls.get('mr-letters',[]);return Array.isArray(a)?a:[];};   // 항상 저장된 최신 값을 읽어서 고침 (둘이 동시에 써도 덜 꼬이게)
 const putLetters=a=>ls.set('mr-letters',a);
+// 서버에 있는 최신 편지함 받아 오기. 휴대폰이 잠들어 실시간 소식을 놓쳤어도 여기서 따라잡아요.
+const mergeLetters=(a,b)=>{const m=new Map();[...b,...a].forEach(l=>{const o=m.get(l.id);m.set(l.id,o?Object.assign({},o,l,{read:!!(o.read||l.read),readAt:o.readAt||l.readAt}):l);});return[...m.values()];};
+async function latestLetters(){
+  if(SB){try{
+    const r=await Promise.race([SB.from('kv').select('value').eq('key','mr-letters').maybeSingle(),new Promise(res=>setTimeout(()=>res(null),3000))]);
+    if(r&&!r.error){const v=Array.isArray(r.data&&r.data.value)?r.data.value:[];
+      const out=dirty().includes('mr-letters')?mergeLetters(getLetters(),v):v;   // 이 기기에 못 올린 변경이 있으면 합쳐서
+      try{localStorage.setItem('mr-letters',JSON.stringify(out));}catch(e){}return out;}
+  }catch(e){}}
+  return getLetters();}
+async function updateLetters(fn){const a=await latestLetters();const n=fn(a.map(x=>Object.assign({},x)));putLetters(n);return n;}   // 최신 편지함에 고쳐서 올림 (상대 편지를 덮어쓰지 않게)
 let mailTab='in';
 const mailTime=t=>{const d=new Date(t);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
 function drawMail(){const me=ls.get('mr-user','');if(!me)return;const you=OTHER[me],all=getLetters();
@@ -2012,17 +2101,18 @@ function drawMail(){const me=ls.get('mr-user','');if(!me)return;const you=OTHER[
     if(mailTab==='in'){hd.innerHTML='<b>From.</b> <span></span>'+(l.read?'':' <span class="tag">새 편지</span>');hd.children[1].textContent=NM[l.from]||'';}
     else{hd.innerHTML=`<b>To.</b> <span></span> <span class="tag${l.read?' rd':''}">${l.read?'읽음':'안 읽음'}</span>`;hd.children[1].textContent=NM[l.to]||'';}
     li.querySelector('.tx').textContent=l.text;li.querySelector('time').textContent=mailTime(l.d);
-    li.querySelector('.x').onclick=()=>{if(!confirm('이 편지를 우체통에서 버릴까요?'))return;putLetters(getLetters().filter(x=>x.id!==l.id));drawMail();};
+    li.querySelector('.x').onclick=()=>{if(!confirm('이 편지를 우체통에서 버릴까요?'))return;updateLetters(a=>a.filter(x=>x.id!==l.id)).then(drawMail);};
     ul.appendChild(li);});
-  if(mailTab==='in'&&unread){const a=getLetters();a.forEach(l=>{if(l.to===me&&!l.read){l.read=true;l.readAt=Date.now();}});putLetters(a);}   // 받은 편지함에서 봤으면 읽은 것으로 (팝업은 다시 안 떠요)
+  if(mailTab==='in'&&unread){updateLetters(a=>{a.forEach(l=>{if(l.to===me&&!l.read){l.read=true;l.readAt=Date.now();}});return a;});}   // 받은 편지함에서 봤으면 읽은 것으로 (팝업은 다시 안 떠요)
 }
 document.querySelectorAll('#mailTabs button').forEach(b=>b.onclick=()=>{mailTab=b.dataset.p;drawMail();});
 mailText.addEventListener('input',()=>{document.getElementById('mailN').textContent=`${mailText.value.length} / 300`;});
 document.getElementById('mailForm').onsubmit=e=>{e.preventDefault();const me=ls.get('mr-user',''),t=mailText.value.trim();if(!me)return;if(!t){mailText.focus();return;}
-  const a=getLetters();a.push({id:Date.now(),from:me,to:OTHER[me],text:t,d:Date.now(),read:false});putLetters(a);
+  const nl={id:Date.now(),from:me,to:OTHER[me],text:t,d:Date.now(),read:false};const a=getLetters();a.push(nl);putLetters(a);   // 화면엔 바로 보이게
+  updateLetters(a=>a.some(x=>x.id===nl.id)?a:a.concat(nl)).then(()=>{if(mailDlg.open)drawMail();});   // 서버 최신본에도 확실히 넣기
   mailText.value='';document.getElementById('mailN').textContent='0 / 300';mailMsg.textContent=`편지를 보냈어요! ${NM[OTHER[me]]} 님이 들어오면 팝업으로 떠요.`;
   mailTab='out';drawMail();try{squeak(true);}catch(e){}};
-function openMail(){mailTab='in';mailMsg.textContent='';drawMail();mailDlg.showModal();}
+function openMail(){mailTab='in';mailMsg.textContent='';drawMail();mailDlg.showModal();latestLetters().then(()=>{if(mailDlg.open)drawMail();});}
 placeHot(document.getElementById('hotMailbox'),bboxOf(13.0,6.5,0,.6,.62,16));
 document.getElementById('hotMailbox').onclick=openMail;
 // 새 편지 팝업: 받는 사람이 들어오면 안 읽은 편지를 오래된 것부터 한 통씩 딱 한 번 보여 줌
@@ -2035,8 +2125,15 @@ function letterPopup(u,n=0){
   document.getElementById('ltFrom').textContent=`From. ${NM[l.from]} · ${mailTime(l.d)}`;
   letterDlg.dataset.id=l.id;letterDlg.dataset.u=u;letterDlg.showModal();document.getElementById('ltOk').focus();}
 letterDlg.addEventListener('close',()=>{const id=+letterDlg.dataset.id,u=letterDlg.dataset.u,a=getLetters(),l=a.find(x=>x.id===id);
-  if(l&&!l.read){l.read=true;l.readAt=Date.now();putLetters(a);}   // 닫으면(어떻게 닫든) 읽음 → 다시는 안 뜨고 우체통에 그대로 남아요
+  if(l&&!l.read){l.read=true;l.readAt=Date.now();putLetters(a);updateLetters(b=>{b.forEach(x=>{if(x.id===id&&!x.read){x.read=true;x.readAt=l.readAt;}});return b;});}   // 닫으면(어떻게 닫든) 읽음 → 다시는 안 뜨고 우체통에 그대로 남아요
   setTimeout(()=>letterPopup(u),400);});                            // 안 읽은 편지가 더 있으면 다음 편지
+function checkLetters(){   // 화면에 돌아왔을 때, 30초마다: 서버에서 새 편지가 왔는지 확인해서 팝업
+  const u=ls.get('mr-user','');if(!u||document.getElementById('app').hidden||document.hidden)return;
+  latestLetters().then(()=>onLetters()).catch(()=>{});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkLetters,600);});
+addEventListener('focus',()=>setTimeout(checkLetters,600));addEventListener('online',()=>setTimeout(checkLetters,1500));
+addEventListener('pageshow',e=>{if(e.persisted)setTimeout(checkLetters,600);});
+setInterval(checkLetters,30000);
 function onLetters(){if(mailDlg.open)drawMail();const u=ls.get('mr-user','');if(u&&!document.getElementById('app').hidden)letterPopup(u);}   // 접속해 있는 동안 편지가 오면 바로 팝업
 
 /* ---------- 액자 & 포스터 사진 ---------- */
@@ -2193,6 +2290,85 @@ document.getElementById('mvForm').onsubmit=e=>{e.preventDefault();const t=docume
   movies.rated.push({id:Date.now(),title:t.value.trim(),score:mvScore,review:rv.value.trim(),by:meName()||'익명',d:Date.now()});saveMv();t.value='';rv.value='';mvScore=0;paintStars(0);drawMovies();};
 document.getElementById('wsForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('wsIn');if(!i.value.trim())return;movies.wish.unshift({id:Date.now(),title:i.value.trim(),by:meName()||'익명'});i.value='';saveMv();drawMovies();};
 document.getElementById('hotTV').onclick=()=>{paintStars(mvScore);drawMovies();selTv('rate');tvDlg.showModal();};
+
+/* ---------- 다녀온 곳·해 본 것 한줄평 (각자 하나씩) ---------- */
+// w.rev = {juhun:'…', geonho:'…'}. save(rev)에서 저장하고 목록을 다시 그려요.
+function addReview(li,w,save){const me=ls.get('mr-user',''),rev=Object.assign({},w.rev||{}),act=li.querySelector('.tr-act');
+  const has=CHARS.filter(c=>rev[c.id]);
+  if(has.length){const box=document.createElement('div');box.className='rv-list';
+    has.forEach(c=>{const p=document.createElement('p');p.innerHTML='<b></b><span></span>';p.querySelector('b').textContent=c.name;p.querySelector('span').textContent=rev[c.id];box.appendChild(p);});
+    li.insertBefore(box,act);}
+  if(!me)return;
+  const btn=document.createElement('button');btn.type='button';btn.className='seen';btn.textContent=rev[me]?'소감 고치기':'한 줄 소감 쓰기';act.insertBefore(btn,act.querySelector('.seen'));
+  btn.onclick=()=>{if(li.querySelector('.rv-form'))return;
+    const f=document.createElement('form');f.className='rv-form';f.innerHTML='<input maxlength="60" aria-label="한 줄 소감" placeholder="짧게 한마디 (60자)"><button type="submit">저장</button>';
+    const inp=f.querySelector('input');inp.value=rev[me]||'';li.insertBefore(f,act);inp.focus();
+    inp.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();f.remove();btn.focus();}};
+    f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(t)rev[me]=t;else delete rev[me];save(rev);};};}
+
+/* ---------- 흔들목마: 우리가 하고 싶은 것 (DATE) ---------- */
+const dtDlg=document.getElementById('dtDlg');let dtTab='wish';
+{const p=P(HSX,HSY,0);placeHot(document.getElementById('hotHorse'),[p[0]-20,p[1]-36,p[0]+20,p[1]]);}
+const getDt=()=>{const v=ls.get('mr-dates',{wish:[],done:[]});return{wish:Array.isArray(v.wish)?v.wish:[],done:Array.isArray(v.done)?v.done:[]};};
+function drawDates(){const t=getDt();
+  dtDlg.querySelectorAll('#dtTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===dtTab));
+  document.getElementById('dtWish').hidden=dtTab!=='wish';document.getElementById('dtDone').hidden=dtTab!=='done';
+  document.getElementById('dtWho').textContent=meName()?`${meName()}님이 담아요`:'';
+  document.getElementById('dtSumW').innerHTML=t.wish.length?`하고 싶은 것 <b>${t.wish.length}</b>개`:'';
+  document.getElementById('dtSumD').innerHTML=t.done.length?`함께 해 본 것 <b>${t.done.length}</b>개`:'';
+  const ul=document.getElementById('dtList');ul.innerHTML='';
+  if(!t.wish.length)ul.innerHTML='<li class="mv-empty">둘이 같이 하고 싶은 데이트를 담아 보세요.</li>';
+  [...t.wish].sort((a,b)=>b.d-a.d).forEach(w=>{const li=document.createElement('li');
+    li.innerHTML='<span class="t"></span><span class="rv"></span><div class="tr-act"><span class="by"></span><button class="seen" type="button">해 봤어요</button></div><button class="x" type="button" aria-label="지우기">×</button>';
+    li.querySelector('.t').textContent='♡ '+w.what;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by} · ${ymd(w.d)}`;
+    li.querySelector('.seen').onclick=()=>{const v=getDt();v.wish=v.wish.filter(x=>x.id!==w.id);v.done.push(Object.assign({},w,{did:Date.now()}));ls.set('mr-dates',v);dtTab='done';drawDates();try{squeak(true);}catch(e){}};
+    li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getDt();v.wish=v.wish.filter(x=>x.id!==w.id);ls.set('mr-dates',v);drawDates();};
+    ul.appendChild(li);});
+  const dl=document.getElementById('dtDoneList');dl.innerHTML='';
+  if(!t.done.length)dl.innerHTML='<li class="mv-empty">함께 해 본 데이트는 여기에 모여요.</li>';
+  [...t.done].sort((a,b)=>b.did-a.did).forEach(w=>{const li=document.createElement('li');
+    li.innerHTML='<span class="t"></span><span class="when"></span><span class="rv"></span><div class="tr-act"><span class="by"></span><button class="seen" type="button">또 하고 싶어요</button></div><button class="x" type="button" aria-label="지우기">×</button>';
+    li.querySelector('.t').textContent='♥ '+w.what;li.querySelector('.when').textContent=`${ymd(w.did)}에 같이 했어요`;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by}님이 담았던 것`;
+    li.querySelector('.seen').onclick=()=>{const v=getDt();v.done=v.done.filter(x=>x.id!==w.id);const n=Object.assign({},w,{d:Date.now()});delete n.did;v.wish.push(n);ls.set('mr-dates',v);dtTab='wish';drawDates();};
+    li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getDt();v.done=v.done.filter(x=>x.id!==w.id);ls.set('mr-dates',v);drawDates();};
+    addReview(li,w,rev=>{const v=getDt(),x=v.done.find(y=>y.id===w.id);if(x){x.rev=rev;ls.set('mr-dates',v);}drawDates();});
+    dl.appendChild(li);});}
+dtDlg.querySelectorAll('#dtTabs button').forEach(b=>b.onclick=()=>{dtTab=b.dataset.p;drawDates();});
+document.getElementById('dtForm').onsubmit=e=>{e.preventDefault();const a=document.getElementById('dtWhat'),m=document.getElementById('dtMemo');if(!a.value.trim()){a.focus();return;}
+  const v=getDt();v.wish.push({id:Date.now(),what:a.value.trim(),memo:m.value.trim(),by:meName()||'익명',d:Date.now()});ls.set('mr-dates',v);a.value='';m.value='';drawDates();};
+document.getElementById('hotHorse').onclick=()=>{dtTab='wish';drawDates();dtDlg.showModal();};
+
+/* ---------- 마당 비행기: 우리가 가고 싶은 곳 ---------- */
+const trDlg=document.getElementById('trDlg');let trTab='wish';
+{const p=P(PLX,0,PLZ);placeHot(document.getElementById('hotPlane'),[p[0]-20,p[1]-11,p[0]+20,p[1]+9]);}
+const getTr=()=>{const v=ls.get('mr-travel',{wish:[],done:[]});return{wish:Array.isArray(v.wish)?v.wish:[],done:Array.isArray(v.done)?v.done:[]};};
+function drawTravel(){const t=getTr();
+  trDlg.querySelectorAll('#trTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===trTab));
+  document.getElementById('trWish').hidden=trTab!=='wish';document.getElementById('trDone').hidden=trTab!=='done';
+  document.getElementById('trWho').textContent=meName()?`${meName()}님이 담아요`:'';
+  document.getElementById('trSumW').innerHTML=t.wish.length?`가고 싶은 곳 <b>${t.wish.length}</b>곳`:'';
+  document.getElementById('trSumD').innerHTML=t.done.length?`함께 다녀온 곳 <b>${t.done.length}</b>곳`:'';
+  const ul=document.getElementById('trList');ul.innerHTML='';
+  if(!t.wish.length)ul.innerHTML='<li class="mv-empty">둘이 같이 가고 싶은 곳을 담아 보세요.</li>';
+  [...t.wish].sort((a,b)=>b.d-a.d).forEach(w=>{const li=document.createElement('li');
+    li.innerHTML='<span class="t"></span><span class="rv"></span><div class="tr-act"><span class="by"></span><button class="seen" type="button">다녀왔어요</button></div><button class="x" type="button" aria-label="지우기">×</button>';
+    li.querySelector('.t').textContent='✈ '+w.place;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by} · ${ymd(w.d)}`;
+    li.querySelector('.seen').onclick=()=>{const v=getTr();v.wish=v.wish.filter(x=>x.id!==w.id);v.done.push(Object.assign({},w,{went:Date.now()}));ls.set('mr-travel',v);trTab='done';drawTravel();try{squeak(true);}catch(e){}};
+    li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getTr();v.wish=v.wish.filter(x=>x.id!==w.id);ls.set('mr-travel',v);drawTravel();};
+    ul.appendChild(li);});
+  const dl=document.getElementById('trDoneList');dl.innerHTML='';
+  if(!t.done.length)dl.innerHTML='<li class="mv-empty">다녀온 곳은 여기에 모여요.</li>';
+  [...t.done].sort((a,b)=>b.went-a.went).forEach(w=>{const li=document.createElement('li');
+    li.innerHTML='<span class="t"></span><span class="when"></span><span class="rv"></span><div class="tr-act"><span class="by"></span><button class="seen" type="button">또 가고 싶어요</button></div><button class="x" type="button" aria-label="지우기">×</button>';
+    li.querySelector('.t').textContent='📍 '+w.place;li.querySelector('.when').textContent=`${ymd(w.went)}에 다녀왔어요`;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by}님이 담았던 곳`;
+    li.querySelector('.seen').onclick=()=>{const v=getTr();v.done=v.done.filter(x=>x.id!==w.id);const n=Object.assign({},w,{d:Date.now()});delete n.went;v.wish.push(n);ls.set('mr-travel',v);trTab='wish';drawTravel();};
+    li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getTr();v.done=v.done.filter(x=>x.id!==w.id);ls.set('mr-travel',v);drawTravel();};
+    addReview(li,w,rev=>{const v=getTr(),x=v.done.find(y=>y.id===w.id);if(x){x.rev=rev;ls.set('mr-travel',v);}drawTravel();});
+    dl.appendChild(li);});}
+trDlg.querySelectorAll('#trTabs button').forEach(b=>b.onclick=()=>{trTab=b.dataset.p;drawTravel();});
+document.getElementById('trForm').onsubmit=e=>{e.preventDefault();const pl=document.getElementById('trPlace'),me=document.getElementById('trMemo');if(!pl.value.trim()){pl.focus();return;}
+  const v=getTr();v.wish.push({id:Date.now(),place:pl.value.trim(),memo:me.value.trim(),by:meName()||'익명',d:Date.now()});ls.set('mr-travel',v);pl.value='';me.value='';drawTravel();};
+document.getElementById('hotPlane').onclick=()=>{trTab='wish';drawTravel();trDlg.showModal();};
 
 /* ---------- 카세트 플레이어: BGM 고르기 ---------- */
 const bgmDlg=document.getElementById('bgmDlg');
