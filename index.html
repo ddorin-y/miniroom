@@ -1207,7 +1207,10 @@ function drawMinimi(canvas,d){
   if(d.baggy)part(U(Rc(7,36,12,3),Rc(7,38,5,8),Rc(14,38,5,8),Rc(6,44,6,2),Rc(14,44,6,2)),PT,(x,y)=>(x===11||x===18||(y>=44&&x===19))?'d':(y>=38&&(x===8||x===15))?'l':null);   // 헐렁한 바지
   else part(U(Rc(8,36,10,3),Rc(8,38,4,8),Rc(14,38,4,8)),PT,(x,y)=>(x===11||x===17)?'d':(y>=38&&(x===9||x===15))?'l':null);
   if(d.legDetail)d.legDetail(S);
-  part(Pg([[6.5,46],[12,46],[12,48.6],[6.5,48.6]]),SH,(x,y)=>y>=48?'d':null);part(Pg([[14,46],[19.5,46],[19.5,48.6],[14,48.6]]),SH,(x,y)=>y>=48?'d':null);
+  // 폭신한 토끼 실내화 (크림색 몸통, 분홍 귀, 점 눈, 볼터치)
+  { const SLIP=[".oo..oo.",".op..po.","occcccco","ockcckco","obccccbo","osssssso",".oooooo."],
+      SP={o:'#c9a68a',c:'#fff4df',s:'#f2dcc0',p:'#ffb8c8',k:'#4a3428',b:'#ffc9d6'};
+    S.sprite(SLIP,SP,5,43);S.sprite(SLIP,SP,14,43); }
   // arms
   const armL=[[5.2,25.4],[6.2,23.8],[8,23.4],[8,34.5],[5.2,34.5]],armR=[[18,23.4],[19.8,23.8],[20.8,25.4],[20.8,34.5],[18,34.5]];
   if(d.shortSleeve){   // 반팔: 맨팔 위에 짧은 소매를 덧그림
@@ -1339,7 +1342,7 @@ const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 �
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
 const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift'];
-const lastPush={};
+const lastPush={},myPush={};   // myPush: 최근 1분 동안 내가 올린 값들 (늦게 돌아온 메아리를 알아보려고)
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
 const sameVal=(localStr,remote)=>{try{return canon(JSON.parse(localStr))===canon(remote);}catch(e){return false;}};
@@ -1347,7 +1350,7 @@ const dirty=()=>{try{return JSON.parse(localStorage.getItem('mr-dirty'))||[];}ca
 const setDirty=a=>{try{localStorage.setItem('mr-dirty',JSON.stringify([...new Set(a)]));}catch(e){}};
 async function push(k,v){
   if(!SB||!SYNC.includes(k))return;
-  lastPush[k]=Date.now();
+  lastPush[k]=Date.now();{const now=Date.now();myPush[k]=(myPush[k]||[]).filter(x=>now-x.at<60000);myPush[k].push({c:canon(v),at:now});}
   let ok=false;
   try{const r=await SB.from('kv').upsert({key:k,value:v,updated_at:new Date().toISOString()});ok=!r.error;if(r.error)console.warn('sync',k,r.error.message);}catch(e){}
   setDirty(ok?dirty().filter(x=>x!==k):[...dirty(),k]);   // 못 올린 값은 표시해 두었다가 다음에 다시 올림
@@ -1392,6 +1395,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'kv'},p=>{
       const r=p.new;if(!r||!r.key||!SYNC.includes(r.key))return;
       if(Date.now()-(lastPush[r.key]||0)<2000)return;                       // 내가 방금 올린 값의 메아리
+      if(r.value!==undefined&&(myPush[r.key]||[]).some(x=>Date.now()-x.at<60000&&x.c===canon(r.value)))return;   // 조금 늦게 돌아온 내 메아리도 무시
       if(r.value===undefined){pullAll().then(c=>{if(c)scheduleReload();});return;}
       if(dirty().includes(r.key)||sameVal(localStorage.getItem(r.key),r.value))return;
       try{localStorage.setItem(r.key,JSON.stringify(r.value));}catch(e){}
@@ -1426,9 +1430,20 @@ moodBtn.addEventListener('click',()=>{drawMoodGrid();moodDlg.showModal();moodGri
 let ac=null,audioEl=null,userTracks=[],curId=ls.get('mr-bgm','t1');
 let ytp=null,ytOk=false,ytOn=false,ytWant=null,ytCur=null,ytLoading=false;   // 유튜브 플레이어 상태
 let bgmAuto=false,bgmRetry=false;   // 들어오자마자 1번 곡 자동 재생 / 브라우저가 막았을 때 첫 터치에 다시 시도
-function tryAutoBgm(){   // 미니룸에 들어오면 목록의 1번 곡부터 재생 (음악 목록을 불러온 뒤에도 다시 불림)
+let bgmStart=0;   // 다음 재생을 몇 초부터 시작할지 (이어 듣기)
+const BGMPOS='mr-bgmpos';   // 이 탭에서 듣던 곡·위치·재생 여부 (새로고침해도 남음, 창을 닫으면 사라짐)
+function bgmNow(){try{if(ytOn&&ytp&&ytOk)return ytp.getCurrentTime()||0;if(audioEl&&!audioEl.paused)return audioEl.currentTime||0;}catch(e){}return 0;}
+let bgmTouched=false;   // 이 탭에서 음악을 한 번이라도 틀거나 멈췄는지 (아무것도 안 했으면 기록하지 않음)
+function saveBgmPos(){if(!bgmTouched)return;try{sessionStorage.setItem(BGMPOS,JSON.stringify({id:curId,t:bgmNow(),on:isPlaying(),at:Date.now()}));}catch(e){}}
+function loadBgmPos(){try{const v=JSON.parse(sessionStorage.getItem(BGMPOS));if(v&&Date.now()-v.at<30*60000)return v;}catch(e){}return null;}
+setInterval(()=>{if(isPlaying())saveBgmPos();},2000);addEventListener('pagehide',saveBgmPos);
+function tryAutoBgm(){   // 미니룸에 들어오면: 이 탭에서 듣던 게 있으면 그 곡·그 위치에서 이어서, 처음이면 1번 곡부터
   if(!bgmAuto||isPlaying())return;const all=userTracks;if(!all.length)return;
-  bgmAuto=false;bgmRetry=true;curId=all[0].id;ls.set('mr-bgm',curId);showTitle();playBgm();}
+  const pos=loadBgmPos(),had=pos&&all.find(t=>t.id===pos.id);
+  bgmAuto=false;
+  if(pos&&!pos.on){if(had)curId=pos.id;showTitle();return;}          // 멈춰 두었던 상태면 그대로 멈춤
+  bgmRetry=true;if(had){curId=pos.id;bgmStart=pos.t||0;}else{curId=all[0].id;bgmStart=0;}
+  ls.set('mr-bgm',curId);showTitle();playBgm();}
 function armBgmGesture(){   // 자동 재생이 막히면 화면을 처음 누를 때 이어서 재생
   if(!bgmRetry)return;
   const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);
@@ -1439,13 +1454,14 @@ const curTrack=()=>userTracks.find(t=>t.id===curId)||userTracks[0]||null;
 const bgm=document.getElementById('bgm'),bgmBtn=document.getElementById('bgmBtn'),bgmTitle=bgm.querySelector('.marq span');
 const isPlaying=()=>ytOn||(audioEl&&!audioEl.paused);
 function stopBgm(){if(audioEl){audioEl.pause();}ytOn=false;if(ytp&&ytOk){try{ytp.pauseVideo();}catch(e){}}bgm.classList.remove('playing');bgmBtn.textContent='▶';bgmBtn.setAttribute('aria-label','BGM 재생');}
-function playBgm(){stopBgm();const T=curTrack();
+function playBgm(){stopBgm();const T=curTrack();if(T)bgmTouched=true;
   if(!T){drawBgmList();try{bgmDlg.showModal();}catch(e){}return;}   // 음악이 하나도 없으면 추가 창을 열어 줌
-  if(T.yt){ytPlay(T.yt);}
-  else if(T.blob){if(!audioEl){audioEl=new Audio();audioEl.addEventListener('ended',()=>nextTrack());audioEl.addEventListener('playing',()=>{bgmRetry=false;});}audioEl.loop=userTracks.length<2;if(audioEl.dataset.id!==T.id){if(audioEl.src)URL.revokeObjectURL(audioEl.src);audioEl.src=URL.createObjectURL(T.blob);audioEl.dataset.id=T.id;}audioEl.play().catch(()=>{if(bgmRetry){stopBgm();armBgmGesture();}});}
+  const st=bgmStart;bgmStart=0;
+  if(T.yt){ytPlay(T.yt,st);}
+  else if(T.blob){if(!audioEl){audioEl=new Audio();audioEl.addEventListener('ended',()=>nextTrack());audioEl.addEventListener('playing',()=>{bgmRetry=false;});}audioEl.loop=userTracks.length<2;if(audioEl.dataset.id!==T.id){if(audioEl.src)URL.revokeObjectURL(audioEl.src);audioEl.src=URL.createObjectURL(T.blob);audioEl.dataset.id=T.id;}if(st){const go=()=>{try{audioEl.currentTime=st;}catch(e){}};if(audioEl.readyState>=1)go();else audioEl.addEventListener('loadedmetadata',go,{once:true});}audioEl.play().catch(()=>{if(bgmRetry){stopBgm();armBgmGesture();}});}
   bgm.classList.add('playing');bgmBtn.textContent='❚❚';bgmBtn.setAttribute('aria-label','BGM 멈춤');}
 const showTitle=()=>{const T=curTrack();if(T)curId=T.id;bgmTitle.textContent=T?'♪ '+T.name:'♪ 음악을 추가해 보세요';};
-bgmBtn.addEventListener('click',()=>isPlaying()?stopBgm():playBgm());
+bgmBtn.addEventListener('click',()=>{isPlaying()?stopBgm():playBgm();saveBgmPos();});
 function nextTrack(){   // 목록 순서대로 다음 곡, 마지막 곡 다음은 첫 곡
   const all=userTracks;if(!all.length)return;
   const i=all.findIndex(t=>t.id===curId),n=all[(i+1)%all.length];
@@ -1500,7 +1516,7 @@ function ytInit(){
   box.style.cssText='position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden';
   const d=document.createElement('div');d.id='ytPlayer';box.appendChild(d);document.body.appendChild(box);
   const mk=()=>{ytp=new YT.Player('ytPlayer',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0},events:{
-    onReady:()=>{ytOk=true;if(ytOn&&ytWant){ytCur=ytWant;ytp.loadVideoById(ytWant);}},
+    onReady:()=>{ytOk=true;if(ytOn&&ytWant){ytCur=ytWant;ytp.loadVideoById({videoId:ytWant,startSeconds:ytStart||0});}},
     onStateChange:e=>{if(e.data===1){bgmRetry=false;ytFixTitle();}if(e.data===0&&ytOn){if(userTracks.length>1)nextTrack();else{ytp.seekTo(0);ytp.playVideo();}}},   // 곡이 끝나면 다음 곡
     onAutoplayBlocked:()=>{stopBgm();armBgmGesture();},                                         // 브라우저가 막으면 ▶ 상태로 되돌림
     onError:()=>{if(ytOn){stopBgm();alert('이 영상은 재생할 수 없어요. (퍼가기가 막혔거나 삭제된 영상일 수 있어요)');}}
@@ -1508,9 +1524,10 @@ function ytInit(){
   if(window.YT&&window.YT.Player)mk();
   else{window.onYouTubeIframeAPIReady=mk;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytLoading=false;box.remove();};document.head.appendChild(sc);}
 }
-function ytPlay(id){
-  ytOn=true;ytWant=id;ytInit();
-  if(ytp&&ytOk){if(ytCur!==id){ytCur=id;ytp.loadVideoById(id);}else ytp.playVideo();}
+let ytStart=0;
+function ytPlay(id,st=0){
+  ytOn=true;ytWant=id;ytStart=st;ytInit();
+  if(ytp&&ytOk){if(ytCur!==id||st){ytCur=id;ytp.loadVideoById({videoId:id,startSeconds:st});}else ytp.playVideo();}
 }
 function editTitle(t,li){   // 목록의 그 줄을 입력칸으로 바꿔서 제목 고치기
   li.innerHTML='';
