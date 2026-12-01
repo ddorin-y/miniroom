@@ -682,7 +682,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="tv-tabs" role="tablist" id="dtTabs"><button role="tab" aria-selected="true" data-p="wish">하고 싶은 것</button><button role="tab" aria-selected="false" data-p="done">해 본 것</button></div>
   <div id="dtWish">
     <form class="mv-form" id="dtForm">
-      <input id="dtWhat" maxlength="40" placeholder="하고 싶은 데이트 (예: 한강 피크닉, 방탈출)" aria-label="하고 싶은 것">
+      <input id="dtWhat" maxlength="40" placeholder="하고 싶은 데이트 (예: 방 탈출, 한강 피크닉)" aria-label="하고 싶은 것">
       <textarea id="dtMemo" maxlength="200" rows="2" placeholder="자세한 내용이나 장소 (선택)" aria-label="자세한 내용"></textarea>
       <div class="mv-f"><span class="mv-who" id="dtWho"></span><button class="solid" type="submit">담기</button></div>
     </form>
@@ -699,7 +699,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="tv-tabs" role="tablist" id="trTabs"><button role="tab" aria-selected="true" data-p="wish">가고 싶은 곳</button><button role="tab" aria-selected="false" data-p="done">다녀온 곳</button></div>
   <div id="trWish">
     <form class="mv-form" id="trForm">
-      <input id="trPlace" maxlength="40" placeholder="가고 싶은 곳 (예: 제주도, 오사카)" aria-label="가고 싶은 곳">
+      <input id="trPlace" maxlength="40" placeholder="가고 싶은 곳 (예: 제주도, 상하이)" aria-label="가고 싶은 곳">
       <textarea id="trMemo" maxlength="200" rows="2" placeholder="거기에서 하고 싶은 것 (선택)" aria-label="하고 싶은 것"></textarea>
       <div class="mv-f"><span class="mv-who" id="trWho"></span><button class="solid" type="submit">담기</button></div>
     </form>
@@ -1709,7 +1709,7 @@ for(const k in FLOWERS){const F=FLOWERS[k];F.draw=(x,y,c)=>sprEach(F,c,(dx,dy,co
 function yardBlob(cx,cy,r,col){const p=[];for(let a=0;a<22;a++){const t=a/22*Math.PI*2;p.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r*.9]);}R.fill(p,col);}
 // 꽃밭 옆 흔들목마 (누르면 '우리가 하고 싶은 것')
 const HORSE=["...............kk...","..............kmmk..",".............kmwwwk.","............kmwwewwk","............kmwwwwwk","...........kmwwwkkk.","..kk.......kmwwk....",".kmmk.....kmwwwk....",".kmk.kkkkkwwwwwk....","..k.kwwssswwwwk.....","....kwwssswwwwk.....",".....kwwwwwwwk......",".....kwk...kwk......",".....kwk...kwk......","k....kwk...kwk.....k","kk..kkrrkkkkrrk...kk",".krrrrrrrrrrrrrrrrk.","..kkkkkkkkkkkkkkkk.."];
-const HSX=7.0,HSY=2.4;   // 흔들목마 자리 (꽃밭 오른쪽 앞, 벤치 옆)
+const HSX=1.2,HSY=1.9;   // 흔들목마 자리 (꽃밭 왼쪽 옆, 집 벽과 꽃밭 사이)
 function drawHorse(){sp(HORSE,{k:'#8a5a6a',m:'#f7a3ba',w:'#fff6ea',e:'#3a2a2a',s:'#a8e3cc',r:'#e0b07a'},HSX,HSY,0);}
 // 마당 하늘의 비행기 (누르면 '우리가 가고 싶은 곳')
 const PLANE=["..kk..............","..kpk.............","..kppk............",".kkwwwkkkkkkkkkk...","kwwwwbwbwbwbwbwwkk.","kwwwwwwwwwwwwwwwwwk",".ksssssssssssssskk.","......kpppppk......",".......kkkkk......."];
@@ -1746,6 +1746,7 @@ function drawYard(){
   // 뒤쪽 울타리
   for(let x=.2;x<13.9;x+=.6){qY(.3,x,x+.38,0,14,'#fffaf0','#d9c9a8');R.fill([P(x,.3,14),P(x+.38,.3,14),P(x+.19,.3,17)],'#fffaf0');}
   qY(.32,0,14,3,4.6,'#f0dfc2','#cdb48a');qY(.32,0,14,9,10.6,'#f0dfc2','#cdb48a');
+  drawHorse();   // 꽃밭보다 뒤쪽이라 먼저 그림
   // 꽃밭: 물 준 횟수에 따라 새싹 → 줄기 → 꽃봉오리 → 꽃
   { const pts=gardenPts(),FL=FLOWERS[plantSeason()],soil=T('#a77a52','#8f6642','#7a5536','#5e3f28');
     box(2.2,.6,0,5,1,3,soil);
@@ -1761,7 +1762,6 @@ function drawYard(){
     box(8.1,1.2,0,.2,.2,6,WOOD2);
     box(8.0,1.1,6,2.4,.9,1.2,WOOD2);box(8.0,1.0,7,2.4,.2,5.5,WOOD2);
     for(const [x,y] of [[10.2,1.2],[8.1,1.9],[10.2,1.9]])box(x,y,0,.2,.2,6,WOOD2); }
-  drawHorse();
   // 우편함
   box(13.2,6.7,0,.18,.18,12,T('#dcc7a8','#c9ad86','#b39368','#8b6f47'));box(13.0,6.5,12,.6,.62,4,T('#ffd1dd','#f7a3ba','#e98aa6','#b85a78'));qX(13.6,6.55,7.0,12.6,15.4,'#ffe3ec','#b85a78');R.rect(P(13.1,6.5,14)[0]-1,P(13.1,6.5,18)[1],2,4,'#e0567a');
   // 나무 (계절마다 다른 옷)
@@ -2631,7 +2631,7 @@ document.getElementById('hotWin').onclick=()=>{drawWt();wtDlg.showModal();};
 
 /* ---------- 하트 화분 키우기 ---------- */
 const plDlg=document.getElementById('plDlg');
-placeHot(document.getElementById('hotPlant'),bboxOf(13.3,.28,0,.48,.44,22)); 
+placeHot(document.getElementById('hotPlant'),bboxOf(13.3,.28,0,.48,.44,22));
 const POT=["qqqqqqq","qwwwwwq",".qwwwq.",".qwwwq.","..qqq.."];
 function plantImg(st){const S=PLANT_SPR[st],w=Math.max(S.rows[0].length,7),rows=S.rows.map(r=>r.padStart(Math.floor((w+r.length)/2)).padEnd(w,'.').replace(/ /g,'.'));
   const stem=[...Array(S.stem)].map(()=>'.'.repeat(Math.floor(w/2))+'s'+'.'.repeat(w-Math.floor(w/2)-1));const pot=POT.map(r=>r.padStart(Math.floor((w+r.length)/2)).padEnd(w,'.').replace(/ /g,'.'));
