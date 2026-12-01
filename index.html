@@ -1486,6 +1486,16 @@ const NF=n=>{const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],o=+n.slice(-1),sh=n[1]
 const TRACKS=[];   // 기본 8비트 예시곡은 모두 삭제함 (내가 추가한 음악만 사용)
 let ac=null,tick=null,step=0,next=0,audioEl=null,userTracks=[],curId=ls.get('mr-bgm','t1');
 let ytp=null,ytOk=false,ytOn=false,ytWant=null,ytCur=null,ytLoading=false;   // 유튜브 플레이어 상태
+let bgmAuto=false,bgmRetry=false;   // 들어오자마자 1번 곡 자동 재생 / 브라우저가 막았을 때 첫 터치에 다시 시도
+function tryAutoBgm(){   // 미니룸에 들어오면 목록의 1번 곡부터 재생 (음악 목록을 불러온 뒤에도 다시 불림)
+  if(!bgmAuto||isPlaying())return;const all=[...TRACKS,...userTracks];if(!all.length)return;
+  bgmAuto=false;bgmRetry=true;curId=all[0].id;ls.set('mr-bgm',curId);showTitle();playBgm();}
+function armBgmGesture(){   // 자동 재생이 막히면 화면을 처음 누를 때 이어서 재생
+  if(!bgmRetry)return;
+  const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);
+    if(!bgmRetry)return;bgmRetry=false;if(e.target.closest&&e.target.closest('#bgmBtn,#bgmDlg'))return;   // ▶ 버튼이나 BGM 창을 직접 누른 경우엔 그쪽에 맡김
+    if(!isPlaying())playBgm();};
+  addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);}
 function blip(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.03);}
 const curTrack=()=>TRACKS.find(t=>t.id===curId)||userTracks.find(t=>t.id===curId)||TRACKS[0]||userTracks[0]||null;
 function sched(){const T=curTrack();while(next<ac.currentTime+.15){const m=T.mel[step%32];if(m)blip(NF(m),next,T.spb*.9,T.lead,T.lead==='square'?.035:.06);if(step%4===0)blip(NF(T.bas[(step/4)%8]),next,T.spb*3.6,'triangle',.07);next+=T.spb;step++;}}
@@ -1495,7 +1505,7 @@ function stopBgm(){if(tick){clearInterval(tick);tick=null;}if(audioEl){audioEl.p
 function playBgm(){stopBgm();const T=curTrack();
   if(!T){drawBgmList();try{bgmDlg.showModal();}catch(e){}return;}   // 음악이 하나도 없으면 추가 창을 열어 줌
   if(T.yt){ytPlay(T.yt);}
-  else if(T.blob){if(!audioEl){audioEl=new Audio();audioEl.addEventListener('ended',()=>nextTrack());}audioEl.loop=[...TRACKS,...userTracks].length<2;if(audioEl.dataset.id!==T.id){if(audioEl.src)URL.revokeObjectURL(audioEl.src);audioEl.src=URL.createObjectURL(T.blob);audioEl.dataset.id=T.id;}audioEl.play().catch(()=>{});}
+  else if(T.blob){if(!audioEl){audioEl=new Audio();audioEl.addEventListener('ended',()=>nextTrack());audioEl.addEventListener('playing',()=>{bgmRetry=false;});}audioEl.loop=[...TRACKS,...userTracks].length<2;if(audioEl.dataset.id!==T.id){if(audioEl.src)URL.revokeObjectURL(audioEl.src);audioEl.src=URL.createObjectURL(T.blob);audioEl.dataset.id=T.id;}audioEl.play().catch(()=>{if(bgmRetry){stopBgm();armBgmGesture();}});}
   else{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();next=ac.currentTime+.05;step=0;tick=setInterval(sched,25);sched();}
   bgm.classList.add('playing');bgmBtn.textContent='❚❚';bgmBtn.setAttribute('aria-label','BGM 멈춤');}
 const showTitle=()=>{const T=curTrack();if(T)curId=T.id;bgmTitle.textContent=T?'♪ '+T.name:'♪ 음악을 추가해 보세요';};
@@ -1555,8 +1565,8 @@ function ytInit(){
   const d=document.createElement('div');d.id='ytPlayer';box.appendChild(d);document.body.appendChild(box);
   const mk=()=>{ytp=new YT.Player('ytPlayer',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0},events:{
     onReady:()=>{ytOk=true;if(ytOn&&ytWant){ytCur=ytWant;ytp.loadVideoById(ytWant);}},
-    onStateChange:e=>{if(e.data===1)ytFixTitle();if(e.data===0&&ytOn){if([...TRACKS,...userTracks].length>1)nextTrack();else{ytp.seekTo(0);ytp.playVideo();}}},   // 곡이 끝나면 다음 곡
-    onAutoplayBlocked:()=>{stopBgm();},                                         // 브라우저가 막으면 ▶ 상태로 되돌림
+    onStateChange:e=>{if(e.data===1){bgmRetry=false;ytFixTitle();}if(e.data===0&&ytOn){if([...TRACKS,...userTracks].length>1)nextTrack();else{ytp.seekTo(0);ytp.playVideo();}}},   // 곡이 끝나면 다음 곡
+    onAutoplayBlocked:()=>{stopBgm();armBgmGesture();},                                         // 브라우저가 막으면 ▶ 상태로 되돌림
     onError:()=>{if(ytOn){stopBgm();alert('이 영상은 재생할 수 없어요. (퍼가기가 막혔거나 삭제된 영상일 수 있어요)');}}
   }});};
   if(window.YT&&window.YT.Player)mk();
@@ -2098,7 +2108,7 @@ giftDlg.addEventListener('close',()=>{if(!giftAck&&ls.get('mr-user','')==='geonh
 function showStep(n){if(giftDlg.open){giftAck=true;giftDlg.close();}login.hidden=false;app.hidden=true;step1.hidden=n!==1;step2.hidden=n!==2;
   if(n===1){const acct=ls.get('mr-acct',null);msg('공동 아이디(영문·숫자)와 비밀번호로 로그인해요.');lgId.value=acct?.id||'';(acct?lgPw:lgId).focus();}
   else{msg('');step2.querySelector('button').focus();}}
-function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);}
+function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);}
 document.querySelectorAll('.lg-who button').forEach(b=>{drawMinimi(b.querySelector('canvas'),CHARS.find(c=>c.id===b.dataset.u));b.onclick=()=>enter(b.dataset.u);});
 document.getElementById('lgForm').onsubmit=async e=>{e.preventDefault();const id=lgId.value.trim().toLowerCase(),p=lgPw.value;
   if(!id){msg('아이디를 적어 주세요.',true);lgId.focus();return;}if(!p){msg('비밀번호를 적어 주세요.',true);lgPw.focus();return;}
@@ -2204,7 +2214,7 @@ function drawBgmList(){const ul=document.getElementById('bgmList');
 document.getElementById('bgmFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t={id:'u'+Date.now(),name:f.name.replace(/\.[^.]+$/,''),blob:f};
   try{await idb.put('music',t);}catch(err){}userTracks.push(t);drawBgmList();upMusic(t).catch(()=>{});};
 document.getElementById('hotBox').onclick=()=>{drawBgmList();bgmDlg.showModal();};
-idb.all('music').then(l=>{userTracks=l||[];showTitle();if(userTracks.some(t=>t.yt))ytInit();}).catch(()=>showTitle());showTitle();
+idb.all('music').then(l=>{userTracks=l||[];showTitle();tryAutoBgm();if(userTracks.some(t=>t.yt))ytInit();}).catch(()=>showTitle());showTitle();
 
 /* ---------- Supabase Storage: 사진첩·내 음악 동기화 (IndexedDB는 기기별 캐시) ---------- */
 const MUSIC_MAX=30*1024*1024;
@@ -2261,7 +2271,7 @@ const syncMusic=guard(async()=>{
     const {data:b}=await SB.storage.from('music').download(r.path);
     if(b)await idb.put('music',{id:r.id,name:r.name,blob:b,up:true});
   }
-  userTracks=await idb.all('music')||[];drawBgmList();showTitle();
+  userTracks=await idb.all('music')||[];drawBgmList();showTitle();tryAutoBgm();
 });
 const syncMedia=()=>{syncAlbum();syncMusic();};
 
@@ -2420,16 +2430,9 @@ const HUGS=['오늘도 고생 많았어','꼭 안아줄게','넌 충분히 잘�
 const HEARTP=pixIcon(MINIH,{p:'#ff8fab'},3),HEARTP2=pixIcon(MINIH,{p:'#ffc2d2'},3);
 placeHot(document.getElementById('hotBear'),bboxOf(3.1,1.2,12,.5,.5,14));
 const hugEl=document.getElementById('hug');let hugT=0;
-// cute "I love you" voice (browser speech); falls back to a little chime if speech isn't available
-function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime;['E6','G6','C7'].forEach((n,i)=>blip(NF(n),t+i*.11,.18,'triangle',.07));}catch(e){}}
-function sayLove(){const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined'){chime();return;}
-  try{ss.cancel();const u=new SpeechSynthesisUtterance('I love you');u.lang='en-US';u.pitch=1.9;u.rate=.95;u.volume=1;
-    const vs=ss.getVoices().filter(v=>/^en/i.test(v.lang));const pick=vs.find(v=>/samantha|karen|female|girl|zira|aria|jenny|google us english/i.test(v.name))||vs[0];if(pick)u.voice=pick;
-    let spoke=false;u.onstart=()=>{spoke=true;};u.onerror=()=>{if(!spoke)chime();};ss.speak(u);}catch(e){chime();}}
-if(window.speechSynthesis)speechSynthesis.getVoices();
 document.getElementById('hotBear').onclick=()=>{const p=P(3.35,1.45,26),x=p[0]/CW*100,y=p[1]/CH*100;hugEl.innerHTML='';
   for(let i=0;i<6;i++){const h=document.createElement('img');h.className='hh';h.alt='';h.src=i%2?HEARTP2:HEARTP;h.style.left=x+'%';h.style.top=(y+2)+'%';h.style.setProperty('--dx',(Math.random()*44-22)+'px');h.style.animationDelay=(i*.09)+'s';hugEl.appendChild(h);}
-  sayLove();clearTimeout(hugT);hugT=setTimeout(()=>{hugEl.innerHTML='';},2800);};
+  clearTimeout(hugT);hugT=setTimeout(()=>{hugEl.innerHTML='';},2800);};
 
 /* ---------- 문: 외출 알림판 ---------- */
 const STATUSES=['학교 감','야자 중','곧 집 도착','집에 있어요','알바 중','외출 중','자는 중','공부 중'];
