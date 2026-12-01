@@ -462,6 +462,11 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 /* 욕실 */
 .room.in-bath>*:not(#bg):not(.bath-ui):not(.mm):not(.pop){display:none!important}
 .room:not(.in-bath) .bath-ui{display:none}
+.room.in-yard>*:not(#bg):not(.yard-ui):not(.mm):not(.pop):not(.bath-say){display:none!important}
+.room:not(.in-yard) .yard-ui{display:none}
+.yard-ui.hot{z-index:7}
+.room.in-yard .bath-say.bath-ui{display:block}
+.room.in-yard .bath-say[hidden]{display:none}
 .bath-ui.hot{z-index:7}
 .bath-say{position:absolute;z-index:300;transform:translate(-50%,-100%);background:#fff;color:#222;border:1px solid #8c8c8c;border-radius:5px;padding:2px 6px 3px;font-family:var(--dotum);font-size:clamp(10px,2.3vw,12px);line-height:1.4;white-space:nowrap;pointer-events:none;-webkit-font-smoothing:none}
 .bath-say::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#8c8c8c;border-bottom:0}
@@ -539,6 +544,11 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <button class="hot" id="hotTV" aria-label="TV 켜기, 영화 기록 보기"></button>
       <button class="hot" id="hotBox" aria-label="카세트 플레이어, BGM 고르기"></button>
       <button class="hot" id="hotBath" aria-label="욕실로 들어가기"></button>
+      <button class="hot" id="hotYard" aria-label="마당으로 나가기"></button>
+      <button class="hot yard-ui" id="hotYardDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
+      <button class="hot yard-ui" id="hotYardBench" aria-label="벤치, 누르면 미니미가 앉아요"></button>
+      <button class="hot yard-ui" id="hotYardBed" aria-haspopup="dialog" aria-label="꽃밭 열기, 물 주기"></button>
+
       <button class="hot bath-ui" id="hotBathDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
       <button class="hot bath-ui" id="hotTub" aria-pressed="false" aria-label="욕조에 물 받기"></button>
       <button class="hot bath-ui" id="hotDuck" aria-label="오리 인형 누르기"></button>
@@ -616,6 +626,13 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <p class="pl-today" id="plToday"></p>
   <p class="pl-today" id="plPrev" hidden></p>
   <div class="fd-btns"><button class="solid" id="plWater">물 주기</button></div>
+</dialog>
+<dialog class="dlg" id="gdDlg" aria-labelledby="gdTitle">
+  <div class="dlg-h"><h2 id="gdTitle"><span class="pixt">GARDEN</span><span class="memo-sub">우리 꽃밭</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <div class="pl-stage"><img id="gdImg" alt=""><p id="gdName"></p><div class="pl-bar"><i id="gdBar"></i></div><p class="pl-next" id="gdNext"></p></div>
+  <p class="pl-today" id="gdToday"></p>
+  <p class="pl-today" id="gdPrev" hidden></p>
+  <div class="fd-btns"><button class="solid" id="gdWater">물 주기</button></div>
 </dialog>
 <dialog class="dlg" id="foodDlg" aria-labelledby="fdTitle">
   <div class="dlg-h"><h2 id="fdTitle"><span class="pixt">MENU</span><span class="memo-sub">오늘 뭐 먹지?</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
@@ -759,6 +776,7 @@ function makeSurface(canvas,w,h){
 /* ---------- room ---------- */
 const R=makeSurface(document.getElementById('bg'),CW,CH);
 let SX=0,SY=0,SZ=0;
+let YARD=false;   // 마당을 보고 있는지
 let BATH=false;   // 욕실을 보고 있는지
 let BATHFILL=false;   // 물 받는 중(수도꼭지에서 물이 나옴)
 const BDUCK=[
@@ -1059,7 +1077,7 @@ function fridge(){   // 하얀 냉장고 (싱크대 옆)
   qX(1.05,4.3,4.45,26,34,'#aeb9c4');qX(1.05,4.3,4.45,10,19,'#aeb9c4');   // 손잡이
   qX(1.05,3.78,3.9,.5,1.3,'#dfe5eb');qX(1.05,4.5,4.62,.5,1.3,'#dfe5eb');   // 발
 }
-function anyLie(){try{return !BATH&&CHARS.some(c=>state[c.id].lie);}catch(e){return false;}}
+function anyLie(){try{return !BATH&&!YARD&&CHARS.some(c=>state[c.id].lie);}catch(e){return false;}}
 // 이불 속에 누운 미니미: 서 있는 그림을 침대 바닥 방향(등각 투영)으로 눕혀서 베개 위에 머리를 올림
 function drawLying(){ if(!anyLie())return;
   const HX={juhun:3.66,geonho:2.06},A=[.736,.368],Bv=[-.923,.462],Z=15.2,det=A[0]*Bv[1]-Bv[0]*A[1];
@@ -1218,7 +1236,7 @@ function drawBathCue(){   // 방 바깥 오른쪽 아래: 욕실 입구 표시(�
   R.sprite(BDUCK,BDUCKP,342,322,2);
   R.sprite(BUBL,BUBLP,326,318,2);R.sprite(BUBL,BUBLP,376,310,2);R.sprite(BUBL,BUBLP,386,330,1);
 }
-function render(){lastMode=skyMode();R.B.fill(0);if(BATH)drawBath();else{walls();wallDecor();furniture();drawExtras();drawBathCue();}if(!LIGHTS)dimRoom();if(!BATH)drawLights();R.flush();document.getElementById('room').classList.toggle('dark',!LIGHTS);}
+function render(){lastMode=skyMode();R.B.fill(0);if(YARD)drawYard();else if(BATH)drawBath();else{walls();wallDecor();furniture();drawExtras();drawBathCue();drawYardCue();}const dk=YARD?skyMode()==='night':!LIGHTS;if(dk)dimRoom();if(!BATH&&!YARD)drawLights();R.flush();document.getElementById('room').classList.toggle('dark',dk);}
 render();setInterval(render,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&skyMode()!==lastMode)render();});
 
@@ -1321,22 +1339,24 @@ const room=document.getElementById('room');
 const state={};
 CHARS.forEach(c=>{
   const s=saved[c.id]||{};
-  state[c.id]={x:s.x??c.pos[0],y:s.y??c.pos[1],bx:s.bx,by:s.by,sit:!!s.sit,lie:!!s.lie,say:s.say??(c.id==='juhun'?'놀러 왔구나!':'')};
+  state[c.id]={x:s.x??c.pos[0],y:s.y??c.pos[1],bx:s.bx,by:s.by,yx:s.yx,yy:s.yy,ysit:!!s.ysit,sit:!!s.sit,lie:!!s.lie,say:s.say??(c.id==='juhun'?'놀러 왔구나!':'')};
   const el=document.createElement('div');el.className='mm';el.tabIndex=0;el.setAttribute('role','img');el.setAttribute('aria-label',c.name+' 미니미. 끌어서 옮길 수 있어요.');
   el.innerHTML='<div class="bubble"></div><canvas></canvas>';el.setAttribute('aria-label',c.name+' 미니미. 끌어서 옮기고, 누르면 말풍선을 적을 수 있어요.');
   drawMinimi(el.querySelector('canvas'),c);room.appendChild(el);c.el=el;
   { const st=el.querySelector('canvas'),sc=document.createElement('canvas');sc.width=26;sc.height=44;sc.className='seated';sc.style.display='none';   // 앉은 모습: 허벅지 줄이고 종아리만 늘어뜨림
     const g=sc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(st,0,0,26,39,0,0,26,39);g.drawImage(st,0,44,26,5,0,39,26,5);el.appendChild(sc); }
 });
-const isLie=c=>!!state[c.id].lie&&!BATH;
+const isLie=c=>!!state[c.id].lie&&!BATH&&!YARD;
 const SEATS=[[6.85,7.65],[6.85,6.28]],SEATZ=6;   // 소파 자리 (주훈=오른쪽, 건호=왼쪽)
-const isSit=c=>!!state[c.id].sit&&!BATH;
-function gp(c){const s=state[c.id];if(isSit(c)){const k=CHARS.indexOf(c);return{x:SEATS[k][0],y:SEATS[k][1]};}return BATH?{x:s.bx??c.pos[0],y:s.by??c.pos[1]}:{x:s.x,y:s.y};}
-function sp2(c,x,y){const s=state[c.id];if(BATH){s.bx=x;s.by=y;}else{s.x=x;s.y=y;}}
+const BENCH=[[8.75,1.55],[9.75,1.55]],BENCHZ=4.4;   // 마당 벤치 자리 (주훈=왼쪽, 건호=오른쪽)
+const seatZ=()=>YARD?BENCHZ:SEATZ;
+const isSit=c=>YARD?!!state[c.id].ysit:(!!state[c.id].sit&&!BATH);
+function gp(c){const s=state[c.id];if(isSit(c)){const k=CHARS.indexOf(c);return YARD?{x:BENCH[k][0],y:BENCH[k][1]}:{x:SEATS[k][0],y:SEATS[k][1]};}if(YARD)return{x:s.yx??c.pos[0],y:s.yy??c.pos[1]};return BATH?{x:s.bx??c.pos[0],y:s.by??c.pos[1]}:{x:s.x,y:s.y};}
+function sp2(c,x,y){const s=state[c.id];if(YARD){s.yx=x;s.yy=y;}else if(BATH){s.bx=x;s.by=y;}else{s.x=x;s.y=y;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}push(KEY,state);}
 function place(c){
   c.el.style.display=isLie(c)?'none':'';document.getElementById('hotBear').hidden=CHARS.some(isLie);
-  const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?SEATZ:0);
+  const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?seatZ():0);
   c.el.querySelector('canvas:not(.seated)').style.display=isSit(c)?'none':'';c.el.querySelector('canvas.seated').style.display=isSit(c)?'block':'none';
   c.el.style.left=(p[0]/CW*100)+'%';c.el.style.top=((p[1]+2)/CH*100)+'%';
   c.el.style.zIndex=String(10+Math.round((g.x+g.y)*10));
@@ -1349,9 +1369,9 @@ function toGrid(e,off){const r=room.getBoundingClientRect(),nx=(e.clientX-r.left
 CHARS.forEach(c=>{
   let off=null;
   let start=null,moved=false;
-  c.el.addEventListener('pointerdown',e=>{const r=room.getBoundingClientRect(),g0=gp(c),p=P(g0.x,g0.y,isSit(c)?SEATZ:0);start=[e.clientX,e.clientY];moved=false;
+  c.el.addEventListener('pointerdown',e=>{const r=room.getBoundingClientRect(),g0=gp(c),p=P(g0.x,g0.y,isSit(c)?seatZ():0);start=[e.clientX,e.clientY];moved=false;
     off=[(e.clientX-r.left)/r.width*CW-p[0],(e.clientY-r.top)/r.height*CH-p[1]];c.el.setPointerCapture(e.pointerId);c.el.classList.add('drag');e.preventDefault();});
-  c.el.addEventListener('pointermove',e=>{if(!off)return;if(!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5)return;if(!moved){if(isSit(c)){const q=gp(c);state[c.id].x=q.x;state[c.id].y=q.y;state[c.id].sit=false;}}moved=true;closePop();const g=toGrid(e,off);sp2(c,g[0],g[1]);place(c);});
+  c.el.addEventListener('pointermove',e=>{if(!off)return;if(!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5)return;if(!moved){if(isSit(c)){const q=gp(c);if(YARD)state[c.id].ysit=false;else state[c.id].sit=false;sp2(c,q.x,q.y);}}moved=true;closePop();const g=toGrid(e,off);sp2(c,g[0],g[1]);place(c);});
   const end=()=>{if(off){off=null;c.el.classList.remove('drag');save();}};
   c.el.addEventListener('pointerup',()=>{const click=off&&!moved;end();if(click)openPop(c);});c.el.addEventListener('pointercancel',end);
   c.el.addEventListener('keydown',e=>{const m={ArrowUp:[0,-.5],ArrowDown:[0,.5],ArrowLeft:[-.5,0],ArrowRight:[.5,0]}[e.key];if(!m)return;e.preventDefault();
@@ -1359,7 +1379,7 @@ CHARS.forEach(c=>{
   c.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popKb=true;openPop(c);}});
 });
 const pop=document.getElementById('pop'),popIn=document.getElementById('popIn');let popFor=null;
-function openPop(c){popFor=c;const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?SEATZ:0);
+function openPop(c){popFor=c;const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?seatZ():0);
   pop.style.left=Math.min(80,Math.max(20,p[0]/CW*100))+'%';pop.style.top=Math.max(14,(p[1]-CHH-4)/CH*100)+'%';
   popIn.value=s.say;popIn.placeholder=c.name+'의 말풍선';pop.hidden=false;popIn.focus();popIn.select();}
 let popKb=false;
@@ -1375,7 +1395,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-diary','mr-memos','mr-menu','mr-mole','mr-mood','mr-movies','mr-name','mr-photos','mr-plant','mr-status','mr-lamps','mr-lights','mr-weather','miniroom-v2','mr-gift'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-diary','mr-memos','mr-menu','mr-mole','mr-mood','mr-movies','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-weather','miniroom-v2','mr-gift'];
 const lastPush={};
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -1418,8 +1438,8 @@ function scheduleReload(){   // 창을 열어 두었거나 글을 쓰는 중이�
 function applyState(v){   // 상대 미니미의 위치·말풍선은 새로고침 없이 바로 반영
   const me=ls.get('mr-user','');let fix=false;
   CHARS.forEach(c=>{const s=v&&v[c.id];if(!s)return;
-    if(c.id===me){const m=state[c.id];if(m.x!==s.x||m.y!==s.y||m.say!==s.say||m.bx!==s.bx||m.by!==s.by||!!m.sit!==!!s.sit||!!m.lie!==!!s.lie)fix=true;return;}
-    const wl=!!state[c.id].lie;Object.assign(state[c.id],{x:s.x??state[c.id].x,y:s.y??state[c.id].y,bx:s.bx,by:s.by,sit:!!s.sit,lie:!!s.lie,say:s.say??state[c.id].say});place(c);if(wl!==!!s.lie)render();});
+    if(c.id===me){const m=state[c.id];if(m.x!==s.x||m.y!==s.y||m.say!==s.say||m.bx!==s.bx||m.by!==s.by||m.yx!==s.yx||m.yy!==s.yy||!!m.sit!==!!s.sit||!!m.ysit!==!!s.ysit||!!m.lie!==!!s.lie)fix=true;return;}
+    const wl=!!state[c.id].lie;Object.assign(state[c.id],{x:s.x??state[c.id].x,y:s.y??state[c.id].y,bx:s.bx,by:s.by,yx:s.yx,yy:s.yy,ysit:!!s.ysit,sit:!!s.sit,lie:!!s.lie,say:s.say??state[c.id].say});place(c);if(wl!==!!s.lie)render();});
   if(fix)save();   // 내 미니미 값이 덮어씌워졌다면 내 값으로 다시 저장
 }
 let subbed=false;
@@ -1655,6 +1675,84 @@ frDlg.addEventListener('close',()=>frDlg.classList.remove('open'));
 frDlg.querySelectorAll('.sn-item').forEach(b=>b.addEventListener('click',()=>{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');}));
 
 /* ---------- 욕실 (같은 방 그림 판에 욕실을 그려서 바꿔 보여 줌) ---------- */
+
+// ===== 마당 (방 왼쪽 아래 바깥을 누르면 들어가요) =====
+function drawYardCue(){   // 방 바깥 왼쪽 아래: 마당 입구 표시(풀밭과 꽃, 나비)
+  {const g=[];for(let a=0;a<20;a++){const t=a/20*Math.PI*2;g.push([70+Math.cos(t)*42,347+Math.sin(t)*7]);}R.fill(g,'#d4efc0');}
+  for(const [x,y,c] of [[48,338,'#f7a3ba'],[62,332,'#ffd25a'],[78,336,'#c9b6f2'],[92,340,'#ffffff'],[70,342,'#f7a3ba']]){R.rect(x,y+2,1,6,'#6cbf78');R.rect(x-1,y-1,3,3,c);R.px(x,y,'#ffe08a');}
+  R.rect(56,342,2,1,'#6cbf78');R.rect(84,344,2,1,'#6cbf78');
+  const bx=96,by=318;R.rect(bx-3,by-2,3,3,'#f7a3ba');R.rect(bx+1,by-2,3,3,'#f7a3ba');R.rect(bx-2,by+1,2,2,'#c9b6f2');R.rect(bx+1,by+1,2,2,'#c9b6f2');R.rect(bx-0,by-1,1,4,'#6b4a5a');
+}
+
+// ----- 마당 꽃밭: 물을 10번 주면 계절 꽃이 피어요 -----
+function seasonKey(){const d=new Date(),m=d.getMonth()+1,s=plantSeason(m);return ((s==='winter'&&m<=2)?d.getFullYear()-1:d.getFullYear())+'-'+s;}
+function gardenPts(){try{const g=JSON.parse(localStorage.getItem('mr-garden')||'{}');return g.m===plantMonth()?Math.min(10,g.pts||0):0;}catch(e){return 0;}}
+let GWATER=0;   // 물 주는 모습(0~1)
+const FLOWERS={   // 계절별 꽃 (spr: 꽃 모양 도트, a=주색 b=보조색 c=흰색 y=꽃술 k=갈색, mid=가운데 열)
+  spring:{name:'튤립',cols:['#ff8fb1','#ffd25a','#ff7a8a'],sec:'#ffd0de',ctr:'#ffd25a',spr:['a.a.a','aaaaa','acaaa','.aaa.']},
+  summer:{name:'해바라기',cols:['#ffd23f'],sec:'#ff9f1c',ctr:'#7a4a1e',spr:['..bab..','.baaab.','aakkkaa','aakkkaa','aakkkaa','.baaab.','..bab..']},
+  autumn:{name:'코스모스',cols:['#ff7eb6','#ffa6cf','#e85d9e'],sec:'#ffd0e6',ctr:'#ffd25a',spr:['aa.a.aa','aaaaaaa','.acyca.','aaaaaaa','aa.a.aa']},
+  winter:{name:'동백꽃',cols:['#d62839','#e0384f'],sec:'#ff6b81',ctr:'#ffd25a',spr:['.aaaaa.','aabbbaa','abbbbba','abyyyba','aabbbaa','.aaaaa.']}};
+function sprEach(FL,col,fn){const s=FL.spr,w=s[0].length,h=s.length,mid=w>>1,pal={a:col,b:FL.sec,c:'#ffffff',y:FL.ctr,k:'#7a4a1e'};
+  s.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.')fn(i-mid,j-(h-1),pal[ch]);}));}
+for(const k in FLOWERS){const F=FLOWERS[k];F.draw=(x,y,c)=>sprEach(F,c,(dx,dy,col)=>R.px(x+dx,y+dy-1,col));}
+function yardBlob(cx,cy,r,col){const p=[];for(let a=0;a<22;a++){const t=a/22*Math.PI*2;p.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r*.9]);}R.fill(p,col);}
+function drawYard(){
+  const sm=skyMode(),[top,bot]=SKY[sm],WOOD=T('#f1d7ac','#e3c18c','#d2aa72','#a9804e'),PAL=SEASON[plantSeason()].pal;
+  // 뒤쪽 하늘
+  for(let i=0;i<9;i++){const a=WH-(WH)*i/9,b=WH-(WH)*(i+1)/9;qY(0,0,14,b,a,mix(top,bot,i/8));}
+  if(sm==='night'){for(const [x,z] of [[1.5,60],[3,52],[4.8,64],[6.6,56],[8.2,62],[10,54],[12,60]])dot(P(x,0,z),0,0,'#ffffff');S2(MOON,{y:'#fff3b0'},P(5.2,0,56),0,0);}
+  else for(const [x,z,w] of [[2.2,58,1.8],[8.4,62,2.2],[11.6,52,1.5]]){const c=P(x,0,z);yardBlob(c[0],c[1],8*w/1.8,'#ffffff');yardBlob(c[0]+10*w/1.8,c[1]+2,6*w/1.8,'#ffffff');yardBlob(c[0]-9*w/1.8,c[1]+3,5*w/1.8,'#f4fafe');}
+  // 뒤쪽 산울타리
+  for(let x=.3;x<14;x+=1.15){const c=P(x,.2,8);yardBlob(c[0],c[1]-4,13,'#7cc98a');yardBlob(c[0]+3,c[1]-8,9,'#9bdba1');}
+  // 집 바깥벽 (왼쪽)
+  qX(0,0,10,0,WH,'#fde6da');for(let z=8;z<WH;z+=8)R.line(...P(0,0,z),...P(0,10,z),'#f3cdbd');
+  qX(0,0,10,0,6,'#e2c0b0');
+  R.outline([P(0,0,0),P(0,10,0),P(0,10,WH),P(0,0,WH)],WO);
+  qX(0,2.4,5.6,22,52,'#ffffff',WO);qX(0,2.7,5.3,25,49,'#cfe9fa');R.line(...P(0,4,25),...P(0,4,49),'#ffffff');R.line(...P(0,2.7,37),...P(0,5.3,37),'#ffffff');
+  box(0,2.2,18,.5,3.6,5,WOOD);for(let y=2.5;y<5.6;y+=.4)dot(P(.3,y,23.5),0,-1,['#f7a3ba','#ffd25a','#c9b6f2'][Math.round(y*2.5)%3]);
+  qX(0,8,9.75,0,44,'#ffffff',WO);qX(0,8.2,9.55,3,41,'#fff6f8','#d9a7b8');dot(P(0,8.35,20),0,0,'#f27a98');
+  qX(0,8.25,9.5,46,52,'#fff8ec','#c9a98a');
+  const cap=[P(-.3,10,WH),P(0,10,WH),P(0,0,WH),P(14,0,WH),P(14,-.3,WH),P(-.3,-.3,WH)];R.fill(cap,'#fff7fa');R.outline(cap,WO);
+  // 바닥: 잔디
+  quad(P(-.3,10,0),P(14,10,0),P(14,10,-6),P(-.3,10,-6),'#b78f68',WO);
+  quad(P(14,10,0),P(14,-.3,0),P(14,-.3,-6),P(14,10,-6),'#a57d57',WO);
+  for(let i=0;i<14;i++)for(let j=0;j<10;j++)qZ(0,i,i+1,j,j+1,(i+j)%2?'#bfe8a2':'#cdeeb4');
+  R.outline([P(0,0),P(14,0),P(14,10),P(0,10)],'#8fc47a');
+  for(const [x,y] of [[2.2,3.3],[4.1,6.2],[6.6,4.4],[8.4,8.1],[10.2,5.9],[12.3,8.6],[5.5,9.1],[9.4,2.9],[3.6,1.9],[12.8,3.2]]){const p=P(x,y,0);R.px(p[0],p[1],'#8fc47a');R.px(p[0]-1,p[1]-1,'#8fc47a');R.px(p[0]+1,p[1]-1,'#8fc47a');}
+  // 디딤돌 길 (현관문에서 마당 안쪽으로)
+  for(const [x,y] of [[.5,8.4],[1.5,7.9],[2.5,7.4],[3.5,6.9],[4.5,6.4]])qZ(.1,x,x+.8,y,y+.6,'#efe8da','#c9bfa8');
+  // 뒤쪽 울타리
+  for(let x=.2;x<13.9;x+=.6){qY(.3,x,x+.38,0,14,'#fffaf0','#d9c9a8');R.fill([P(x,.3,14),P(x+.38,.3,14),P(x+.19,.3,17)],'#fffaf0');}
+  qY(.32,0,14,3,4.6,'#f0dfc2','#cdb48a');qY(.32,0,14,9,10.6,'#f0dfc2','#cdb48a');
+  // 꽃밭: 물 준 횟수에 따라 새싹 → 줄기 → 꽃봉오리 → 꽃
+  { const pts=gardenPts(),FL=FLOWERS[plantSeason()],soil=T('#a77a52','#8f6642','#7a5536','#5e3f28');
+    box(2.2,.6,0,5,1,3,soil);
+    let n=0;for(let x=2.4;x<7.0;x+=.42,n++){const h=pts>=10?7.5:1+pts*.55,top=P(x,1.1,3+h);
+      if(pts>0||true)R.line(...P(x,1.1,3),...top,'#5fb36c');
+      if(pts>=2){R.px(top[0]-1,top[1]+3,'#7fd08a');R.px(top[0]+1,top[1]+5,'#7fd08a');}
+      if(pts>=10)FL.draw(Math.round(top[0]),Math.round(top[1]),FL.cols[n%FL.cols.length]);
+      else if(pts>=7)R.rect(top[0]-1,top[1]-2,3,3,FL.cols[n%FL.cols.length]);
+      else if(pts===0)R.px(top[0],top[1],'#8fd99a');}
+    if(GWATER>0&&GWATER<1)for(let i=0;i<12;i++){const dx=2.5+i*.4+(i%2)*.1,z=24-GWATER*20+(i%3)*2,q=P(dx,1.0,z);R.rect(q[0],q[1],1,3,'#7fc4ee');}
+  }
+  // 벤치: 뒤쪽 왼쪽 다리는 좌석에 가려지도록 좌석보다 먼저 그려요
+  { const WOOD2=T('#f1d7ac','#e3c18c','#d2aa72','#a9804e');
+    box(8.1,1.2,0,.2,.2,6,WOOD2);
+    box(8.0,1.1,6,2.4,.9,1.2,WOOD2);box(8.0,1.0,7,2.4,.2,5.5,WOOD2);
+    for(const [x,y] of [[10.2,1.2],[8.1,1.9],[10.2,1.9]])box(x,y,0,.2,.2,6,WOOD2); }
+  // 우편함
+  box(13.2,6.7,0,.18,.18,12,T('#dcc7a8','#c9ad86','#b39368','#8b6f47'));box(13.0,6.5,12,.6,.62,4,T('#ffd1dd','#f7a3ba','#e98aa6','#b85a78'));qX(13.6,6.55,7.0,12.6,15.4,'#ffe3ec','#b85a78');R.rect(P(13.1,6.5,14)[0]-1,P(13.1,6.5,18)[1],2,4,'#e0567a');
+  // 나무 (계절마다 다른 옷)
+  box(11.6,1.4,0,.55,.55,34,T('#b78a62','#a67a52','#8f6642','#5e3f28'));
+  const C=P(11.88,1.68,48),K=1.35;
+  for(const [dx,dy,r] of [[-17,8,17],[17,8,17],[0,-12,20],[0,6,20]])yardBlob(C[0]+dx*K,C[1]+dy*K,(r+1.5)*K,PAL.k);
+  for(const [dx,dy,r] of [[-17,8,16],[17,8,16],[0,-12,19],[0,6,19]])yardBlob(C[0]+dx*K,C[1]+dy*K,r*K,PAL.g);
+  for(const [dx,dy,r] of [[-6,-17,9],[-18,3,6],[6,-4,5]])yardBlob(C[0]+dx*K,C[1]+dy*K,r*K,PAL.G);
+  for(const [dx,dy,c] of [[-12,-2,PAL.f],[10,-8,PAL.F],[-2,-14,PAL.f],[16,6,PAL.F],[-20,10,PAL.F],[4,8,PAL.f],[-8,14,PAL.F],[22,-1,PAL.f]])R.rect(C[0]+dx*K,C[1]+dy*K,3,3,c);
+  // 나비
+  for(const [x,y,c] of [[5.4,5.6,'#f7a3ba'],[9.6,6.8,'#ffd25a']]){const p=P(x,y,12);R.rect(p[0]-3,p[1]-2,3,3,c);R.rect(p[0]+1,p[1]-2,3,3,c);R.px(p[0],p[1]-1,'#6b4a5a');R.px(p[0],p[1],'#6b4a5a');}
+}
 function bathWalls(){
   const TL='#e8f6fb',TL2='#d6edf6',GR='#b9dcea';
   quad(P(-.3,10,0),P(14,10,0),P(14,10,-6),P(-.3,10,-6),'#f2c2d1',WO);
@@ -1793,6 +1891,52 @@ function bathEnter(on){
   render();(on?document.getElementById('hotBathDoor'):document.getElementById('hotBath')).focus({preventScroll:true});
 }
 document.getElementById('hotBath').onclick=()=>bathEnter(true);
+function yardEnter(on){
+  YARD=on;const room=document.getElementById('room');room.classList.toggle('in-yard',on);
+  closePop();CHARS.forEach(place);document.getElementById('bathSay').hidden=true;
+  document.getElementById('bg').setAttribute('aria-label',on?'마당. 꽃밭에 물을 주고 벤치에 앉을 수 있어요.':'남자아이 방과 신혼방이 섞인 픽셀 미니룸. 캐릭터를 끌어서 옮기고, 누르면 말풍선을 적을 수 있어요.');
+  render();(on?document.getElementById('hotYardDoor'):document.getElementById('hotYard')).focus({preventScroll:true});
+}
+document.getElementById('hotYard').onclick=()=>yardEnter(true);
+document.getElementById('hotYardDoor').onclick=()=>yardEnter(false);
+placeHot(document.getElementById('hotYard'),[28,304,118,354]);
+placeHot(document.getElementById('hotYardDoor'),bboxOf(0,8,0,.01,1.75,44));
+placeHot(document.getElementById('hotYardBed'),bboxOf(2.2,.6,0,5,1,12));
+placeHot(document.getElementById('hotYardBench'),bboxOf(8.0,.9,0,2.4,1.2,13));
+/* ---------- 마당 꽃밭 키우기 (하트 화분처럼 팝업, 한 달 단위) ---------- */
+const gdDlg=document.getElementById('gdDlg');
+const GD_STEPS=[3,7,10];   // 이번 달 물 준 횟수: 3번 → 줄기, 7번 → 꽃봉오리, 10번 → 꽃 활짝
+function gardenNorm(){const g=ls.get('mr-garden',{}),cur=plantMonth();if(g.m===cur)return g;
+  const n={m:cur,pts:0,log:{}};if(g.m&&g.m!==cur)n.prev={m:g.m,pts:g.pts||0};return n;}
+const gdStage=p=>p>=10?3:p>=7?2:p>=3?1:0;
+const gdName=(st,mm)=>['새싹','줄기','꽃봉오리',FLOWERS[plantSeason(mm)].name+' 활짝'][st];
+function gardenImg(pts){   // 꽃밭 그림(작은 픽셀 아이콘)
+  const W=21,H=18,FL=FLOWERS[plantSeason()],g=Array.from({length:H},()=>Array(W).fill('.')),cols=[3,10,17];
+  for(let x=0;x<W;x++){g[16][x]='s';g[17][x]='d';}
+  const sh=pts>=10?6:pts>=7?5:pts>=3?3:1;
+  cols.forEach((c,i)=>{for(let k=0;k<sh;k++)g[15-k][c]='g';
+    if(sh>=3){g[14][c-1]='l';g[13][c+1]='l';}
+    const top=15-sh,ch='ABC'[i%3];
+    if(pts>=10){const s=FL.spr,h=s.length,mid=s[0].length>>1;
+      s.forEach((row,j)=>[...row].forEach((q,x)=>{if(q==='.')return;const yy=top-1-(h-1)+j+1,xx=c+x-mid;if(yy>=0&&xx>=0&&xx<W)g[yy][xx]=q==='a'?ch:q;}));
+      if(sh>=3){g[14][c-1]='l';g[13][c+1]='l';}}
+    else if(pts>=7)g[top][c]=ch;else g[top][c]='m';});
+  return pixIcon(g.map(r=>r.join('')),{s:'#8f6642',d:'#7a5536',g:'#5fb36c',l:'#7fd08a',m:'#8fd99a',A:FL.cols[0],B:FL.cols[1]||FL.cols[0],C:FL.cols[2]||FL.cols[0],b:FL.sec,c:'#ffffff',y:FL.ctr,k:'#7a4a1e'},6);}
+function drawGarden(){const g=gardenNorm(),pts=Math.min(10,g.pts||0),st=gdStage(pts),k=dkey(today0()),tl=g.log[k]||{};
+  document.getElementById('gdImg').src=gardenImg(pts);document.getElementById('gdName').textContent=`${+g.m.slice(5)}월 · ${gdName(st)}`;
+  const need=[...GD_STEPS,null][st],lo=[0,...GD_STEPS][st];
+  document.getElementById('gdBar').style.width=need?Math.min(100,(pts-lo)/(need-lo)*100)+'%':'100%';
+  document.getElementById('gdNext').textContent=need?`다음 단계까지 물 ${need-pts}번 남았어요 (이번 달 ${pts}번)`:`활짝 폈어요! 이번 달은 ${FLOWERS[plantSeason()].name} 꽃밭이에요 (이번 달 물 ${pts}번)`;
+  const pv=g.prev,pe=document.getElementById('gdPrev');
+  if(pv){const mm=+pv.m.slice(5);pe.textContent=`지난달(${mm}월): ${gdName(gdStage(Math.min(10,pv.pts)),mm)}까지 자랐어요 (물 ${pv.pts}번)`;pe.hidden=false;}else pe.hidden=true;
+  document.getElementById('gdToday').textContent='오늘 물 준 사람: '+CHARS.map(c=>`${c.name} ${tl[c.id]?'💧':'—'}`).join('  ');
+  const me=ls.get('mr-user',''),btn=document.getElementById('gdWater'),done=pts>=10;btn.disabled=done||!!tl[me];btn.textContent=done?'꽃이 활짝 폈어요':tl[me]?'오늘은 물을 줬어요':'물 주기';}
+document.getElementById('gdWater').onclick=()=>{const me=ls.get('mr-user','');if(!me)return;const g=gardenNorm(),k=dkey(today0());
+  if((g.pts||0)>=10)return;g.log[k]=g.log[k]||{};if(g.log[k][me])return;   // 한 사람이 하루에 한 번
+  const before=gdStage(g.pts||0);g.log[k][me]=true;g.pts=(g.pts||0)+1;const ks=Object.keys(g.log).sort();while(ks.length>40)delete g.log[ks.shift()];ls.set('mr-garden',g);
+  try{squeak(true);}catch(e){}render();drawGarden();if(gdStage(g.pts)>before)document.getElementById('gdNext').textContent=gdStage(g.pts)===3?`꽃이 활짝 폈어요! 🌷 (이번 달 물 ${g.pts}번)`:`쑥! ${gdName(gdStage(g.pts))}(으)로 자랐어요 🌱`;};
+document.getElementById('hotYardBed').onclick=()=>{drawGarden();gdDlg.showModal();};
+document.getElementById('hotYardBench').onclick=()=>{const all=CHARS.every(c=>state[c.id].ysit);closePop();CHARS.forEach(c=>{state[c.id].ysit=!all;place(c);});save();};
 document.getElementById('hotBathDoor').onclick=()=>bathEnter(false);
 placeHot(document.getElementById('hotBathDoor'),bboxOf(0,8,0,.01,1.75,44));
 document.getElementById('hotTub').onclick=()=>bathAnim(TUB>.5||BATHFILL?0:1);
