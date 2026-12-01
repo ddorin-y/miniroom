@@ -1391,7 +1391,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
 const lastPush={},myPush={};   // myPush: 최근 1분 동안 내가 올린 값들 (늦게 돌아온 메아리를 알아보려고)
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -1413,7 +1413,7 @@ async function pullAll(){
   for(const k of SYNC){
     const loc=localStorage.getItem(k);
     if(remote.has(k)&&!dt.includes(k)){
-      if(!sameVal(loc,remote.get(k))){try{localStorage.setItem(k,JSON.stringify(remote.get(k)));if(k!=='mr-gift')changed=true;}catch(e){}}
+      if(!sameVal(loc,remote.get(k))){try{localStorage.setItem(k,JSON.stringify(remote.get(k)));if(k!=='mr-gift'&&!k.startsWith('mr-pref-'))changed=true;}catch(e){}}
     }else if(loc!==null){try{push(k,JSON.parse(loc));}catch(e){}}   // 서버에 없는 값(처음 연결) → 이 기기 값을 올림
   }
   return changed;
@@ -1449,7 +1449,7 @@ function subscribe(){
       if(r.value===undefined){pullAll().then(c=>{if(c)scheduleReload();});return;}
       if(dirty().includes(r.key)||sameVal(localStorage.getItem(r.key),r.value))return;
       try{localStorage.setItem(r.key,JSON.stringify(r.value));}catch(e){}
-      if(r.key===KEY)applyState(r.value);else if(r.key==='mr-letters')onLetters();else if(r.key!=='mr-gift')scheduleReload();})
+      if(r.key===KEY)applyState(r.value);else if(r.key==='mr-letters')onLetters();else if(r.key.startsWith('mr-pref-'));else if(r.key!=='mr-gift')scheduleReload();})
     .on('postgres_changes',{event:'*',schema:'public',table:'album_items'},()=>syncAlbum())
     .on('postgres_changes',{event:'*',schema:'public',table:'music_items'},()=>syncMusic())
     .subscribe();
@@ -1481,15 +1481,26 @@ let ac=null,audioEl=null,userTracks=[],curId=ls.get('mr-bgm','t1');
 let ytp=null,ytOk=false,ytOn=false,ytWant=null,ytCur=null,ytLoading=false;   // 유튜브 플레이어 상태
 let bgmAuto=false,bgmRetry=false;   // 들어오자마자 1번 곡 자동 재생 / 브라우저가 막았을 때 첫 터치에 다시 시도
 let bgmStart=0;   // 다음 재생을 몇 초부터 시작할지 (이어 듣기)
-const BGMPOS='mr-bgmpos';   // 이 기기에서 듣던 곡·위치·재생 여부 (새로고침하거나 앱을 껐다 켜도 남음, 상대와는 따로)
+/* 사람별 설정 (주훈 것·건호 것 따로): 폰·브라우저 어디서 들어와도 같은 사람이면 이어져요.
+   mr-pref-juhun / mr-pref-geonho = {bgm:{id,t,on,at}, moleSeen:'2026-11-30'} */
+const prefKey=()=>{const u=ls.get('mr-user','');return u?'mr-pref-'+u:null;};
+function getPref(){const k=prefKey();if(!k)return{};const v=ls.get(k,{});return v&&typeof v==='object'?v:{};}
+let prefT=null,prefLast=0;
+function pushPref(now){const k=prefKey();if(!k)return;
+  if(now||Date.now()-prefLast>15000){clearTimeout(prefT);prefT=null;prefLast=Date.now();push(k,getPref());return;}
+  if(!prefT)prefT=setTimeout(()=>{prefT=null;prefLast=Date.now();const k2=prefKey();if(k2)push(k2,getPref());},15000-(Date.now()-prefLast));}   // 재생 중에는 15초에 한 번만 서버에
+function setPref(patch,now){const k=prefKey();if(!k)return;const v=Object.assign({},getPref(),patch);try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}pushPref(now);}
 function bgmNow(){const T=curTrack();   // 지금 곡을 몇 초까지 들었는지 (멈춘 뒤에도 읽을 수 있게)
   try{if(T&&T.yt&&ytp&&ytOk&&ytCur===T.yt)return ytp.getCurrentTime()||0;if(T&&T.blob&&audioEl&&audioEl.dataset.id===T.id)return audioEl.currentTime||0;}catch(e){}return null;}
-function saveBgmPos(on){const t=bgmNow();if(t===null)return;try{localStorage.setItem(BGMPOS,JSON.stringify({id:curId,t,on,at:Date.now()}));}catch(e){}}
-function loadBgmPos(){try{const v=JSON.parse(localStorage.getItem(BGMPOS));if(v&&v.id)return v;}catch(e){}return null;}
+function saveBgmPos(on,now){const t=bgmNow();if(t===null)return;setPref({bgm:{id:curId,t,on,at:Date.now()}},now);}
+function loadBgmPos(){const v=getPref().bgm;return v&&v.id?v:null;}
 setInterval(()=>{if(isPlaying())saveBgmPos(true);},1000);   // 재생 중일 때만 1초마다 기록 (자동 재생이 막혀 멈춘 건 기록 안 함)
-const bgmFlush=()=>{if(isPlaying())saveBgmPos(true);};addEventListener('pagehide',bgmFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmFlush();});
+const bgmFlush=()=>{if(isPlaying())saveBgmPos(true,true);};addEventListener('pagehide',bgmFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmFlush();});
+// 예전에 이 기기에만 저장해 둔 듣던 위치는 내 설정으로 한 번 옮김
+try{const old=JSON.parse(localStorage.getItem('mr-bgmpos'));if(old&&old.id&&prefKey()&&!getPref().bgm)setPref({bgm:old});localStorage.removeItem('mr-bgmpos');}catch(e){}
 function tryAutoBgm(){   // 미니룸에 들어오면: 듣던 게 있으면 그 곡·그 위치에서 이어서, 처음이면 1번 곡부터
   if(!bgmAuto||isPlaying())return;const all=userTracks;if(!all.length)return;
+  if(SB&&!molePullDone&&(tryAutoBgm.w=(tryAutoBgm.w||0)+1)<15){setTimeout(tryAutoBgm,300);return;}   // 다른 기기에서 듣던 위치를 받아 올 때까지 잠깐(최대 4.5초) 기다림
   const pos=loadBgmPos(),had=pos&&all.find(t=>t.id===pos.id);
   bgmAuto=false;
   if(pos&&!pos.on){if(had)curId=pos.id;showTitle();return;}          // 멈춰 두었던 상태면 그대로 멈춤
@@ -1512,7 +1523,7 @@ function playBgm(){stopBgm();const T=curTrack();
   else if(T.blob){if(!audioEl){audioEl=new Audio();audioEl.addEventListener('ended',()=>nextTrack());audioEl.addEventListener('playing',()=>{bgmRetry=false;});}audioEl.loop=userTracks.length<2;if(audioEl.dataset.id!==T.id){if(audioEl.src)URL.revokeObjectURL(audioEl.src);audioEl.src=URL.createObjectURL(T.blob);audioEl.dataset.id=T.id;}if(st){const go=()=>{try{audioEl.currentTime=st;}catch(e){}};if(audioEl.readyState>=1)go();else audioEl.addEventListener('loadedmetadata',go,{once:true});}audioEl.play().catch(()=>{if(bgmRetry){stopBgm();armBgmGesture();}});}
   bgm.classList.add('playing');bgmBtn.textContent='❚❚';bgmBtn.setAttribute('aria-label','BGM 멈춤');}
 const showTitle=()=>{const T=curTrack();if(T)curId=T.id;bgmTitle.textContent=T?'♪ '+T.name:'♪ 음악을 추가해 보세요';};
-bgmBtn.addEventListener('click',()=>{if(isPlaying()){saveBgmPos(false);stopBgm();}else playBgm();});   // 멈출 때 위치를 먼저 기록
+bgmBtn.addEventListener('click',()=>{if(isPlaying()){saveBgmPos(false,true);stopBgm();}else{playBgm();setTimeout(()=>saveBgmPos(true,true),1500);}});   // 멈출 때 위치를 먼저 기록
 function nextTrack(){   // 목록 순서대로 다음 곡, 마지막 곡 다음은 첫 곡
   const all=userTracks;if(!all.length)return;
   const i=all.findIndex(t=>t.id===curId),n=all[(i+1)%all.length];
@@ -2485,9 +2496,9 @@ function moleRecap(u,n=0){
   const dlg=document.getElementById('moleDlg');if(!dlg||dlg.open||ls.get('mr-user','')!==u)return;
   if((!molePullDone||document.querySelector('dialog[open]'))&&n<10){setTimeout(()=>moleRecap(u,n+1),1500);return;}
   const b=bestOf(),p=b._prev;if(!p||!p.w)return;
-  let seen={};try{seen=JSON.parse(localStorage.getItem('mr-mole-seen'))||{};}catch(e){}
-  if(seen[u]===b._w)return;
-  seen[u]=b._w;try{localStorage.setItem('mr-mole-seen',JSON.stringify(seen));}catch(e){}   // 이 기기에서만 기록 (같이 쓰지 않아요)
+  let old={};try{old=JSON.parse(localStorage.getItem('mr-mole-seen'))||{};}catch(e){}   // 예전 이 기기 기록도 같이 봄
+  if(getPref().moleSeen===b._w||old[u]===b._w)return;
+  setPref({moleSeen:b._w},true);   // 내 설정에 기록 → 폰·브라우저 어디서든 한 번만 떠요
   const [y,m,d]=p.w.split('-').map(Number),a=new Date(y,m-1,d),z=new Date(y,m-1,d+6),f=t=>`${t.getMonth()+1}월 ${t.getDate()}일`;
   document.getElementById('moRange').textContent=`${f(a)} ~ ${f(z)} 두더지 잡기`;
   const jh=p.juhun||0,gh=p.geonho||0;
