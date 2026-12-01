@@ -2631,7 +2631,7 @@ document.getElementById('hotWin').onclick=()=>{drawWt();wtDlg.showModal();};
 
 /* ---------- 하트 화분 키우기 ---------- */
 const plDlg=document.getElementById('plDlg');
-placeHot(document.getElementById('hotPlant'),bboxOf(13.3,.28,0,.48,.44,22));
+placeHot(document.getElementById('hotPlant'),bboxOf(13.3,.28,0,.48,.44,22)); 
 const POT=["qqqqqqq","qwwwwwq",".qwwwq.",".qwwwq.","..qqq.."];
 function plantImg(st){const S=PLANT_SPR[st],w=Math.max(S.rows[0].length,7),rows=S.rows.map(r=>r.padStart(Math.floor((w+r.length)/2)).padEnd(w,'.').replace(/ /g,'.'));
   const stem=[...Array(S.stem)].map(()=>'.'.repeat(Math.floor(w/2))+'s'+'.'.repeat(w-Math.floor(w/2)-1));const pot=POT.map(r=>r.padStart(Math.floor((w+r.length)/2)).padEnd(w,'.').replace(/ /g,'.'));
