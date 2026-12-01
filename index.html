@@ -510,6 +510,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
     <div class="bgm" id="bgm"><button id="bgmBtn" aria-label="BGM 재생">▶</button><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><div class="marq"><span>♪ 음악을 추가해 보세요</span></div></div>
     <div class="room" id="room">
       <canvas id="bg" aria-label="남자아이 방과 신혼방이 섞인 픽셀 미니룸. 캐릭터를 끌어서 옮기고, 누르면 말풍선을 적을 수 있어요."></canvas>
+      <button class="hot" id="hotSofa" aria-label="소파, 누르면 미니미가 앉아요"></button>
       <button class="hot" id="hotCal" aria-label="달력 열기"></button>
       <button class="hot" id="hotLampBed" aria-pressed="false" aria-label="침대 옆 스탠드 켜기"></button>
       <button class="hot" id="hotLampDesk" aria-pressed="false" aria-label="책상 스탠드 켜기"></button>
@@ -1284,16 +1285,21 @@ const room=document.getElementById('room');
 const state={};
 CHARS.forEach(c=>{
   const s=saved[c.id]||{};
-  state[c.id]={x:s.x??c.pos[0],y:s.y??c.pos[1],bx:s.bx,by:s.by,say:s.say??(c.id==='juhun'?'놀러 왔구나!':'')};
+  state[c.id]={x:s.x??c.pos[0],y:s.y??c.pos[1],bx:s.bx,by:s.by,sit:!!s.sit,say:s.say??(c.id==='juhun'?'놀러 왔구나!':'')};
   const el=document.createElement('div');el.className='mm';el.tabIndex=0;el.setAttribute('role','img');el.setAttribute('aria-label',c.name+' 미니미. 끌어서 옮길 수 있어요.');
   el.innerHTML='<div class="bubble"></div><canvas></canvas>';el.setAttribute('aria-label',c.name+' 미니미. 끌어서 옮기고, 누르면 말풍선을 적을 수 있어요.');
   drawMinimi(el.querySelector('canvas'),c);room.appendChild(el);c.el=el;
+  { const st=el.querySelector('canvas'),sc=document.createElement('canvas');sc.width=26;sc.height=44;sc.className='seated';sc.style.display='none';   // 앉은 모습: 허벅지 줄이고 종아리만 늘어뜨림
+    const g=sc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(st,0,0,26,39,0,0,26,39);g.drawImage(st,0,44,26,5,0,39,26,5);el.appendChild(sc); }
 });
-function gp(c){const s=state[c.id];return BATH?{x:s.bx??c.pos[0],y:s.by??c.pos[1]}:{x:s.x,y:s.y};}
+const SEATS=[[6.85,7.65],[6.85,6.28]],SEATZ=6;   // 소파 자리 (주훈=오른쪽, 건호=왼쪽)
+const isSit=c=>!!state[c.id].sit&&!BATH;
+function gp(c){const s=state[c.id];if(isSit(c)){const k=CHARS.indexOf(c);return{x:SEATS[k][0],y:SEATS[k][1]};}return BATH?{x:s.bx??c.pos[0],y:s.by??c.pos[1]}:{x:s.x,y:s.y};}
 function sp2(c,x,y){const s=state[c.id];if(BATH){s.bx=x;s.by=y;}else{s.x=x;s.y=y;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}push(KEY,state);}
 function place(c){
-  const s=state[c.id],g=gp(c),p=P(g.x,g.y,0);
+  const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?SEATZ:0);
+  c.el.querySelector('canvas:not(.seated)').style.display=isSit(c)?'none':'';c.el.querySelector('canvas.seated').style.display=isSit(c)?'block':'none';
   c.el.style.left=(p[0]/CW*100)+'%';c.el.style.top=((p[1]+2)/CH*100)+'%';
   c.el.style.zIndex=String(10+Math.round((g.x+g.y)*10));
   c.el.querySelector('.bubble').textContent=s.say;
@@ -1305,9 +1311,9 @@ function toGrid(e,off){const r=room.getBoundingClientRect(),nx=(e.clientX-r.left
 CHARS.forEach(c=>{
   let off=null;
   let start=null,moved=false;
-  c.el.addEventListener('pointerdown',e=>{const r=room.getBoundingClientRect(),g0=gp(c),p=P(g0.x,g0.y,0);start=[e.clientX,e.clientY];moved=false;
+  c.el.addEventListener('pointerdown',e=>{const r=room.getBoundingClientRect(),g0=gp(c),p=P(g0.x,g0.y,isSit(c)?SEATZ:0);start=[e.clientX,e.clientY];moved=false;
     off=[(e.clientX-r.left)/r.width*CW-p[0],(e.clientY-r.top)/r.height*CH-p[1]];c.el.setPointerCapture(e.pointerId);c.el.classList.add('drag');e.preventDefault();});
-  c.el.addEventListener('pointermove',e=>{if(!off)return;if(!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5)return;moved=true;closePop();const g=toGrid(e,off);sp2(c,g[0],g[1]);place(c);});
+  c.el.addEventListener('pointermove',e=>{if(!off)return;if(!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5)return;if(!moved){if(isSit(c)){const q=gp(c);state[c.id].x=q.x;state[c.id].y=q.y;state[c.id].sit=false;}}moved=true;closePop();const g=toGrid(e,off);sp2(c,g[0],g[1]);place(c);});
   const end=()=>{if(off){off=null;c.el.classList.remove('drag');save();}};
   c.el.addEventListener('pointerup',()=>{const click=off&&!moved;end();if(click)openPop(c);});c.el.addEventListener('pointercancel',end);
   c.el.addEventListener('keydown',e=>{const m={ArrowUp:[0,-.5],ArrowDown:[0,.5],ArrowLeft:[-.5,0],ArrowRight:[.5,0]}[e.key];if(!m)return;e.preventDefault();
@@ -1315,7 +1321,7 @@ CHARS.forEach(c=>{
   c.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popKb=true;openPop(c);}});
 });
 const pop=document.getElementById('pop'),popIn=document.getElementById('popIn');let popFor=null;
-function openPop(c){popFor=c;const s=state[c.id],g=gp(c),p=P(g.x,g.y,0);
+function openPop(c){popFor=c;const s=state[c.id],g=gp(c),p=P(g.x,g.y,isSit(c)?SEATZ:0);
   pop.style.left=Math.min(80,Math.max(20,p[0]/CW*100))+'%';pop.style.top=Math.max(14,(p[1]-CHH-4)/CH*100)+'%';
   popIn.value=s.say;popIn.placeholder=c.name+'의 말풍선';pop.hidden=false;popIn.focus();popIn.select();}
 let popKb=false;
@@ -1374,8 +1380,8 @@ function scheduleReload(){   // 창을 열어 두었거나 글을 쓰는 중이�
 function applyState(v){   // 상대 미니미의 위치·말풍선은 새로고침 없이 바로 반영
   const me=ls.get('mr-user','');let fix=false;
   CHARS.forEach(c=>{const s=v&&v[c.id];if(!s)return;
-    if(c.id===me){const m=state[c.id];if(m.x!==s.x||m.y!==s.y||m.say!==s.say||m.bx!==s.bx||m.by!==s.by)fix=true;return;}
-    Object.assign(state[c.id],{x:s.x??state[c.id].x,y:s.y??state[c.id].y,bx:s.bx,by:s.by,say:s.say??state[c.id].say});place(c);});
+    if(c.id===me){const m=state[c.id];if(m.x!==s.x||m.y!==s.y||m.say!==s.say||m.bx!==s.bx||m.by!==s.by||!!m.sit!==!!s.sit)fix=true;return;}
+    Object.assign(state[c.id],{x:s.x??state[c.id].x,y:s.y??state[c.id].y,bx:s.bx,by:s.by,sit:!!s.sit,say:s.say??state[c.id].say});place(c);});
   if(fix)save();   // 내 미니미 값이 덮어씌워졌다면 내 값으로 다시 저장
 }
 let subbed=false;
@@ -1591,6 +1597,8 @@ render();drawAnni();
 /* ---------- 탁상 달력 & 다이어리 ---------- */
 function bboxOf(x,y,z,w,d,h){let a=[1e9,1e9,-1e9,-1e9];for(const X of [x,x+w])for(const Y of [y,y+d])for(const Z of [z,z+h]){const p=P(X,Y,Z);a=[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])];}return a;}
 function placeHot(el,b){const pad=3;el.style.left=((b[0]+b[2])/2/CW*100)+'%';el.style.top=((b[1]+b[3])/2/CH*100)+'%';el.style.width=((b[2]-b[0]+pad*2)/CW*100)+'%';el.style.height=((b[3]-b[1]+pad*2)/CH*100)+'%';}
+const hotSofa=document.getElementById('hotSofa');placeHot(hotSofa,bboxOf(6.05,5.36,0,1.2,3.1,17));
+hotSofa.onclick=()=>{const all=CHARS.every(c=>state[c.id].sit);closePop();CHARS.forEach(c=>{state[c.id].sit=!all;place(c);});save();};
 placeHot(document.getElementById('hotCal'),bboxOf(9.65,.27,18,.7,.22,8.5));
 placeHot(document.getElementById('hotDiary'),bboxOf(8.38,5.98,8,1.06,.9,2));
 /* ---------- 싱크대 아래 서랍: 누르면 팝업으로 서랍 속이 보임 ---------- */
