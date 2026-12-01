@@ -401,9 +401,9 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .mo-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:3px solid #f2c1d0;border-radius:10px;background:#fff7fa;font-size:14px;color:#4a3a42}.mo-row b{font-size:20px}.mo-row i{font-style:normal;margin-right:6px}.mo-row.win{background:#fff3c4;border-color:#e2c56f}
 .mo-msg{margin:0;text-align:center;font-size:13px;color:#7a5a68}
 /* 냉장고 */
-#frDlg{width:min(340px,92vw)}#frDlg .sn-cab{height:206px;background:#dfe8f0;border-color:#a9bccd;box-shadow:inset 0 6px 0 #c9d6e2}
-#frDlg .sn-in{display:grid;grid-template-columns:repeat(2,1fr);align-items:end;justify-items:center;padding:8px 10px 14px;background:linear-gradient(#f4fbff 100%);padding-bottom:12px}
-#frDlg .sn-item img{width:84px}#frDlg .sn-item:nth-child(2) img{width:76px}
+#frDlg{width:min(370px,94vw)}#frDlg .sn-cab{height:262px;background:#dfe8f0;border-color:#a9bccd;box-shadow:inset 0 6px 0 #c9d6e2}
+#frDlg .sn-in{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;justify-items:center;row-gap:10px;padding:8px 4px 12px;background:linear-gradient(#f4fbff 49%,#c9d6e2 49%,#c9d6e2 51%,#f4fbff 51%)}
+#frDlg .sn-item img{width:56px}#frDlg .sn-item img.sm{width:48px}#frDlg .sn-item b{margin-top:6px}#frDlg .sn-item i{white-space:normal;word-break:keep-all;text-align:center;line-height:1.3;font-size:10.5px}
 #frDlg .sn-door span{background:#fbfdff;border-color:#a9bccd}#frDlg .sn-door span::after{width:7px;height:34px;top:calc(50% - 17px);background:#b9c7d4;border-radius:3px}
 /* 욕실 */
 .room.in-bath>*:not(#bg):not(.bath-ui):not(.mm):not(.pop){display:none!important}
@@ -417,6 +417,27 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .bath-say{position:absolute;z-index:300;transform:translate(-50%,-100%);background:#fff;color:#222;border:1px solid #8c8c8c;border-radius:5px;padding:2px 6px 3px;font-family:var(--dotum);font-size:clamp(10px,2.3vw,12px);line-height:1.4;white-space:nowrap;pointer-events:none;-webkit-font-smoothing:none}
 .bath-say::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#8c8c8c;border-bottom:0}
 .bath-say[hidden]{display:none}
+/* 마당 우체통: 편지함 + 새 편지 팝업 */
+#mailDlg{width:min(400px,94vw)}#letterDlg{width:min(340px,92vw)}
+.mail-new textarea{width:100%;font:inherit;font-size:16px;line-height:1.6;color:#4a3a42;border:1px solid #ecd5dc;border-radius:6px;padding:8px 10px;resize:vertical;
+  background:#fffdfb repeating-linear-gradient(transparent 0 calc(1.6em - 1px),#f3e3e8 calc(1.6em - 1px) 1.6em);background-attachment:local;background-position:0 8px}
+.mail-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.mail-n{font-size:11.5px;color:#b39aa6}
+.mail-msg{margin:6px 0 0;min-height:1.2em;font-size:12px;color:#d4567a;text-align:center}
+#mailDlg .tv-tabs{margin-top:6px}#mailDlg .tv-tabs b{display:inline-block;min-width:16px;margin-left:3px;padding:0 4px;border-radius:8px;background:#f27a98;color:#fff;font-size:11px;line-height:16px}
+.mail-list{list-style:none;margin:0;padding:2px 2px 4px;max-height:42vh;overflow:auto;display:grid;gap:10px}
+.mail-list li{position:relative;background:#fffdf7;border:1px solid #efdcc6;border-radius:4px;padding:10px 12px 8px;box-shadow:0 2px 0 #f3e6d6}
+.mail-list li.new{border-color:#f2a7bd;box-shadow:0 2px 0 #f6c7d4}
+.mail-list .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#8a7a80;padding-right:18px}.mail-list .hd b{color:#d4567a}
+.mail-list .tag{font-size:10.5px;border-radius:3px;padding:1px 5px;color:#fff;background:#f27a98}.mail-list .tag.rd{background:#bfc7d4}
+.mail-list .tx{margin:6px 0 4px;font-size:13.5px;line-height:1.6;color:#4a3a42;white-space:pre-wrap;overflow-wrap:anywhere}
+.mail-list time{font-size:11px;color:#b3a6ad}
+.mail-list .x{position:absolute;top:6px;right:4px}
+.mail-list .mail-empty{text-align:center;color:#c0a6b0;font-size:13px;padding:16px 0;background:none;border:none;box-shadow:none}
+.letter{position:relative;background:#fffdf7 repeating-linear-gradient(transparent 0 calc(1.7em - 1px),#f1e4d4 calc(1.7em - 1px) 1.7em);background-position:0 12px;border:1px solid #efdcc6;border-radius:4px;padding:12px 14px 10px;box-shadow:0 3px 0 #f3e6d6;max-height:50vh;overflow:auto}
+.letter::after{content:"♥";position:absolute;top:10px;right:10px;width:26px;height:30px;display:grid;place-items:center;background:#ffd3e0;color:#e0567a;font-size:14px;border:2px dashed #fff;outline:1px solid #f2a7bd}
+.lt-to{margin:0 0 6px;font-weight:700;color:#d4567a;font-size:13px;line-height:1.7}
+.lt-tx{margin:0;padding-right:30px;font-size:14.5px;line-height:1.7;color:#4a3a42;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3.4em}
+.lt-fr{margin:8px 0 0;text-align:right;font-size:12px;color:#8a7a80;line-height:1.7}
 /* 선물 팝업 (옛날 윈도우 스타일) */
 .gift95{border:0;padding:0;background:#c0c0c0;width:min(340px,90vw);max-width:none;font-family:"Courier New",Courier,monospace;color:#000;
   box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,0 8px 28px rgba(0,0,0,.35)}
@@ -475,7 +496,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <button class="hot" id="hotDiary" aria-label="메모함 열기"></button>
       <button class="hot" id="hotTap" aria-pressed="false" aria-label="수도꼭지 틀기"></button>
       <button class="hot" id="hotSnack" aria-haspopup="dialog" aria-label="싱크대 아래 서랍 열기, 간식 보기"></button>
-      <button class="hot" id="hotFridge" aria-haspopup="dialog" aria-label="냉장고 열기, 닭발과 계란찜 보기"></button>
+      <button class="hot" id="hotFridge" aria-haspopup="dialog" aria-label="냉장고 열기, 음식 보기"></button>
       <button class="hot" id="hotDoor" aria-label="문, 외출 알림판"></button>
       <button class="hot" id="hotWin" aria-label="창문, 오늘 날씨 고르기"></button>
       <button class="hot" id="hotPlant" aria-label="하트 화분 물 주기"></button>
@@ -492,6 +513,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <button class="hot" id="hotYard" aria-label="마당으로 나가기"></button>
       <button class="hot yard-ui" id="hotYardDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
       <button class="hot yard-ui" id="hotYardBench" aria-label="벤치, 누르면 미니미가 앉아요"></button>
+      <button class="hot yard-ui" id="hotMailbox" aria-haspopup="dialog" aria-label="우체통, 편지함 열기"></button>
       <button class="hot yard-ui" id="hotYardBed" aria-haspopup="dialog" aria-label="꽃밭 열기, 물 주기"></button>
 
       <button class="hot bath-ui" id="hotBathDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
@@ -536,8 +558,14 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="dlg-h"><h2 id="frTitle"><span class="pixt">FRIDGE</span><span class="memo-sub">우리 집 냉장고</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
   <div class="sn-cab">
     <div class="sn-in">
-      <button class="sn-item" type="button" aria-label="닭발, 메추리알과 떡 사리 추가"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAmCAYAAACCjRgBAAADJElEQVR4Xu2YT0gUcRTHn5YSFQWdJJbYjQ4iIhIhYhERIR6EFQ8FHcJDdArao6cOnjzuIUI6LR2EOogLESYiESKxSMQiEhG5xBLSyV0qYsWK9xvfb9/85v3m3xK2MB9YZpj5zcz3+977vd/MAiQkJCQkJCQktB+XelJ/8Neq8o5Wb4DEEfLm4aS69urMAmzsVGPrOBrVgCT2/NANz20KY6fUsamluuvc7K+3nrH8nlHNhHLOHyCJvf1hVYsaSB9X+z0To2q7nF9UWzrOmT427DHzubSij4Ux42uAhHPRXOxobkKLlASWKz+tx23M917Xp8iMnxGxhEzhXLQUTS4+P31RC8jNvtP7mfkCFEduWoUTzxYe6f1bk/ed/dKKmuySEU8GUDxF3BRuKwUk82Idiv2DsDp3xWXgzNxjeD02FSgcyW5tARw5AbD/Q48v9vXprGBGTBMuA37ipRIhUDyBJsgoiieCTCjxFvxMaAM28VTnO4vL6vZY1ypa689VSWQ33zcf23VSlFDbXlPHyQReQ0YJMrBXdsqma6BZSmgAofnBMxGpjZJ4BMV7srL33dHT2IXat4pohgzjdnt8RBwThUADGHkuHEVnXm40n/G7Efp5ZrYyr8rua/cbTuR3N/Vxir4NVUJYPt2pC5A6m9bjpN6OKPHGRPOYqH+EWt0pNeT0uSGr4QdrB50GAGbSd11juXjeXqtfK9CoflITupM7wxMEv4DQkWddQtHZ3YxY/6AqL6p3JR4NE2ysRO1LSf38xHM6KPocngkEl38sI7+JhlmwTUwRKj3LfMEAmEHkAUYwC+IcoIFkRC35vQBZWYrCFM+ROot5zbWlgr7kXu4pAFuRTeGBGTDhGeErJWGbaEGt0Yzwk/wdR/wBfsIpA2IJ+YFmxOXegmRYvyIIBInmYAm5ulBczDljYjMcRawJdaHAdSAMQUIuD4+HuU0sVBvFfoqO2gWKPurV60C7mODiEfF1Gk/gyvw/QRXi+zrNkRa4w8KMOifUJ+VhZcMW9dAGCP5R/6/N8GbS8ke9hPS3SlxTUucLIzpyBoKI88cWte+gewfxF5MLh9sziFypAAAAAElFTkSuQmCC"><b>닭발</b><i>적당히 맵고 맛있는</i></button>
+      <button class="sn-item" type="button" aria-label="닭발 적당히 매움"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAmCAYAAACCjRgBAAADJElEQVR4Xu2YT0gUcRTHn5YSFQWdJJbYjQ4iIhIhYhERIR6EFQ8FHcJDdArao6cOnjzuIUI6LR2EOogLESYiESKxSMQiEhG5xBLSyV0qYsWK9xvfb9/85v3m3xK2MB9YZpj5zcz3+977vd/MAiQkJCQkJCQktB+XelJ/8Neq8o5Wb4DEEfLm4aS69urMAmzsVGPrOBrVgCT2/NANz20KY6fUsamluuvc7K+3nrH8nlHNhHLOHyCJvf1hVYsaSB9X+z0To2q7nF9UWzrOmT427DHzubSij4Ux42uAhHPRXOxobkKLlASWKz+tx23M917Xp8iMnxGxhEzhXLQUTS4+P31RC8jNvtP7mfkCFEduWoUTzxYe6f1bk/ed/dKKmuySEU8GUDxF3BRuKwUk82Idiv2DsDp3xWXgzNxjeD02FSgcyW5tARw5AbD/Q48v9vXprGBGTBMuA37ipRIhUDyBJsgoiieCTCjxFvxMaAM28VTnO4vL6vZY1ypa689VSWQ33zcf23VSlFDbXlPHyQReQ0YJMrBXdsqma6BZSmgAofnBMxGpjZJ4BMV7srL33dHT2IXat4pohgzjdnt8RBwThUADGHkuHEVnXm40n/G7Efp5ZrYyr8rua/cbTuR3N/Vxir4NVUJYPt2pC5A6m9bjpN6OKPHGRPOYqH+EWt0pNeT0uSGr4QdrB50GAGbSd11juXjeXqtfK9CoflITupM7wxMEv4DQkWddQtHZ3YxY/6AqL6p3JR4NE2ysRO1LSf38xHM6KPocngkEl38sI7+JhlmwTUwRKj3LfMEAmEHkAUYwC+IcoIFkRC35vQBZWYrCFM+ROot5zbWlgr7kXu4pAFuRTeGBGTDhGeErJWGbaEGt0Yzwk/wdR/wBfsIpA2IJ+YFmxOXegmRYvyIIBInmYAm5ulBczDljYjMcRawJdaHAdSAMQUIuD4+HuU0sVBvFfoqO2gWKPurV60C7mODiEfF1Gk/gyvw/QRXi+zrNkRa4w8KMOifUJ+VhZcMW9dAGCP5R/6/N8GbS8ke9hPS3SlxTUucLIzpyBoKI88cWte+gewfxF5MLh9sziFypAAAAAElFTkSuQmCC"><b>닭발</b><i>적당히 매움</i></button>
       <button class="sn-item" type="button" aria-label="계란찜"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAiCAYAAAAtZZsLAAABl0lEQVR4Xu2XsUoDQRCGN3JYSYQUV6S0CCIWViLWFqktDFhY+g55At/BMoWghbWFhZWIlYVIELFMkeLAYGWjzJoZ7jazu5Mou3uQD0KK5DLf/rNz2VNqyZK4NP5S/mhn41ty/dXT+8J1MkmBMmWpy5sT2eXdAS1kXlnxylCMpJr7vNzk3ind6w7051JRkSDIecVMBKISyRVfj6Ry/Ydz/SJsCU+BBUv2sDPBstzH9a1aPzxQvsKEJcH+y7P+ytnWtn6HlruStApWkjOgInunsw3wtJbDJckKarmLXaVam+wPzoOZGEsxVL3jRzbJGUGSA/5BUEQx/G03I1kZkoocML3QBSSEKbmAPWxLD4GumYNDCdJ9DlprskCS0taaQIoADk4DxdrNVVE3QjGafOlSWWpiCHp5b9SxSV6wcprp5GuxA9O8jj/JI8PNCHTyJPxoQPSQ4DhL/rhDgl7WA2s7b4X0UaNxwdZLfkhIECK9e+NXERJwKB+/rC22RR6a+rQ4VeqVYOxBMQcEqFeCKWJ9aIohK3mQT44fS8enBP+/PvgAAAAASUVORK5CYII="><b>계란찜</b><i>뚝배기 계란찜</i></button>
+      <button class="sn-item" type="button" aria-label="치킨 다리 니 거"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAYCAYAAADkgu3FAAABiklEQVR4Xr2VsUoDQRCGN2KdIggBQVCxtpBwhYRgcYVYWFtYWFr5ALFVH8DK0sLC2iqFVYgWIhbWooIgCJLCFzj5l8wyO7u3N+aCX5Xszfz/zOxwZ0yE/uZiETvXUJY7T8k84PT2wZg8K87uPxsaca5BuXRGGtYIJjZgRnhak4LnZqRdiWd0nGeVCVqklh2dnWOeTb0AZcDMuyMyiy2EvFRJkMPgyxRsFS3G19Wep3l++eol0hLtbDXN2vKCi23vX3udENFluDvJ7fPmescFHh2setWjIJhs7G57BckCCa8jJEOQeHn/ttXC8Of50R6jMwATQsZQHB9d0BHEuQB4uhm4DlGINJExMQIjOQpAd0CGFMPvRsZIAiOIoSt+P6kOJdyc44zky5CPKwYEq2K4pl0GHPTGrahgXYatsV0Kt3UwO2ysON2l0cj9/uh2pzq/KN7c5v3bS9V9j1Lw7jhl56r1LgPj4yOU/6tQjS5lwJ+lUBmlRqQdn+qOAAlSB1oDQmX01/WutQx1+QUmurjpWmEJFgAAAABJRU5ErkJggg=="><b>치킨</b><i>다리 니 거</i></button>
+      <button class="sn-item" type="button" aria-label="피자 로우파이브"><img alt="" class="sm" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAYAAADEtGw7AAABTklEQVR4XmNkYGBg6PKS+w+iqQXKtj1iZAEZ6ueuQC0zYeA/E7VNhAEmkLM37XxANfNBZoGDAmairDwP1QwHAUaYaaCwLu2wAXOjzzEwTDsFkeHPgKoQc2NgeLULr+XdFUfArgUpgrsYGcAMfXnrAcPLIgYGtT4FuKEfZ0BUguRAACyHBcAjD2QTyEYYgGnEBrDJIbsWBLCmCv46N7h56C7CMBQURFgAPIyxhTUx4QoC6K7F6WI4eLULHJEgC0BhCwtfZACWJ8bFIICcQkAAX4Rhcy1hFyMBlLDFEa7IACOMsYY1AwPDrSLM5IXLtUS7GBQU4mqkFVQ4XQwP63lNDB+bdqEERWOMAoPBKkQuwwYIl26vUA0FgaVGWM0iDYBSyE0XKzj+/2LBf2IqBqxlBTpAyX0ECiKSAMiF/y9FgTExriU6VdAUgFxKrGtBAAAmP5eZGmjOIwAAAABJRU5ErkJggg=="><b>피자</b><i>로우파이브</i></button>
+      <button class="sn-item" type="button" aria-label="소고기 적당히 느끼"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAASCAYAAABFGc6jAAABjUlEQVR4Xt2UsUoDQRCGN3IQBS18jRQponAQIjZBEUTQ4sDOh0ilKaOVL6BVOtHCyiZiZxADxiKgIKRIZWuhKFYr/+DczW1ms7H1gyN3m7n555+dPWP+G4WQof1SxYZijp4fg3miSUkg0ry5oJC59yzyayG7p/XthIqZJKgKsQuIDDb3QoYojqgndhp3BEQ+X4f2vlKz9mVIF+754jXfuq/Vud7KVmlO4rO26e36HZav2lRsq56MtXFG64sUQXLgiuCZ/2PwntxLSepIcxNyoCFdrZ6cmvWVZdIgR53bB3v41CfLEtkmt3pGc4Y8yLdWW6LciI1wgwUJqnLb59sbuY733NaxWG68G70704qrNK6o9Hxjh/RHv78hysakZ+zt49sszhfTV9RhQFU4lFvdy1BuAnEci7ahYJecI1SAoIO4msXNRtmBVEDigdhbFpFuAE2Eu0+wLTkWwvwV4MHRqpci190+TV463jwdcjBcQcCi0wgAHu+xr64mKGFxtzUMHEgBxvt5Z8G/wg5cfgBLNuHJaoByEAAAAABJRU5ErkJggg=="><b>소고기</b><i>적당히 느끼</i></button>
+      <button class="sn-item" type="button" aria-label="골드키위 새콤달콤"><img alt="" class="sm" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAUCAYAAACJfM0wAAABWElEQVR4Xr2VoU4DYQzHu2WaoNATCwqBQHEWtaCm9gJDTE7wCAgEEgEvsAcgKOxNISamlhMEiSK8wEh7X5u2X3d3GQl/dZetv/b792uvBy2aX4120V8e36peU+gg+lHDzk9Pwvg5gCSMkmRZEephs9szA3++35j39fYrgxuwhs7ubgC+V21OSRIP73OkgWKFDD2+bITzafCU2kICZ1CtDgkiuFSM8l6iivELwM8G4POJnuXdyccOomaJEMgaPUD5DgDVQhKWr9eZTWQJwM5UbPxM0HI5BITqBCyqfk8PBOwbVkw/6ngN1dUvh3VS1QNth62Y1eGaZXIxAvaXnqpBJU+NqgWdSE6VpBlxxaijetooWMPVc9Q8Vh/nHKcmVIJz5cXFRKrcB+UJpJFuHJAm4Y1I3rINBvwnOMT7QjzWllD2lh3hG+aX0P+sTVaXRa8b3mnRex36afoFrPm2/3SP/TUAAAAASUVORK5CYII="><b>골드키위</b><i>새콤달콤</i></button>
+      <button class="sn-item" type="button" aria-label="수박 씨 뱉어"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAQCAYAAAAI0W+oAAABGUlEQVR4XrWVqw7CQBBFpwRHQjA4/gABBnRVNQINCoNC8wFoFAZVNAKNqgZTRPkJDCFBQ+4ml0zb7SvAMU2T9p6dme3WERHpzQcvXP/FZXN2HEha/baMhq4sjs2futbeQw6nQO7hTeqx5PD6U5F4nU9eTSc//aW57Qb7r4XMIjERidxxZVHR4qyiMiSDixZXw47AsDC0bbRLlUyqBKNtyOJGgCOzoirBZYjtOqwAzPylRNMyr6fR1WhMRWwfKGqhJll1UoKRIBvvfFpXRpbXzjwJMDYNTwqA08K0sjsx18Z0FXuW3woGz24AXQlJiYBNRihlOOF8bRJrRUTLNKySwZosSa6IlTEIB68NhBMO3oa1dTayfiV54Zo3Tn6n51jcjEIAAAAASUVORK5CYII="><b>수박</b><i>씨 뱉어</i></button>
+      <button class="sn-item" type="button" aria-label="딸기 달콤한 딸기"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAYAAACXtf2DAAABWklEQVR4Xs1VoW4CQRCdIqsaDElFU406BQlNGmRTVVVxgm/AQIJFtgaLrUBUnUQ2TSqKqqq+IAggCAoLeUNmMzvsXkhoUp7ZS3bmvXmzO3tE/42Xm2R7Sg0XsWQh/hpU6a79y2Hd6U80PoZgAshBbAEhK4LYIuGSJkGwkA/7a96StdfO2Y0407HyHXLhHCCoVb7mmEr6zOti9E6VcZMWDx+Ur/aCwCdtWOwYh54DJh83vTyQA7flK6pPnvgb5NZh1kg8h4JCB9RaOgEALiBkXQrEJRzKuXgOYtVbZ7qFIdcanoC0A71H9RrftcxVbyF5ANp4T5fuMjgBWHpbzVyuTrLONOweCtE4mAPcps4k9QSk/+htaE8AMQhEzwCAk9fayEvC4UmS3dMHbMmBwqcCc6HJhUzPjK4e4naqC98WmVqbBGiRUBF/AojMk0d+XmKEB5N8djj1f3H+2AFAYczpeyl7WgAAAABJRU5ErkJggg=="><b>딸기</b><i>달콤한 딸기</i></button>
     </div>
     <div class="sn-door l"><span></span></div><div class="sn-door r"><span></span></div>
   </div>
@@ -677,6 +705,22 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="cal" id="calGrid"></div>
   <p class="cal-tip" id="calTip"></p>
   <div class="cal-pop" id="calPop" hidden></div>
+</dialog>
+<dialog class="dlg" id="mailDlg" aria-labelledby="mailTitle">
+  <div class="dlg-h"><h2 id="mailTitle"><span class="pixt">MAIL</span><span class="memo-sub">우리 집 우체통</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <form class="mail-new" id="mailForm">
+    <p class="memo-to" id="mailTo"></p>
+    <textarea id="mailText" maxlength="300" rows="4" aria-label="편지 내용"></textarea>
+    <div class="mail-f"><span class="mail-n" id="mailN">0 / 300</span><button class="solid" type="submit">보내기</button></div>
+    <p class="mail-msg" id="mailMsg" role="status"></p>
+  </form>
+  <div class="tv-tabs" role="tablist" id="mailTabs"><button role="tab" aria-selected="true" data-p="in">받은 편지</button><button role="tab" aria-selected="false" data-p="out">보낸 편지</button></div>
+  <ul class="mail-list" id="mailList"></ul>
+</dialog>
+<dialog class="dlg" id="letterDlg" aria-labelledby="ltTitle" aria-describedby="ltText">
+  <div class="dlg-h"><h2 id="ltTitle"><span class="pixt">NEW LETTER</span><span class="memo-sub" id="ltSub"></span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <div class="letter"><p class="lt-to" id="ltTo"></p><p class="lt-tx" id="ltText"></p><p class="lt-fr" id="ltFrom"></p></div>
+  <div class="fd-btns"><button class="solid" id="ltOk" data-close>우체통에 넣기</button></div>
 </dialog>
 <dialog class="dlg" id="diaDlg" aria-labelledby="diaTitle">
   <div class="dlg-h memo-h"><h2 id="diaTitle"><span class="pixt">MEMO</span><span class="memo-sub">서로에게 남기는 쪽지</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
@@ -1294,7 +1338,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-menu','mr-mole','mr-mood','mr-movies','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift'];
 const lastPush={};
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -1351,7 +1395,7 @@ function subscribe(){
       if(r.value===undefined){pullAll().then(c=>{if(c)scheduleReload();});return;}
       if(dirty().includes(r.key)||sameVal(localStorage.getItem(r.key),r.value))return;
       try{localStorage.setItem(r.key,JSON.stringify(r.value));}catch(e){}
-      if(r.key===KEY)applyState(r.value);else if(r.key!=='mr-gift')scheduleReload();})
+      if(r.key===KEY)applyState(r.value);else if(r.key==='mr-letters')onLetters();else if(r.key!=='mr-gift')scheduleReload();})
     .on('postgres_changes',{event:'*',schema:'public',table:'album_items'},()=>syncAlbum())
     .on('postgres_changes',{event:'*',schema:'public',table:'music_items'},()=>syncMusic())
     .subscribe();
@@ -1929,6 +1973,54 @@ document.getElementById('memoForm').onsubmit=e=>{e.preventDefault();const t=memo
 function openMemo(){mFrom=ls.get('mr-user','')||mFrom;drawCompose();drawMemos();diaDlg.showModal();memoText.focus();}
 document.getElementById('hotDiary').onclick=openMemo;
 
+/* ---------- 마당 우체통: 편지함 (쪽지함과 따로) ---------- */
+// 편지: {id, from, to, text, d(보낸 시각), read(상대가 읽었는지), readAt}
+const mailDlg=document.getElementById('mailDlg'),letterDlg=document.getElementById('letterDlg'),mailText=document.getElementById('mailText'),mailMsg=document.getElementById('mailMsg');
+const getLetters=()=>{const a=ls.get('mr-letters',[]);return Array.isArray(a)?a:[];};   // 항상 저장된 최신 값을 읽어서 고침 (둘이 동시에 써도 덜 꼬이게)
+const putLetters=a=>ls.set('mr-letters',a);
+let mailTab='in';
+const mailTime=t=>{const d=new Date(t);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+function drawMail(){const me=ls.get('mr-user','');if(!me)return;const you=OTHER[me],all=getLetters();
+  document.getElementById('mailTo').innerHTML=`<b>From.</b> ${NM[me]} &nbsp;&nbsp;<b>To.</b> ${NM[you]}`;
+  mailText.placeholder=`${NM[you]}에게 편지를 써 주세요. ${NM[you]} 님이 들어오면 팝업으로 떠요.`;
+  const unread=all.filter(l=>l.to===me&&!l.read).length;
+  document.querySelectorAll('#mailTabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.p===mailTab);b.innerHTML=b.dataset.p==='in'?'받은 편지'+(unread?`<b>${unread}</b>`:''):'보낸 편지';});
+  const ul=document.getElementById('mailList');ul.innerHTML='';
+  const list=all.filter(l=>mailTab==='in'?l.to===me:l.from===me).sort((a,b)=>b.d-a.d);
+  if(!list.length){ul.innerHTML=`<li class="mail-empty">${mailTab==='in'?'아직 받은 편지가 없어요.':'아직 보낸 편지가 없어요. 첫 편지를 써 보세요.'}</li>`;}
+  list.forEach(l=>{const li=document.createElement('li');if(mailTab==='in'&&!l.read)li.className='new';
+    li.innerHTML='<div class="hd"></div><p class="tx"></p><time></time><button class="x" type="button" aria-label="편지 버리기">×</button>';
+    const hd=li.querySelector('.hd');
+    if(mailTab==='in'){hd.innerHTML='<b>From.</b> <span></span>'+(l.read?'':' <span class="tag">새 편지</span>');hd.children[1].textContent=NM[l.from]||'';}
+    else{hd.innerHTML=`<b>To.</b> <span></span> <span class="tag${l.read?' rd':''}">${l.read?'읽음':'안 읽음'}</span>`;hd.children[1].textContent=NM[l.to]||'';}
+    li.querySelector('.tx').textContent=l.text;li.querySelector('time').textContent=mailTime(l.d);
+    li.querySelector('.x').onclick=()=>{if(!confirm('이 편지를 우체통에서 버릴까요?'))return;putLetters(getLetters().filter(x=>x.id!==l.id));drawMail();};
+    ul.appendChild(li);});
+  if(mailTab==='in'&&unread){const a=getLetters();a.forEach(l=>{if(l.to===me&&!l.read){l.read=true;l.readAt=Date.now();}});putLetters(a);}   // 받은 편지함에서 봤으면 읽은 것으로 (팝업은 다시 안 떠요)
+}
+document.querySelectorAll('#mailTabs button').forEach(b=>b.onclick=()=>{mailTab=b.dataset.p;drawMail();});
+mailText.addEventListener('input',()=>{document.getElementById('mailN').textContent=`${mailText.value.length} / 300`;});
+document.getElementById('mailForm').onsubmit=e=>{e.preventDefault();const me=ls.get('mr-user',''),t=mailText.value.trim();if(!me)return;if(!t){mailText.focus();return;}
+  const a=getLetters();a.push({id:Date.now(),from:me,to:OTHER[me],text:t,d:Date.now(),read:false});putLetters(a);
+  mailText.value='';document.getElementById('mailN').textContent='0 / 300';mailMsg.textContent=`편지를 보냈어요! ${NM[OTHER[me]]} 님이 들어오면 팝업으로 떠요.`;
+  mailTab='out';drawMail();try{squeak(true);}catch(e){}};
+function openMail(){mailTab='in';mailMsg.textContent='';drawMail();mailDlg.showModal();}
+placeHot(document.getElementById('hotMailbox'),bboxOf(13.0,6.5,0,.6,.62,16));
+document.getElementById('hotMailbox').onclick=openMail;
+// 새 편지 팝업: 받는 사람이 들어오면 안 읽은 편지를 오래된 것부터 한 통씩 딱 한 번 보여 줌
+function letterPopup(u,n=0){
+  if(ls.get('mr-user','')!==u||letterDlg.open)return;
+  if((!molePullDone||document.querySelector('dialog[open]'))&&n<60){setTimeout(()=>letterPopup(u,n+1),1500);return;}   // 서버 내용을 받아 오고, 다른 창이 닫힌 뒤에
+  const l=getLetters().filter(x=>x.to===u&&!x.read).sort((a,b)=>a.d-b.d)[0];if(!l)return;
+  document.getElementById('ltSub').textContent=`${NM[l.from]} 님이 편지를 보냈어요`;
+  document.getElementById('ltTo').textContent=`To. ${NM[u]}`;document.getElementById('ltText').textContent=l.text;
+  document.getElementById('ltFrom').textContent=`From. ${NM[l.from]} · ${mailTime(l.d)}`;
+  letterDlg.dataset.id=l.id;letterDlg.dataset.u=u;letterDlg.showModal();document.getElementById('ltOk').focus();}
+letterDlg.addEventListener('close',()=>{const id=+letterDlg.dataset.id,u=letterDlg.dataset.u,a=getLetters(),l=a.find(x=>x.id===id);
+  if(l&&!l.read){l.read=true;l.readAt=Date.now();putLetters(a);}   // 닫으면(어떻게 닫든) 읽음 → 다시는 안 뜨고 우체통에 그대로 남아요
+  setTimeout(()=>letterPopup(u),400);});                            // 안 읽은 편지가 더 있으면 다음 편지
+function onLetters(){if(mailDlg.open)drawMail();const u=ls.get('mr-user','');if(u&&!document.getElementById('app').hidden)letterPopup(u);}   // 접속해 있는 동안 편지가 오면 바로 팝업
+
 /* ---------- 액자 & 포스터 사진 ---------- */
 const PHSPEC={frame:{t:'폴라로이드 사진',w:6,h:9,bb:[3.0,0,41,.5,.01,8]},poster:{t:'액자 사진',w:27,h:26,bb:[0,1.5,30,.01,2.2,25]}};
 function loadPhoto(key,url){return new Promise(res=>{const im=new Image();im.onload=()=>{const sp=PHSPEC[key],c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;
@@ -1994,7 +2086,7 @@ giftDlg.addEventListener('close',()=>{if(!giftAck&&ls.get('mr-user','')==='geonh
 function showStep(n){if(giftDlg.open){giftAck=true;giftDlg.close();}login.hidden=false;app.hidden=true;step1.hidden=n!==1;step2.hidden=n!==2;
   if(n===1){const acct=ls.get('mr-acct',null);msg('공동 아이디(영문·숫자)와 비밀번호로 로그인해요.');lgId.value=acct?.id||'';(acct?lgPw:lgId).focus();}
   else{msg('');step2.querySelector('button').focus();}}
-function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);}
+function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);setTimeout(()=>{try{letterPopup(u);}catch(e){}},900);}
 document.querySelectorAll('.lg-who button').forEach(b=>{drawMinimi(b.querySelector('canvas'),CHARS.find(c=>c.id===b.dataset.u));b.onclick=()=>enter(b.dataset.u);});
 document.getElementById('lgForm').onsubmit=async e=>{e.preventDefault();const id=lgId.value.trim().toLowerCase(),p=lgPw.value;
   if(!id){msg('아이디를 적어 주세요.',true);lgId.focus();return;}if(!p){msg('비밀번호를 적어 주세요.',true);lgPw.focus();return;}
