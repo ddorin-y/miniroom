@@ -1431,13 +1431,14 @@ let ac=null,audioEl=null,userTracks=[],curId=ls.get('mr-bgm','t1');
 let ytp=null,ytOk=false,ytOn=false,ytWant=null,ytCur=null,ytLoading=false;   // 유튜브 플레이어 상태
 let bgmAuto=false,bgmRetry=false;   // 들어오자마자 1번 곡 자동 재생 / 브라우저가 막았을 때 첫 터치에 다시 시도
 let bgmStart=0;   // 다음 재생을 몇 초부터 시작할지 (이어 듣기)
-const BGMPOS='mr-bgmpos';   // 이 탭에서 듣던 곡·위치·재생 여부 (새로고침해도 남음, 창을 닫으면 사라짐)
-function bgmNow(){try{if(ytOn&&ytp&&ytOk)return ytp.getCurrentTime()||0;if(audioEl&&!audioEl.paused)return audioEl.currentTime||0;}catch(e){}return 0;}
-let bgmTouched=false;   // 이 탭에서 음악을 한 번이라도 틀거나 멈췄는지 (아무것도 안 했으면 기록하지 않음)
-function saveBgmPos(){if(!bgmTouched)return;try{sessionStorage.setItem(BGMPOS,JSON.stringify({id:curId,t:bgmNow(),on:isPlaying(),at:Date.now()}));}catch(e){}}
-function loadBgmPos(){try{const v=JSON.parse(sessionStorage.getItem(BGMPOS));if(v&&Date.now()-v.at<30*60000)return v;}catch(e){}return null;}
-setInterval(()=>{if(isPlaying())saveBgmPos();},2000);addEventListener('pagehide',saveBgmPos);
-function tryAutoBgm(){   // 미니룸에 들어오면: 이 탭에서 듣던 게 있으면 그 곡·그 위치에서 이어서, 처음이면 1번 곡부터
+const BGMPOS='mr-bgmpos';   // 이 기기에서 듣던 곡·위치·재생 여부 (새로고침하거나 앱을 껐다 켜도 남음, 상대와는 따로)
+function bgmNow(){const T=curTrack();   // 지금 곡을 몇 초까지 들었는지 (멈춘 뒤에도 읽을 수 있게)
+  try{if(T&&T.yt&&ytp&&ytOk&&ytCur===T.yt)return ytp.getCurrentTime()||0;if(T&&T.blob&&audioEl&&audioEl.dataset.id===T.id)return audioEl.currentTime||0;}catch(e){}return null;}
+function saveBgmPos(on){const t=bgmNow();if(t===null)return;try{localStorage.setItem(BGMPOS,JSON.stringify({id:curId,t,on,at:Date.now()}));}catch(e){}}
+function loadBgmPos(){try{const v=JSON.parse(localStorage.getItem(BGMPOS));if(v&&v.id)return v;}catch(e){}return null;}
+setInterval(()=>{if(isPlaying())saveBgmPos(true);},1000);   // 재생 중일 때만 1초마다 기록 (자동 재생이 막혀 멈춘 건 기록 안 함)
+const bgmFlush=()=>{if(isPlaying())saveBgmPos(true);};addEventListener('pagehide',bgmFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmFlush();});
+function tryAutoBgm(){   // 미니룸에 들어오면: 듣던 게 있으면 그 곡·그 위치에서 이어서, 처음이면 1번 곡부터
   if(!bgmAuto||isPlaying())return;const all=userTracks;if(!all.length)return;
   const pos=loadBgmPos(),had=pos&&all.find(t=>t.id===pos.id);
   bgmAuto=false;
@@ -1454,14 +1455,14 @@ const curTrack=()=>userTracks.find(t=>t.id===curId)||userTracks[0]||null;
 const bgm=document.getElementById('bgm'),bgmBtn=document.getElementById('bgmBtn'),bgmTitle=bgm.querySelector('.marq span');
 const isPlaying=()=>ytOn||(audioEl&&!audioEl.paused);
 function stopBgm(){if(audioEl){audioEl.pause();}ytOn=false;if(ytp&&ytOk){try{ytp.pauseVideo();}catch(e){}}bgm.classList.remove('playing');bgmBtn.textContent='▶';bgmBtn.setAttribute('aria-label','BGM 재생');}
-function playBgm(){stopBgm();const T=curTrack();if(T)bgmTouched=true;
+function playBgm(){stopBgm();const T=curTrack();
   if(!T){drawBgmList();try{bgmDlg.showModal();}catch(e){}return;}   // 음악이 하나도 없으면 추가 창을 열어 줌
   const st=bgmStart;bgmStart=0;
   if(T.yt){ytPlay(T.yt,st);}
   else if(T.blob){if(!audioEl){audioEl=new Audio();audioEl.addEventListener('ended',()=>nextTrack());audioEl.addEventListener('playing',()=>{bgmRetry=false;});}audioEl.loop=userTracks.length<2;if(audioEl.dataset.id!==T.id){if(audioEl.src)URL.revokeObjectURL(audioEl.src);audioEl.src=URL.createObjectURL(T.blob);audioEl.dataset.id=T.id;}if(st){const go=()=>{try{audioEl.currentTime=st;}catch(e){}};if(audioEl.readyState>=1)go();else audioEl.addEventListener('loadedmetadata',go,{once:true});}audioEl.play().catch(()=>{if(bgmRetry){stopBgm();armBgmGesture();}});}
   bgm.classList.add('playing');bgmBtn.textContent='❚❚';bgmBtn.setAttribute('aria-label','BGM 멈춤');}
 const showTitle=()=>{const T=curTrack();if(T)curId=T.id;bgmTitle.textContent=T?'♪ '+T.name:'♪ 음악을 추가해 보세요';};
-bgmBtn.addEventListener('click',()=>{isPlaying()?stopBgm():playBgm();saveBgmPos();});
+bgmBtn.addEventListener('click',()=>{if(isPlaying()){saveBgmPos(false);stopBgm();}else playBgm();});   // 멈출 때 위치를 먼저 기록
 function nextTrack(){   // 목록 순서대로 다음 곡, 마지막 곡 다음은 첫 곡
   const all=userTracks;if(!all.length)return;
   const i=all.findIndex(t=>t.id===curId),n=all[(i+1)%all.length];
