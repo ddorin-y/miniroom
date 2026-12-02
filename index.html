@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니룸</title>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미니룸">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Silkscreen&display=swap" rel="stylesheet">
@@ -471,6 +474,10 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .cd-list button.go{appearance:none;border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;flex:1;display:flex;gap:8px;align-items:center}
 .cd-list .empty{color:#c0a6b0;justify-content:center;border:none}
 .cd-form{display:flex;gap:6px}
+.cal-push{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:8px;background:#f4f8fe;border:1px solid #dbe7f6;font-size:12px;color:#5a6a88}
+.cal-push span{flex:1;line-height:1.45}
+.cal-push button{appearance:none;flex:none;border:1px solid #9fc3ea;background:#fff;color:#3f7fc4;border-radius:999px;font:inherit;font-size:12px;padding:5px 12px;cursor:pointer}
+.cal-push button.on{background:#fff0f4;border-color:#f2a7bd;color:#d4567a}
 .cd-form input[type=time]{flex:none;width:7.2em;font-size:14px!important;padding:4px 6px}
 .cd-form input:not([type=time]){flex:1}
 /* 탁자 Q&A */
@@ -802,6 +809,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
     <ul class="cd-list" id="cdList"></ul>
     <form class="row cd-form" id="cdForm" hidden><input type="time" id="cdTime" aria-label="시간 (비워 두면 하루 종일)"><input id="cdText" maxlength="40" placeholder="일정을 적어 주세요" aria-label="일정 내용"><button type="submit">추가</button></form>
   </div>
+  <div class="cal-push" id="calPush"><span id="pushMsg">이 기기에서 일정 알림을 받을 수 있어요.</span><button type="button" id="pushBtn">알림 켜기</button></div>
   <div class="cal-pop" id="calPop" hidden></div>
 </dialog>
 <dialog class="dlg" id="mailDlg" aria-labelledby="mailTitle">
@@ -2059,7 +2067,7 @@ document.getElementById('hotTub').onclick=()=>{   // 욕조: 둘 다 들어가�
 document.getElementById('hotDuck').onclick=()=>{
   const t0=performance.now(),dur=520;cancelAnimationFrame(window.__duckRaf);
   const st=now=>{const k=Math.min(1,(now-t0)/dur);DUCKY=Math.round(Math.sin(k*Math.PI*2)**2*(k<1?1:0)*10*(1-k));render();if(k<1)window.__duckRaf=requestAnimationFrame(st);else{DUCKY=0;render();}};
-  window.__duckRaf=requestAnimationFrame(st);bathSay('hotDuck',['오리는 꽥꽥','건호 바보','오리보다 건호'][Math.floor(Math.random()*3)]);
+  window.__duckRaf=requestAnimationFrame(st);bathSay('hotDuck',['꽥!','꽥꽥~','삑삑!'][Math.floor(Math.random()*3)]);
 };
 document.getElementById('hotMirror').onclick=()=>bathSay('hotMirror',['예쁘네 건호','까치집 어쩔래','안 봐도 이뻐'][Math.floor(Math.random()*3)]);
 placeHot(document.getElementById('hotTub'),bboxOf(2.2,.25,0,8,2.8,13));
@@ -2097,6 +2105,47 @@ function eventsOn(d){const out=[],m=d.getMonth()+1,dd=d.getDate();
   anni.forEach((a,i)=>{if(a.m===m&&a.d===dd&&(a.type==='bday'||a.y===d.getFullYear()))out.push({k:a.type||'anni',t:a.n,i});});
   getEvents().filter(e=>e.date===dkey(d)).forEach(e=>out.push({k:'ev-'+(e.by||'x'),t:(NM[e.by]?NM[e.by]+' ':'')+(e.time?e.time+' ':'')+e.text}));   // 적은 사람마다 점 색이 달라요
   return out;}
+/* ---------- 웹 푸시: 일정을 적으면 상대 폰에 알림 ----------
+   준비물: ① 아래 VAPID_PUBLIC에 공개키 ② 같은 폴더에 sw.js, manifest.webmanifest ③ Supabase에 push_subs 표와 send-push 함수 (설정 방법 파일 참고) */
+const VAPID_PUBLIC='BA6zNSpFYYKXuiNJye2Kt6limzgLrLuisQNQe8PGcafFn5GgYs03OIYT6gSgR9Dwzr7TJihoR1ZM5RcSX2Ddh-0';   // ← vapid-keys.html에서 만든 '공개키'를 따옴표 안에 붙여 넣어요
+const josaIG=n=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?'이':'가');   // 주훈이, 건호가
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;};
+async function subId(ep){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+let swReg=null;
+async function getSW(){if(swReg)return swReg;if(!pushOK())return null;try{swReg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return swReg;}catch(e){return null;}}
+async function currentSub(){const r=await getSW();if(!r)return null;try{return await r.pushManager.getSubscription();}catch(e){return null;}}
+async function saveSub(sub){const me=ls.get('mr-user','');if(!SB||!sub||!me)return false;
+  const r=await SB.from('push_subs').upsert({id:await subId(sub.endpoint),user_id:me,sub:sub.toJSON(),updated_at:new Date().toISOString()});return !r.error;}
+async function drawPush(){const msg=document.getElementById('pushMsg'),btn=document.getElementById('pushBtn');btn.hidden=false;btn.classList.remove('on');
+  if(!VAPID_PUBLIC){msg.textContent='일정 알림은 아직 준비 중이에요. (설정 파일의 공개키를 넣어 주세요)';btn.hidden=true;return;}
+  if(isIOS&&!isStandalone()){msg.textContent='아이폰은 사파리의 공유 버튼 → "홈 화면에 추가"로 미니룸을 설치한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.';btn.hidden=true;return;}
+  if(!pushOK()){msg.textContent='이 브라우저는 알림을 지원하지 않아요.';btn.hidden=true;return;}
+  if(Notification.permission==='denied'){msg.textContent='알림이 차단되어 있어요. 휴대폰(브라우저) 설정에서 미니룸 알림을 허용해 주세요.';btn.hidden=true;return;}
+  const sub=await currentSub();
+  if(sub&&Notification.permission==='granted'){msg.textContent=`🔔 이 기기에서 알림을 받고 있어요. ${NM[OTHER[ls.get('mr-user','')]]?josaIG(NM[OTHER[ls.get('mr-user','')]]):'상대가'} 일정을 적으면 알려 줘요.`;btn.textContent='알림 끄기';btn.classList.add('on');}
+  else{msg.textContent='이 기기에서 일정 알림을 받을 수 있어요.';btn.textContent='알림 켜기';}}
+document.getElementById('pushBtn').onclick=async()=>{const btn=document.getElementById('pushBtn'),msg=document.getElementById('pushMsg');btn.disabled=true;
+  try{let sub=await currentSub();
+    if(sub&&Notification.permission==='granted'){   // 끄기
+      try{await SB.from('push_subs').delete().eq('id',await subId(sub.endpoint));}catch(e){}await sub.unsubscribe().catch(()=>{});}
+    else{   // 켜기
+      const perm=await Notification.requestPermission();if(perm!=='granted'){await drawPush();return;}
+      const r=await getSW();if(!r){msg.textContent='알림 준비 파일(sw.js)을 찾지 못했어요. 미니룸과 같은 폴더에 올려 주세요.';return;}
+      sub=sub||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+      if(!await saveSub(sub)){msg.textContent='서버에 알림 정보를 저장하지 못했어요. (push_subs 표가 있는지 확인해 주세요)';return;}}
+    await drawPush();
+  }catch(e){msg.textContent='알림을 켜지 못했어요: '+(e&&e.message||e);}
+  finally{btn.disabled=false;}};
+function pushToPartner(ev){   // 일정 적은 걸 상대 폰으로 알림 (서버 함수 send-push가 보냄)
+  const me=ls.get('mr-user','');if(!SB||!me||!ev||!VAPID_PUBLIC)return;const d=parseD(ev.date);
+  const who=josaIG(NM[me]);
+  SB.functions.invoke('send-push',{body:{to:OTHER[me],title:'미니룸 📅 새 일정',body:`${who} ${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})${ev.time?' '+ev.time:''} 「${ev.text}」 일정을 적었어요`,url:location.href.split('#')[0],tag:'ev-'+ev.id}}).catch(()=>{});}
+async function refreshPushOwner(){   // 이 기기로 들어온 사람이 바뀌면 알림 받을 사람도 바꿈
+  if(!VAPID_PUBLIC||!pushOK()||Notification.permission!=='granted')return;const sub=await currentSub();if(sub)saveSub(sub).catch(()=>{});}
+
 /* ---------- 달력 일정: 날짜를 누르면 아래에 그날 일정이 보이고, 바로 적을 수 있어요 ---------- */
 // mr-events = [{id, date:'2026-12-24', time:'19:00'(없으면 하루 종일), text, by:'juhun', d}]
 const getEvents=()=>{const a=ls.get('mr-events',[]);return Array.isArray(a)?a:[];};
@@ -2123,7 +2172,8 @@ function drawDay(){const ul=document.getElementById('cdList'),f=document.getElem
 document.getElementById('cdAll').onclick=e=>{e.stopPropagation();calSel=null;calPop.hidden=true;drawCal();drawDay();};
 document.getElementById('cdForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('cdText'),tm=document.getElementById('cdTime');if(!calSel)return;if(!t.value.trim()){t.focus();return;}
   const a=getEvents();a.push({id:Date.now(),date:calSel,time:tm.value||'',text:t.value.trim(),by:ls.get('mr-user',''),d:Date.now()});ls.set('mr-events',a);
-  t.value='';tm.value='';calPop.hidden=true;drawCal();drawDay();t.focus();};
+  t.value='';tm.value='';calPop.hidden=true;drawCal();drawDay();t.focus();
+  pushToPartner(a[a.length-1]);};
 function drawCal(){document.getElementById('calTitle').textContent=`${calY}년 ${calM+1}월`;
   const g=document.getElementById('calGrid');g.innerHTML='';const first=new Date(calY,calM,1).getDay(),n=new Date(calY,calM+1,0).getDate(),tk=dkey(today0());
   for(let i=0;i<first;i++)g.appendChild(document.createElement('span'));
@@ -2146,7 +2196,7 @@ function openCalPop(dt){const m=dt.getMonth()+1,d=dt.getDate(),yy=dt.getFullYear
   calPop.querySelector('button').focus();}
 calDlg.addEventListener('click',e=>{if(!calPop.hidden&&!calPop.contains(e.target))calPop.hidden=true;});
 calDlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&!calPop.hidden){e.preventDefault();calPop.hidden=true;}});
-function openCal(){const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=null;calPop.hidden=true;drawCal();drawDay();calDlg.showModal();}
+function openCal(){const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=null;calPop.hidden=true;drawCal();drawDay();drawPush();calDlg.showModal();}
 document.getElementById('calPrev').onclick=()=>{calPop.hidden=true;calM--;if(calM<0){calM=11;calY--;}calSel=null;drawCal();drawDay();};
 document.getElementById('calNext').onclick=()=>{calPop.hidden=true;calM++;if(calM>11){calM=0;calY++;}calSel=null;drawCal();drawDay();};
 document.getElementById('hotCal').onclick=openCal;
@@ -2305,7 +2355,7 @@ giftDlg.addEventListener('close',()=>{if(!giftAck&&ls.get('mr-user','')==='geonh
 function showStep(n){if(giftDlg.open){giftAck=true;giftDlg.close();}login.hidden=false;app.hidden=true;step1.hidden=n!==1;step2.hidden=n!==2;
   if(n===1){const acct=ls.get('mr-acct',null);msg('공동 아이디(영문·숫자)와 비밀번호로 로그인해요.');lgId.value=acct?.id||'';(acct?lgPw:lgId).focus();}
   else{msg('');step2.querySelector('button').focus();}}
-function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);setTimeout(()=>{try{letterPopup(u);}catch(e){}},900);}
+function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;setTimeout(()=>{try{refreshPushOwner();}catch(e){}},1500);bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);setTimeout(()=>{try{letterPopup(u);}catch(e){}},900);}
 document.querySelectorAll('.lg-who button').forEach(b=>{drawMinimi(b.querySelector('canvas'),CHARS.find(c=>c.id===b.dataset.u));b.onclick=()=>enter(b.dataset.u);});
 document.getElementById('lgForm').onsubmit=async e=>{e.preventDefault();const id=lgId.value.trim().toLowerCase(),p=lgPw.value;
   if(!id){msg('아이디를 적어 주세요.',true);lgId.focus();return;}if(!p){msg('비밀번호를 적어 주세요.',true);lgPw.focus();return;}
