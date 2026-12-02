@@ -448,6 +448,23 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .rv-form button{appearance:none;border:1px solid #d4567a;background:#f27a98;color:#fff;border-radius:999px;font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;flex:none}
 .tr-act .seen{appearance:none;border:1px solid #ffc4d2;background:#fff5f8;color:#ff5a7a;border-radius:999px;font:inherit;font-size:11.5px;padding:3px 10px;cursor:pointer;flex:none}
 .mv-list .when{font-size:11.5px;color:#e0809c}
+/* 달력 일정 */
+#calDlg .cal .marks i.ev{background:#c9ccd6}#calDlg .cal .marks i.ev-juhun{background:#f7a3ba}#calDlg .cal .marks i.ev-geonho{background:#8fcdf2}   /* 일정 점: 주훈 분홍, 건호 하늘색 */
+.cd-list li.by-juhun .tm{color:#ec7f9d}.cd-list li.by-geonho .tm{color:#5fb2e4}
+.cal-day{margin-top:10px;border-top:1px dashed #f6c7d4;padding-top:10px}
+.cal-day h3{margin:0 0 6px;font-size:13px;color:#d4567a;display:flex;align-items:center;gap:6px}
+.cal-day h3 .all{margin-left:auto;appearance:none;border:none;background:none;color:#b39aa6;font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;font-weight:400}
+.cd-list{list-style:none;margin:0 0 8px;padding:0;max-height:24vh;overflow:auto}
+.cd-list li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px dotted #f0dde3;font-size:13px;color:#4a3a42}
+.cd-list li:first-child{border-top:none}
+.cd-list .tm{flex:none;min-width:4.4em;font-size:12px;color:#8fb4ee;font-weight:700}
+.cd-list .tx{flex:1;overflow-wrap:anywhere}
+.cd-list .who{flex:none;font-size:11px;color:#b3a6ad}
+.cd-list button.go{appearance:none;border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;flex:1;display:flex;gap:8px;align-items:center}
+.cd-list .empty{color:#c0a6b0;justify-content:center;border:none}
+.cd-form{display:flex;gap:6px}
+.cd-form input[type=time]{flex:none;width:7.2em;font-size:14px!important;padding:4px 6px}
+.cd-form input:not([type=time]){flex:1}
 /* 선물 팝업 (옛날 윈도우 스타일) */
 .gift95{border:0;padding:0;background:#c0c0c0;width:min(340px,90vw);max-width:none;font-family:"Courier New",Courier,monospace;color:#000;
   box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,0 8px 28px rgba(0,0,0,.35)}
@@ -751,6 +768,11 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="cal-w"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
   <div class="cal" id="calGrid"></div>
   <p class="cal-tip" id="calTip"></p>
+  <div class="cal-day" id="calDay">
+    <h3><span id="cdTitle"></span><button type="button" class="all" id="cdAll" hidden>다가오는 일정 보기</button></h3>
+    <ul class="cd-list" id="cdList"></ul>
+    <form class="row cd-form" id="cdForm" hidden><input type="time" id="cdTime" aria-label="시간 (비워 두면 하루 종일)"><input id="cdText" maxlength="40" placeholder="일정을 적어 주세요" aria-label="일정 내용"><button type="submit">추가</button></form>
+  </div>
   <div class="cal-pop" id="calPop" hidden></div>
 </dialog>
 <dialog class="dlg" id="mailDlg" aria-labelledby="mailTitle">
@@ -1391,7 +1413,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-events','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
 const lastPush={},myPush={};   // myPush: 최근 1분 동안 내가 올린 값들 (늦게 돌아온 메아리를 알아보려고)
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -2029,19 +2051,46 @@ const STK={
 const calDlg=document.getElementById('calDlg');let calY,calM,calSel;
 function eventsOn(d){const out=[],m=d.getMonth()+1,dd=d.getDate();
   anni.forEach((a,i)=>{if(a.m===m&&a.d===dd&&(a.type==='bday'||a.y===d.getFullYear()))out.push({k:a.type||'anni',t:a.n,i});});
-  const mc=memos.filter(m=>dkey(new Date(m.d))===dkey(d)).length;if(mc)out.push({k:'dia',t:`메모 ${mc}개`});
+  getEvents().filter(e=>e.date===dkey(d)).forEach(e=>out.push({k:'ev-'+(e.by||'x'),t:(NM[e.by]?NM[e.by]+' ':'')+(e.time?e.time+' ':'')+e.text}));   // 적은 사람마다 점 색이 달라요
   return out;}
+/* ---------- 달력 일정: 날짜를 누르면 아래에 그날 일정이 보이고, 바로 적을 수 있어요 ---------- */
+// mr-events = [{id, date:'2026-12-24', time:'19:00'(없으면 하루 종일), text, by:'juhun', d}]
+const getEvents=()=>{const a=ls.get('mr-events',[]);return Array.isArray(a)?a:[];};
+const evSort=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.time||'')<(b.time||'')?-1:(a.time||'')>(b.time||'')?1:a.d-b.d;
+const WDK='일월화수목금토';
+function evLi(e,showDate){const li=document.createElement('li'),dt=parseD(e.date);li.className='by-'+(e.by||'x');
+  li.innerHTML='<span class="tm"></span><span class="tx"></span><span class="who"></span><button class="x" type="button" aria-label="일정 지우기">×</button>';
+  li.querySelector('.tm').textContent=(showDate?`${dt.getMonth()+1}/${dt.getDate()}(${WDK[dt.getDay()]}) `:'')+(e.time||(showDate?'':'하루 종일'));
+  li.querySelector('.tx').textContent=e.text;li.querySelector('.who').textContent=NM[e.by]||'';
+  li.querySelector('.x').onclick=ev=>{ev.stopPropagation();if(!confirm('이 일정을 지울까요?'))return;ls.set('mr-events',getEvents().filter(x=>x.id!==e.id));drawCal();drawDay();};
+  if(showDate){const go=document.createElement('button');go.type='button';go.className='go';go.setAttribute('aria-label',`${dt.getMonth()+1}월 ${dt.getDate()}일로 가기`);
+    go.append(li.querySelector('.tm'),li.querySelector('.tx'),li.querySelector('.who'));li.prepend(go);
+    go.onclick=ev=>{ev.stopPropagation();calY=dt.getFullYear();calM=dt.getMonth();calSel=e.date;calPop.hidden=true;drawCal();drawDay();};}
+  return li;}
+function drawDay(){const ul=document.getElementById('cdList'),f=document.getElementById('cdForm'),tt=document.getElementById('cdTitle'),all=document.getElementById('cdAll');ul.innerHTML='';
+  if(calSel){const dt=parseD(calSel),list=getEvents().filter(e=>e.date===calSel).sort(evSort);
+    tt.textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 (${WDK[dt.getDay()]}) 일정`;all.hidden=false;f.hidden=false;
+    if(!list.length)ul.innerHTML='<li class="empty">아직 일정이 없어요. 아래에 적어 보세요.</li>';
+    list.forEach(e=>ul.appendChild(evLi(e,false)));}
+  else{const tk=dkey(today0()),list=getEvents().filter(e=>e.date>=tk).sort(evSort).slice(0,6);
+    tt.textContent='다가오는 일정';all.hidden=true;f.hidden=true;
+    if(!list.length)ul.innerHTML='<li class="empty">다가오는 일정이 없어요. 날짜를 눌러 적어 보세요.</li>';
+    list.forEach(e=>ul.appendChild(evLi(e,true)));}}
+document.getElementById('cdAll').onclick=e=>{e.stopPropagation();calSel=null;calPop.hidden=true;drawCal();drawDay();};
+document.getElementById('cdForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('cdText'),tm=document.getElementById('cdTime');if(!calSel)return;if(!t.value.trim()){t.focus();return;}
+  const a=getEvents();a.push({id:Date.now(),date:calSel,time:tm.value||'',text:t.value.trim(),by:ls.get('mr-user',''),d:Date.now()});ls.set('mr-events',a);
+  t.value='';tm.value='';calPop.hidden=true;drawCal();drawDay();t.focus();};
 function drawCal(){document.getElementById('calTitle').textContent=`${calY}년 ${calM+1}월`;
   const g=document.getElementById('calGrid');g.innerHTML='';const first=new Date(calY,calM,1).getDay(),n=new Date(calY,calM+1,0).getDate(),tk=dkey(today0());
   for(let i=0;i<first;i++)g.appendChild(document.createElement('span'));
   for(let d=1;d<=n;d++){const dt=new Date(calY,calM,d),b=document.createElement('button'),ev=eventsOn(dt),w=dt.getDay();
     b.className=(w===0?'sun ':w===6?'sat ':'')+(dkey(dt)===tk?'today':'');b.setAttribute('aria-pressed',calSel===dkey(dt));
     const ic={bday:`<img class="stk" src="${STK.bday}" alt="">`,anni:`<img class="stk" src="${STK.anni}" alt="">`,special:`<img class="stk" src="${STK.special}" alt="">`};
-    b.innerHTML=`${d}<span class="marks">${[...new Set(ev.map(e=>e.k))].map(k=>k==='dia'?'<i class="dia"></i>':(ic[k]||'')).join('')}</span>`;
+    b.innerHTML=`${d}<span class="marks">${[...new Set(ev.map(e=>e.k))].map(k=>k==='dia'?'<i class="dia"></i>':k.startsWith('ev-')?`<i class="ev ${k}"></i>`:(ic[k]||'')).join('')}</span>`;
     b.setAttribute('aria-label',`${calM+1}월 ${d}일${ev.length?', '+ev.map(e=>e.t).join(', '):''}`);
-    b.onclick=e=>{e.stopPropagation();calSel=dkey(dt);drawCal();openCalPop(dt);};g.appendChild(b);}}
+    b.onclick=e=>{e.stopPropagation();calSel=dkey(dt);drawCal();drawDay();openCalPop(dt);};g.appendChild(b);}}
 const calPop=document.getElementById('calPop');
-document.getElementById('calTip').innerHTML=`날짜를 누르고 <img class="stk" src="${STK.bday}" alt="케이크">는 생일(매년), <img class="stk" src="${STK.anni}" alt="하트">는 기념일(그 해만)로 표시해요.`;
+document.getElementById('calTip').innerHTML=`날짜를 누르면 일정을 적을 수 있어요. <img class="stk" src="${STK.bday}" alt="케이크">는 생일(매년), <img class="stk" src="${STK.anni}" alt="하트">는 기념일(그 해만)이에요.`;
 function openCalPop(dt){const m=dt.getMonth()+1,d=dt.getDate(),yy=dt.getFullYear(),same=(a,t)=>a.type===t&&a.m===m&&a.d===d&&(t==='bday'||a.y===yy),has=t=>anni.some(a=>same(a,t));
   const btn=[...document.querySelectorAll('#calGrid button')][d-1];
   calPop.innerHTML=`<button type="button" data-t="bday" aria-pressed="${has('bday')}"><img src="${STK.bday}" alt=""><span>생일</span></button><button type="button" data-t="anni" aria-pressed="${has('anni')}"><img src="${STK.anni}" alt=""><span>기념일</span></button>`;
@@ -2049,13 +2098,13 @@ function openCalPop(dt){const m=dt.getMonth()+1,d=dt.getDate(),yy=dt.getFullYear
   calPop.style.left=Math.min(q.width-76,Math.max(76,r.left-q.left+r.width/2))+'px';calPop.style.top=(r.top-q.top+calDlg.scrollTop-4)+'px';calPop.hidden=false;
   calPop.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.t;
     if(has(t))anni=anni.filter(a=>!same(a,t));else anni.push(t==='bday'?{n:'생일',m,d,type:t}:{n:'기념일',m,d,type:t,y:yy});
-    ls.set('mr-anni',anni);drawAnni();calPop.hidden=true;calSel=null;drawCal();});
+    ls.set('mr-anni',anni);drawAnni();calPop.hidden=true;drawCal();drawDay();});
   calPop.querySelector('button').focus();}
 calDlg.addEventListener('click',e=>{if(!calPop.hidden&&!calPop.contains(e.target))calPop.hidden=true;});
 calDlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&!calPop.hidden){e.preventDefault();calPop.hidden=true;}});
-function openCal(){const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=null;calPop.hidden=true;drawCal();calDlg.showModal();}
-document.getElementById('calPrev').onclick=()=>{calPop.hidden=true;calM--;if(calM<0){calM=11;calY--;}calSel=null;drawCal();};
-document.getElementById('calNext').onclick=()=>{calPop.hidden=true;calM++;if(calM>11){calM=0;calY++;}calSel=null;drawCal();};
+function openCal(){const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=null;calPop.hidden=true;drawCal();drawDay();calDlg.showModal();}
+document.getElementById('calPrev').onclick=()=>{calPop.hidden=true;calM--;if(calM<0){calM=11;calY--;}calSel=null;drawCal();drawDay();};
+document.getElementById('calNext').onclick=()=>{calPop.hidden=true;calM++;if(calM>11){calM=0;calY++;}calSel=null;drawCal();drawDay();};
 document.getElementById('hotCal').onclick=openCal;
 const diaDlg=document.getElementById('diaDlg'),memoText=document.getElementById('memoText'),memoList=document.getElementById('memoList');
 const NM={juhun:'주훈',geonho:'건호'},OTHER={juhun:'geonho',geonho:'juhun'},MCOL=['#fff3a6','#ffd9e3','#d6f3e8','#dbeaff'];
