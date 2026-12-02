@@ -1,0 +1,12 @@
+{
+  "name": "미니룸",
+  "short_name": "미니룸",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf3fd",
+  "theme_color": "#f9b4c6",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
