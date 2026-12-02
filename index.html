@@ -477,6 +477,18 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .cal-push{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:8px;background:#f4f8fe;border:1px solid #dbe7f6;font-size:12px;color:#5a6a88}
 .cal-push span{flex:1;line-height:1.45}
 .cal-push button{appearance:none;flex:none;border:1px solid #9fc3ea;background:#fff;color:#3f7fc4;border-radius:999px;font:inherit;font-size:12px;padding:5px 12px;cursor:pointer}
+.nt-note{margin:10px 2px 4px;font-size:12px;color:#8a7a80;line-height:1.5}
+.nt-list{max-height:52vh;overflow:auto}
+.nt-g{margin:12px 2px 4px;font-size:11.5px;font-weight:700;color:#e0809c;letter-spacing:.04em}
+.nt-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px dotted #f0dde3;font-size:13.5px;color:#4a3a42;cursor:pointer}
+.nt-g+.nt-row{border-top:none}
+.nt-row span{flex:1}.nt-row small{display:block;font-size:11px;color:#b3a6ad}
+.nt-row input{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:22px;border-radius:999px;background:#e3dde2;position:relative;cursor:pointer;transition:background .15s;margin:0}
+.nt-row input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.dlg .nt-row input{background:#d9d0d5!important;border:none!important;padding:0}
+.dlg .nt-row input:checked{background:#f27a98!important}.nt-row input:checked::after{left:20px}
+.nt-row input:focus-visible{outline:2px solid #f2a7bd;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.nt-row input,.nt-row input::after{transition:none}}
 .cal-push button.on{background:#fff0f4;border-color:#f2a7bd;color:#d4567a}
 .cd-form input[type=time]{flex:none;width:7.2em;font-size:14px!important;padding:4px 6px}
 .cd-form input:not([type=time]){flex:1}
@@ -541,7 +553,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   </div>
 </div>
 <div class="wrap" id="app" hidden>
-  <div class="who-bar"><span id="whoNow"></span><button id="switchBtn">캐릭터 변경</button><button id="logoutBtn">로그아웃</button></div>
+  <div class="who-bar"><span id="whoNow"></span><button id="switchBtn">캐릭터 변경</button><button id="pushOpen" aria-haspopup="dialog">알림</button><button id="logoutBtn">로그아웃</button></div>
   <div class="frame">
     <div class="mrbar"><span class="mrlabel">Mini Room</span><button class="mrname" id="mrName" aria-label="방 이름 바꾸기"></button></div>
     <div class="bgm" id="bgm"><button id="bgmBtn" aria-label="BGM 재생">▶</button><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><div class="marq"><span>♪ 음악을 추가해 보세요</span></div></div>
@@ -809,7 +821,6 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
     <ul class="cd-list" id="cdList"></ul>
     <form class="row cd-form" id="cdForm" hidden><input type="time" id="cdTime" aria-label="시간 (비워 두면 하루 종일)"><input id="cdText" maxlength="40" placeholder="일정을 적어 주세요" aria-label="일정 내용"><button type="submit">추가</button></form>
   </div>
-  <div class="cal-push" id="calPush"><span id="pushMsg">이 기기에서 일정 알림을 받을 수 있어요.</span><button type="button" id="pushBtn">알림 켜기</button></div>
   <div class="cal-pop" id="calPop" hidden></div>
 </dialog>
 <dialog class="dlg" id="mailDlg" aria-labelledby="mailTitle">
@@ -833,6 +844,12 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="tv-tabs" role="tablist" id="qnaTabs"><button role="tab" aria-selected="true" data-p="today">오늘의 질문</button><button role="tab" aria-selected="false" data-p="past">지난 기록</button></div>
   <div id="qnaToday"></div>
   <div id="qnaPast" hidden><ul class="qa-past" id="qnaList"></ul></div>
+</dialog>
+<dialog class="dlg" id="ntDlg" aria-labelledby="ntTitle">
+  <div class="dlg-h"><h2 id="ntTitle"><span class="pixt">ALARM</span><span class="memo-sub">미니룸 알림</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <div class="cal-push push-row"><span class="pmsg">이 기기에서 미니룸 알림을 받을 수 있어요.</span><button type="button" class="pbtn">알림 켜기</button></div>
+  <p class="nt-note" id="ntWho"></p>
+  <div class="nt-list" id="ntList"></div>
 </dialog>
 <dialog class="dlg" id="diaDlg" aria-labelledby="diaTitle">
   <div class="dlg-h memo-h"><h2 id="diaTitle"><span class="pixt">MEMO</span><span class="memo-sub">서로에게 남기는 쪽지</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
@@ -2118,31 +2135,70 @@ let swReg=null;
 async function getSW(){if(swReg)return swReg;if(!pushOK())return null;try{swReg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return swReg;}catch(e){return null;}}
 async function currentSub(){const r=await getSW();if(!r)return null;try{return await r.pushManager.getSubscription();}catch(e){return null;}}
 async function saveSub(sub){const me=ls.get('mr-user','');if(!SB||!sub||!me)return false;
-  const r=await SB.from('push_subs').upsert({id:await subId(sub.endpoint),user_id:me,sub:sub.toJSON(),updated_at:new Date().toISOString()});return !r.error;}
-async function drawPush(){const msg=document.getElementById('pushMsg'),btn=document.getElementById('pushBtn');btn.hidden=false;btn.classList.remove('on');
-  if(!VAPID_PUBLIC){msg.textContent='일정 알림은 아직 준비 중이에요. (설정 파일의 공개키를 넣어 주세요)';btn.hidden=true;return;}
-  if(isIOS&&!isStandalone()){msg.textContent='아이폰은 사파리의 공유 버튼 → "홈 화면에 추가"로 미니룸을 설치한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.';btn.hidden=true;return;}
-  if(!pushOK()){msg.textContent='이 브라우저는 알림을 지원하지 않아요.';btn.hidden=true;return;}
-  if(Notification.permission==='denied'){msg.textContent='알림이 차단되어 있어요. 휴대폰(브라우저) 설정에서 미니룸 알림을 허용해 주세요.';btn.hidden=true;return;}
-  const sub=await currentSub();
-  if(sub&&Notification.permission==='granted'){msg.textContent=`🔔 이 기기에서 알림을 받고 있어요. ${NM[OTHER[ls.get('mr-user','')]]?josaIG(NM[OTHER[ls.get('mr-user','')]]):'상대가'} 일정을 적으면 알려 줘요.`;btn.textContent='알림 끄기';btn.classList.add('on');}
-  else{msg.textContent='이 기기에서 일정 알림을 받을 수 있어요.';btn.textContent='알림 켜기';}}
-document.getElementById('pushBtn').onclick=async()=>{const btn=document.getElementById('pushBtn'),msg=document.getElementById('pushMsg');btn.disabled=true;
+  const r=await SB.from('push_subs').upsert({id:await subId(sub.endpoint),user_id:me,sub:sub.toJSON(),prefs:devPrefs(),updated_at:new Date().toISOString()});return !r.error;}
+// 알림 켜기/끄기 칸: 달력·우체통·쪽지함 세 곳에 같은 칸이 있어요 (한 곳에서 켜면 다 켜져요)
+const pushRows=()=>[...document.querySelectorAll('.push-row')];
+const setRows=(t,btnText,on,hide)=>pushRows().forEach(r=>{r.querySelector('.pmsg').textContent=t;const b=r.querySelector('.pbtn');b.hidden=!!hide;b.textContent=btnText||'';b.classList.toggle('on',!!on);});
+async function drawPush(){
+  if(!VAPID_PUBLIC)return setRows('미니룸 알림은 아직 준비 중이에요. (설정 파일의 공개키를 넣어 주세요)','',false,true);
+  if(isIOS&&!isStandalone())return setRows('아이폰은 사파리의 공유 버튼 → "홈 화면에 추가"로 미니룸을 설치한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.','',false,true);
+  if(!pushOK())return setRows('이 브라우저는 알림을 지원하지 않아요.','',false,true);
+  if(Notification.permission==='denied')return setRows('알림이 차단되어 있어요. 휴대폰(브라우저) 설정에서 미니룸 알림을 허용해 주세요.','',false,true);
+  const sub=await currentSub(),you=NM[OTHER[ls.get('mr-user','')]];
+  if(sub&&Notification.permission==='granted')setRows('🔔 이 기기에서 알림을 받고 있어요.','알림 끄기',true);
+  else setRows('이 기기에서는 아직 알림을 받지 않아요. 먼저 켜 주세요.','알림 켜기');}
+const pushSay=t=>setRows(t,'알림 켜기');
+async function togglePush(){pushRows().forEach(r=>r.querySelector('.pbtn').disabled=true);
   try{let sub=await currentSub();
     if(sub&&Notification.permission==='granted'){   // 끄기
       try{await SB.from('push_subs').delete().eq('id',await subId(sub.endpoint));}catch(e){}await sub.unsubscribe().catch(()=>{});}
     else{   // 켜기
       const perm=await Notification.requestPermission();if(perm!=='granted'){await drawPush();return;}
-      const r=await getSW();if(!r){msg.textContent='알림 준비 파일(sw.js)을 찾지 못했어요. 미니룸과 같은 폴더에 올려 주세요.';return;}
+      const r=await getSW();if(!r){pushSay('알림 준비 파일(sw.js)을 찾지 못했어요. 미니룸과 같은 폴더에 올려 주세요.');return;}
       sub=sub||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
-      if(!await saveSub(sub)){msg.textContent='서버에 알림 정보를 저장하지 못했어요. (push_subs 표가 있는지 확인해 주세요)';return;}}
+      if(!await saveSub(sub)){pushSay('서버에 알림 정보를 저장하지 못했어요. (push_subs 표가 있는지 확인해 주세요)');return;}}
     await drawPush();
-  }catch(e){msg.textContent='알림을 켜지 못했어요: '+(e&&e.message||e);}
-  finally{btn.disabled=false;}};
-function pushToPartner(ev){   // 일정 적은 걸 상대 폰으로 알림 (서버 함수 send-push가 보냄)
-  const me=ls.get('mr-user','');if(!SB||!me||!ev||!VAPID_PUBLIC)return;const d=parseD(ev.date);
-  const who=josaIG(NM[me]);
-  SB.functions.invoke('send-push',{body:{to:OTHER[me],title:'미니룸 📅 새 일정',body:`${who} ${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})${ev.time?' '+ev.time:''} 「${ev.text}」 일정을 적었어요`,url:location.href.split('#')[0],tag:'ev-'+ev.id}}).catch(()=>{});}
+  }catch(e){pushSay('알림을 켜지 못했어요: '+(e&&e.message||e));}
+  finally{pushRows().forEach(r=>r.querySelector('.pbtn').disabled=false);}}
+pushRows().forEach(r=>r.querySelector('.pbtn').onclick=togglePush);
+// 알림 종류 (받는 사람이 '알림' 창에서 하나씩 켜고 끌 수 있어요. 설정은 사람마다 따로, 폰·컴퓨터 공통)
+const NT=[
+  {g:'우리 집',k:'ev',l:'일정',d:'달력에 일정을 적으면',b:'일정이 추가되었어요'},
+  {k:'letter',l:'우체통 편지',d:'마당 우체통에 편지를 넣으면',b:'편지가 왔어요'},
+  {k:'memo',l:'쪽지',d:'다이어리에 쪽지를 붙이면',b:'쪽지를 붙였어요'},
+  {k:'qna',l:'Q&A 답',d:'오늘의 질문에 답하면',b:'Q&A에 답이 올라왔어요'},
+  {g:'TV · 책장',k:'mv',l:'영화 평가',d:'MOVIE에 평가를 남기면',b:'영화 평가가 추가되었어요'},
+  {k:'ws',l:'보고 싶은 영화',d:'보고싶어요에 담으면',b:'보고 싶은 영화가 추가되었어요'},
+  {k:'bk',l:'책 리뷰',d:'BOOK에 리뷰를 남기면',b:'책 리뷰가 추가되었어요'},
+  {k:'qt',l:'마음에 드는 구절',d:'구절을 남기면',b:'마음에 드는 구절이 추가되었어요'},
+  {g:'마당',k:'dt',l:'하고 싶은 데이트',d:'DATE에 담으면',b:'하고 싶은 데이트가 추가되었어요'},
+  {k:'dtdone',l:'해 본 데이트',d:'"해 봤어요"를 누르면',b:'해 본 데이트가 추가되었어요'},
+  {k:'tr',l:'가고 싶은 곳',d:'TRAVEL에 담으면',b:'가고 싶은 곳이 추가되었어요'},
+  {k:'trdone',l:'다녀온 곳',d:'"다녀왔어요"를 누르면',b:'다녀온 곳이 추가되었어요'},
+  {k:'rv',l:'한 줄 소감',d:'데이트·트래블에 소감을 쓰면',b:'한 줄 소감이 추가되었어요'}];
+const devPrefs=()=>{try{const v=JSON.parse(localStorage.getItem('mr-push-prefs'));return v&&typeof v==='object'?v:{};}catch(e){return{};}};   // 이 기기의 알림 종류 설정 (기기마다 따로, 동기화 안 함)
+const ntOn=k=>devPrefs()[k]!==false;   // 기본은 전부 켜짐
+async function syncDevPrefs(){const sub=await currentSub();if(!SB||!sub)return;   // 이 기기가 알림을 받고 있으면 서버에도 반영
+  try{await SB.from('push_subs').update({prefs:devPrefs(),updated_at:new Date().toISOString()}).eq('id',await subId(sub.endpoint));}catch(e){}}
+function drawNt(){const me=ls.get('mr-user',''),you=NM[OTHER[me]],box=document.getElementById('ntList');box.innerHTML='';
+  document.getElementById('ntWho').textContent=`${you?josaIG(you)+' ':''}남긴 것 중 어떤 알림을 받을지 골라요. 여기서 고른 건 지금 쓰는 이 기기에만 적용돼요. (폰과 컴퓨터를 따로 설정할 수 있어요)`;
+  NT.forEach(n=>{if(n.g){const h=document.createElement('p');h.className='nt-g';h.textContent=n.g;box.appendChild(h);}
+    const row=document.createElement('label');row.className='nt-row';row.innerHTML='<span><b></b><small></small></span><input type="checkbox" role="switch">';
+    row.querySelector('b').textContent=n.l;row.querySelector('small').textContent=n.d;const cb=row.querySelector('input');cb.checked=ntOn(n.k);cb.setAttribute('aria-label',n.l+' 알림');
+    cb.onchange=()=>{const cur=devPrefs();cur[n.k]=cb.checked;try{localStorage.setItem('mr-push-prefs',JSON.stringify(cur));}catch(e){}syncDevPrefs();};box.appendChild(row);});}
+document.getElementById('pushOpen').onclick=()=>{drawPush();drawNt();document.getElementById('ntDlg').showModal();};
+function sendPush(title,body,tag){   // 상대 폰으로 알림 (서버 함수 send-push가 보냄)
+  const me=ls.get('mr-user','');if(!SB||!me||!VAPID_PUBLIC)return;
+  const n=NT.find(x=>x.b===body);   // 어떤 종류인지 같이 보내면, 서버가 받는 기기마다 설정을 보고 걸러서 보내요
+  SB.functions.invoke('send-push',{body:{to:OTHER[me],title,body,url:location.href.split('#')[0],tag,kind:n?n.k:undefined}}).catch(()=>{});}
+const cut=(t,n)=>{t=String(t).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t;};
+function pushToPartner(ev){   // 일정
+  const me=ls.get('mr-user','');if(!me||!ev)return;const d=parseD(ev.date);
+  sendPush('미니룸 📅 새 일정','일정이 추가되었어요','ev-'+ev.id);}
+function pushLetter(l){   // 우체통 편지: 내용은 팝업에서 보라고 알림엔 안 적어요
+  const me=ls.get('mr-user','');if(!me||!l)return;sendPush('미니룸 💌 새 편지','편지가 왔어요','letter-'+l.id);}
+function pushMemo(m){   // 쪽지
+  const me=ls.get('mr-user','');if(!me||!m)return;sendPush('미니룸 📝 새 쪽지','쪽지를 붙였어요','memo-'+m.id);}
 async function refreshPushOwner(){   // 이 기기로 들어온 사람이 바뀌면 알림 받을 사람도 바꿈
   if(!VAPID_PUBLIC||!pushOK()||Notification.permission!=='granted')return;const sub=await currentSub();if(sub)saveSub(sub).catch(()=>{});}
 
@@ -2196,7 +2252,7 @@ function openCalPop(dt){const m=dt.getMonth()+1,d=dt.getDate(),yy=dt.getFullYear
   calPop.querySelector('button').focus();}
 calDlg.addEventListener('click',e=>{if(!calPop.hidden&&!calPop.contains(e.target))calPop.hidden=true;});
 calDlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&!calPop.hidden){e.preventDefault();calPop.hidden=true;}});
-function openCal(){const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=null;calPop.hidden=true;drawCal();drawDay();drawPush();calDlg.showModal();}
+function openCal(){const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=null;calPop.hidden=true;drawCal();drawDay();calDlg.showModal();}
 document.getElementById('calPrev').onclick=()=>{calPop.hidden=true;calM--;if(calM<0){calM=11;calY--;}calSel=null;drawCal();drawDay();};
 document.getElementById('calNext').onclick=()=>{calPop.hidden=true;calM++;if(calM>11){calM=0;calY++;}calSel=null;drawCal();drawDay();};
 document.getElementById('hotCal').onclick=openCal;
@@ -2219,7 +2275,7 @@ function drawMemos(){memoList.innerHTML='';
     el.querySelector('.x').onclick=()=>{memos=memos.filter(x=>x!==m);saveMemos();drawMemos();};
     memoList.appendChild(el);});}
 document.getElementById('memoForm').onsubmit=e=>{e.preventDefault();const t=memoText.value.trim();if(!t){memoText.focus();return;}
-  memos.push({id:Date.now(),from:mFrom,to:OTHER[mFrom],text:t,c:mCol,d:Date.now(),read:false});memoText.value='';saveMemos();drawMemos();};
+  const nm={id:Date.now(),from:mFrom,to:OTHER[mFrom],text:t,c:mCol,d:Date.now(),read:false};memos.push(nm);memoText.value='';saveMemos();drawMemos();pushMemo(nm);};
 function openMemo(){mFrom=ls.get('mr-user','')||mFrom;drawCompose();drawMemos();diaDlg.showModal();memoText.focus();}
 document.getElementById('hotDiary').onclick=openMemo;
 
@@ -2264,7 +2320,7 @@ mailText.addEventListener('input',()=>{document.getElementById('mailN').textCont
 document.getElementById('mailForm').onsubmit=e=>{e.preventDefault();const me=ls.get('mr-user',''),t=mailText.value.trim();if(!me)return;if(!t){mailText.focus();return;}
   const nl={id:Date.now(),from:me,to:OTHER[me],text:t,d:Date.now(),read:false};const a=getLetters();a.push(nl);putLetters(a);   // 화면엔 바로 보이게
   updateLetters(a=>a.some(x=>x.id===nl.id)?a:a.concat(nl)).then(()=>{if(mailDlg.open)drawMail();});   // 서버 최신본에도 확실히 넣기
-  mailText.value='';document.getElementById('mailN').textContent='0 / 300';mailMsg.textContent=`편지를 보냈어요! ${NM[OTHER[me]]} 님이 들어오면 팝업으로 떠요.`;
+  pushLetter(nl);mailText.value='';document.getElementById('mailN').textContent='0 / 300';mailMsg.textContent=`편지를 보냈어요! ${NM[OTHER[me]]} 님이 들어오면 팝업으로 떠요.`;
   mailTab='out';drawMail();try{squeak(true);}catch(e){}};
 function openMail(){mailTab='in';mailMsg.textContent='';drawMail();mailDlg.showModal();latestLetters().then(()=>{if(mailDlg.open)drawMail();});}
 placeHot(document.getElementById('hotMailbox'),bboxOf(13.0,6.5,0,.6,.62,16));
@@ -2441,13 +2497,13 @@ function selTv(p){tvDlg.querySelectorAll('.tv-tabs button').forEach(b=>b.setAttr
 tvDlg.querySelectorAll('.tv-tabs button').forEach(b=>b.onclick=()=>selTv(b.dataset.p));
 document.getElementById('mvForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('mvTitle'),rv=document.getElementById('mvRev');
   if(!t.value.trim()){t.focus();return;}if(!mvScore){stars.focus();return;}
-  movies.rated.push({id:Date.now(),title:t.value.trim(),score:mvScore,review:rv.value.trim(),by:meName()||'익명',d:Date.now()});saveMv();t.value='';rv.value='';mvScore=0;paintStars(0);drawMovies();};
-document.getElementById('wsForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('wsIn');if(!i.value.trim())return;movies.wish.unshift({id:Date.now(),title:i.value.trim(),by:meName()||'익명'});i.value='';saveMv();drawMovies();};
+  movies.rated.push({id:Date.now(),title:t.value.trim(),score:mvScore,review:rv.value.trim(),by:meName()||'익명',d:Date.now()});saveMv();sendPush('미니룸 🎬 MOVIE','영화 평가가 추가되었어요','mv-'+Date.now());t.value='';rv.value='';mvScore=0;paintStars(0);drawMovies();};
+document.getElementById('wsForm').onsubmit=e=>{e.preventDefault();const i=document.getElementById('wsIn');if(!i.value.trim())return;movies.wish.unshift({id:Date.now(),title:i.value.trim(),by:meName()||'익명'});sendPush('미니룸 🎬 MOVIE','보고 싶은 영화가 추가되었어요','ws-'+Date.now());i.value='';saveMv();drawMovies();};
 document.getElementById('hotTV').onclick=()=>{paintStars(mvScore);drawMovies();selTv('rate');tvDlg.showModal();};
 
 /* ---------- 다녀온 곳·해 본 것 한줄평 (각자 하나씩) ---------- */
 // w.rev = {juhun:'…', geonho:'…'}. save(rev)에서 저장하고 목록을 다시 그려요.
-function addReview(li,w,save){const me=ls.get('mr-user',''),rev=Object.assign({},w.rev||{}),act=li.querySelector('.tr-act');
+function addReview(li,w,save,pushTitle){const me=ls.get('mr-user',''),rev=Object.assign({},w.rev||{}),act=li.querySelector('.tr-act');
   const has=CHARS.filter(c=>rev[c.id]);
   if(has.length){const box=document.createElement('div');box.className='rv-list';
     has.forEach(c=>{const p=document.createElement('p');p.innerHTML='<b></b><span></span>';p.querySelector('b').textContent=c.name;p.querySelector('span').textContent=rev[c.id];box.appendChild(p);});
@@ -2458,7 +2514,7 @@ function addReview(li,w,save){const me=ls.get('mr-user',''),rev=Object.assign({}
     const f=document.createElement('form');f.className='rv-form';f.innerHTML='<input maxlength="60" aria-label="한 줄 소감" placeholder="짧게 한마디 (60자)"><button type="submit">저장</button>';
     const inp=f.querySelector('input');inp.value=rev[me]||'';li.insertBefore(f,act);inp.focus();
     inp.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();f.remove();btn.focus();}};
-    f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(t)rev[me]=t;else delete rev[me];save(rev);};};}
+    f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim(),isNew=t&&!(w.rev&&w.rev[me]);if(t)rev[me]=t;else delete rev[me];save(rev);if(isNew&&pushTitle)sendPush(pushTitle,'한 줄 소감이 추가되었어요','rv-'+w.id);};};}
 
 /* ---------- 탁자 Q&A: 날짜마다 질문 하나 (366개, 2월 29일 포함) ---------- */
 // mr-qna = {'2026-12-02': {juhun:{t:'답', at:시각}, geonho:{…}}}
@@ -2484,7 +2540,7 @@ function qaCard(c,date,rec,me){   // 한 사람의 답 칸
     const f=document.createElement('form');f.innerHTML='<textarea maxlength="300" rows="3" aria-label="내 대답"></textarea><div class="acts"><button class="solid" type="submit">저장</button></div>';
     const ta=f.querySelector('textarea');ta.value=a?a.t:'';ta.placeholder='나의 대답을 적어 주세요';
     if(a){const cn=document.createElement('button');cn.type='button';cn.className='ed';cn.textContent='취소';cn.onclick=()=>{qnaEdit=null;drawQna();};f.querySelector('.acts').prepend(cn);}
-    f.onsubmit=e=>{e.preventDefault();const t=ta.value.trim();if(!t&&!a){ta.focus();return;}qnaEdit=null;saveQnaAnswer(date,me,t).then(drawQna);try{squeak(true);}catch(e){}};
+    f.onsubmit=e=>{e.preventDefault();const t=ta.value.trim();if(!t&&!a){ta.focus();return;}qnaEdit=null;saveQnaAnswer(date,me,t).then(drawQna);if(!a&&t)sendPush('미니룸 💬 Q&A','Q&A에 답이 올라왔어요','qna-'+date);try{squeak(true);}catch(e){}};
     div.appendChild(f);return div;}
   if(!a){div.insertAdjacentHTML('beforeend','<p class="wait">아직 답하지 않았어요.</p>');return div;}
   if(!mine&&!iDid){div.insertAdjacentHTML('beforeend',`<p class="wait">♥ ${c.name}${(c.name.charCodeAt(c.name.length-1)-0xAC00)%28?'이':'가'} 먼저 답했어요! 내 대답을 남기면 볼 수 있어요.</p>`);return div;}   // 내가 답해야 상대 답이 보여요
@@ -2522,7 +2578,7 @@ function drawDates(){const t=getDt();
   [...t.wish].sort((a,b)=>b.d-a.d).forEach(w=>{const li=document.createElement('li');
     li.innerHTML='<span class="t"></span><span class="rv"></span><div class="tr-act"><span class="by"></span><button class="seen" type="button">해 봤어요</button></div><button class="x" type="button" aria-label="지우기">×</button>';
     li.querySelector('.t').textContent='♡ '+w.what;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by} · ${ymd(w.d)}`;
-    li.querySelector('.seen').onclick=()=>{const v=getDt();v.wish=v.wish.filter(x=>x.id!==w.id);v.done.push(Object.assign({},w,{did:Date.now()}));ls.set('mr-dates',v);dtTab='done';drawDates();try{squeak(true);}catch(e){}};
+    li.querySelector('.seen').onclick=()=>{const v=getDt();v.wish=v.wish.filter(x=>x.id!==w.id);v.done.push(Object.assign({},w,{did:Date.now()}));ls.set('mr-dates',v);sendPush('미니룸 ♡ DATE','해 본 데이트가 추가되었어요','dt-'+w.id);dtTab='done';drawDates();try{squeak(true);}catch(e){}};
     li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getDt();v.wish=v.wish.filter(x=>x.id!==w.id);ls.set('mr-dates',v);drawDates();};
     ul.appendChild(li);});
   const dl=document.getElementById('dtDoneList');dl.innerHTML='';
@@ -2532,11 +2588,11 @@ function drawDates(){const t=getDt();
     li.querySelector('.t').textContent='♥ '+w.what;li.querySelector('.when').textContent=`${ymd(w.did)}에 같이 했어요`;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by}님이 담았던 것`;
     li.querySelector('.seen').onclick=()=>{const v=getDt();v.done=v.done.filter(x=>x.id!==w.id);const n=Object.assign({},w,{d:Date.now()});delete n.did;v.wish.push(n);ls.set('mr-dates',v);dtTab='wish';drawDates();};
     li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getDt();v.done=v.done.filter(x=>x.id!==w.id);ls.set('mr-dates',v);drawDates();};
-    addReview(li,w,rev=>{const v=getDt(),x=v.done.find(y=>y.id===w.id);if(x){x.rev=rev;ls.set('mr-dates',v);}drawDates();});
+    addReview(li,w,rev=>{const v=getDt(),x=v.done.find(y=>y.id===w.id);if(x){x.rev=rev;ls.set('mr-dates',v);}drawDates();},'미니룸 ♡ DATE');
     dl.appendChild(li);});}
 dtDlg.querySelectorAll('#dtTabs button').forEach(b=>b.onclick=()=>{dtTab=b.dataset.p;drawDates();});
 document.getElementById('dtForm').onsubmit=e=>{e.preventDefault();const a=document.getElementById('dtWhat'),m=document.getElementById('dtMemo');if(!a.value.trim()){a.focus();return;}
-  const v=getDt();v.wish.push({id:Date.now(),what:a.value.trim(),memo:m.value.trim(),by:meName()||'익명',d:Date.now()});ls.set('mr-dates',v);a.value='';m.value='';drawDates();};
+  const v=getDt();v.wish.push({id:Date.now(),what:a.value.trim(),memo:m.value.trim(),by:meName()||'익명',d:Date.now()});ls.set('mr-dates',v);sendPush('미니룸 ♡ DATE','하고 싶은 데이트가 추가되었어요','dt-'+Date.now());a.value='';m.value='';drawDates();};
 document.getElementById('hotHorse').onclick=()=>{dtTab='wish';drawDates();dtDlg.showModal();};
 
 /* ---------- 마당 비행기: 우리가 가고 싶은 곳 ---------- */
@@ -2554,7 +2610,7 @@ function drawTravel(){const t=getTr();
   [...t.wish].sort((a,b)=>b.d-a.d).forEach(w=>{const li=document.createElement('li');
     li.innerHTML='<span class="t"></span><span class="rv"></span><div class="tr-act"><span class="by"></span><button class="seen" type="button">다녀왔어요</button></div><button class="x" type="button" aria-label="지우기">×</button>';
     li.querySelector('.t').textContent='✈ '+w.place;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by} · ${ymd(w.d)}`;
-    li.querySelector('.seen').onclick=()=>{const v=getTr();v.wish=v.wish.filter(x=>x.id!==w.id);v.done.push(Object.assign({},w,{went:Date.now()}));ls.set('mr-travel',v);trTab='done';drawTravel();try{squeak(true);}catch(e){}};
+    li.querySelector('.seen').onclick=()=>{const v=getTr();v.wish=v.wish.filter(x=>x.id!==w.id);v.done.push(Object.assign({},w,{went:Date.now()}));ls.set('mr-travel',v);sendPush('미니룸 ✈ TRAVEL','다녀온 곳이 추가되었어요','tr-'+w.id);trTab='done';drawTravel();try{squeak(true);}catch(e){}};
     li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getTr();v.wish=v.wish.filter(x=>x.id!==w.id);ls.set('mr-travel',v);drawTravel();};
     ul.appendChild(li);});
   const dl=document.getElementById('trDoneList');dl.innerHTML='';
@@ -2564,11 +2620,11 @@ function drawTravel(){const t=getTr();
     li.querySelector('.t').textContent='📍 '+w.place;li.querySelector('.when').textContent=`${ymd(w.went)}에 다녀왔어요`;li.querySelector('.rv').textContent=w.memo||'';li.querySelector('.by').textContent=`${w.by}님이 담았던 곳`;
     li.querySelector('.seen').onclick=()=>{const v=getTr();v.done=v.done.filter(x=>x.id!==w.id);const n=Object.assign({},w,{d:Date.now()});delete n.went;v.wish.push(n);ls.set('mr-travel',v);trTab='wish';drawTravel();};
     li.querySelector('.x').onclick=()=>{if(!confirm('목록에서 지울까요?'))return;const v=getTr();v.done=v.done.filter(x=>x.id!==w.id);ls.set('mr-travel',v);drawTravel();};
-    addReview(li,w,rev=>{const v=getTr(),x=v.done.find(y=>y.id===w.id);if(x){x.rev=rev;ls.set('mr-travel',v);}drawTravel();});
+    addReview(li,w,rev=>{const v=getTr(),x=v.done.find(y=>y.id===w.id);if(x){x.rev=rev;ls.set('mr-travel',v);}drawTravel();},'미니룸 ✈ TRAVEL');
     dl.appendChild(li);});}
 trDlg.querySelectorAll('#trTabs button').forEach(b=>b.onclick=()=>{trTab=b.dataset.p;drawTravel();});
 document.getElementById('trForm').onsubmit=e=>{e.preventDefault();const pl=document.getElementById('trPlace'),me=document.getElementById('trMemo');if(!pl.value.trim()){pl.focus();return;}
-  const v=getTr();v.wish.push({id:Date.now(),place:pl.value.trim(),memo:me.value.trim(),by:meName()||'익명',d:Date.now()});ls.set('mr-travel',v);pl.value='';me.value='';drawTravel();};
+  const v=getTr();v.wish.push({id:Date.now(),place:pl.value.trim(),memo:me.value.trim(),by:meName()||'익명',d:Date.now()});ls.set('mr-travel',v);sendPush('미니룸 ✈ TRAVEL','가고 싶은 곳이 추가되었어요','tr-'+Date.now());pl.value='';me.value='';drawTravel();};
 document.getElementById('hotPlane').onclick=()=>{trTab='wish';drawTravel();trDlg.showModal();};
 
 /* ---------- 카세트 플레이어: BGM 고르기 ---------- */
@@ -2762,10 +2818,10 @@ function drawBooks(){const r=books.reviews,avg=r.length?(r.reduce((a,m)=>a+m.sco
 function selBk(p){bkDlg.querySelectorAll('.bk-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));document.getElementById('bkRev').hidden=p!=='rev';document.getElementById('bkQuo').hidden=p!=='quo';}
 bkDlg.querySelectorAll('.bk-tabs button').forEach(b=>b.onclick=()=>selBk(b.dataset.p));
 document.getElementById('bkForm').onsubmit=e=>{e.preventDefault();const t=document.getElementById('bkName');if(!t.value.trim()){t.focus();return;}if(!bkScore){bkStars.focus();return;}
-  books.reviews.push({title:t.value.trim(),author:document.getElementById('bkAuthor').value.trim(),score:bkScore,text:document.getElementById('bkText').value.trim(),by:meName()||'익명',d:Date.now()});
+  books.reviews.push({title:t.value.trim(),author:document.getElementById('bkAuthor').value.trim(),score:bkScore,text:document.getElementById('bkText').value.trim(),by:meName()||'익명',d:Date.now()});sendPush('미니룸 📚 BOOK','책 리뷰가 추가되었어요','bk-'+Date.now());
   saveBk();t.value='';document.getElementById('bkAuthor').value='';document.getElementById('bkText').value='';bkScore=0;paintBk(0);drawBooks();};
 document.getElementById('qtForm').onsubmit=e=>{e.preventDefault();const b=document.getElementById('qtBook'),q=document.getElementById('qtText');if(!b.value.trim()){b.focus();return;}if(!q.value.trim()){q.focus();return;}
-  books.quotes.push({book:b.value.trim(),text:q.value.trim(),page:document.getElementById('qtPage').value.trim(),by:meName()||'익명',d:Date.now()});saveBk();q.value='';document.getElementById('qtPage').value='';drawBooks();};
+  books.quotes.push({book:b.value.trim(),text:q.value.trim(),page:document.getElementById('qtPage').value.trim(),by:meName()||'익명',d:Date.now()});saveBk();sendPush('미니룸 📚 BOOK','마음에 드는 구절이 추가되었어요','qt-'+Date.now());q.value='';document.getElementById('qtPage').value='';drawBooks();};
 document.getElementById('hotBooks').onclick=()=>{paintBk(bkScore);drawBooks();selBk('rev');bkDlg.showModal();};
 
 /* ---------- 책상 서랍: 오늘의 포춘쿠키 ---------- */
