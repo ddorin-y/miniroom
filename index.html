@@ -1744,7 +1744,7 @@ function drawComments(){cmtList.innerHTML='';document.getElementById('cmtN').tex
     if(c.u===me){const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','댓글 지우기');x.onclick=()=>{comments.splice(i,1);ls.set('mr-comments',comments);drawComments();};li.appendChild(x);}
     cmtList.appendChild(li);});}
 document.getElementById('cmtForm').onsubmit=e=>{e.preventDefault();const t=cmtIn.value.trim();if(!t){cmtIn.focus();return;}
-  const me=ls.get('mr-user','');comments.push({u:me,n:CHARS.find(c=>c.id===me)?.name||'익명',t,d:Date.now()});ls.set('mr-comments',comments);cmtIn.value='';drawComments();cmtList.scrollTop=cmtList.scrollHeight;};
+  const me=ls.get('mr-user','');comments.push({u:me,n:CHARS.find(c=>c.id===me)?.name||'익명',t,d:Date.now()});ls.set('mr-comments',comments);cmtIn.value='';drawComments();cmtList.scrollTop=cmtList.scrollHeight;sendPush('미니룸 🗨 댓글','댓글이 달렸어요','cmt-'+Date.now());};
 drawComments();
 // 기념일 (달력에서 관리)
 let anni=ls.get('mr-anni',[{n:'주훈 생일',m:8,d:13,type:'bday'},{n:'건호 생일',m:5,d:22,type:'bday'}]);   // 기본 생일: 주훈 8/13, 건호 5/22
@@ -2167,6 +2167,7 @@ const NT=[
   {k:'letter',l:'우체통 편지',d:'마당 우체통에 편지를 넣으면',b:'편지가 왔어요'},
   {k:'memo',l:'쪽지',d:'다이어리에 쪽지를 붙이면',b:'쪽지를 붙였어요'},
   {k:'qna',l:'Q&A 답',d:'오늘의 질문에 답하면',b:'Q&A에 답이 올라왔어요'},
+  {k:'cmt',l:'미니룸 댓글',d:'방 아래 COMMENT에 댓글을 남기면',b:'댓글이 달렸어요'},
   {g:'TV · 책장',k:'mv',l:'영화 평가',d:'MOVIE에 평가를 남기면',b:'영화 평가가 추가되었어요'},
   {k:'ws',l:'보고 싶은 영화',d:'보고싶어요에 담으면',b:'보고 싶은 영화가 추가되었어요'},
   {k:'bk',l:'책 리뷰',d:'BOOK에 리뷰를 남기면',b:'책 리뷰가 추가되었어요'},
