@@ -1489,11 +1489,58 @@ const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)
 const sameVal=(localStr,remote)=>{try{return canon(JSON.parse(localStr))===canon(remote);}catch(e){return false;}};
 const dirty=()=>{try{return JSON.parse(localStorage.getItem('mr-dirty'))||[];}catch(e){return[];}};
 const setDirty=a=>{try{localStorage.setItem('mr-dirty',JSON.stringify([...new Set(a)]));}catch(e){}};
-async function push(k,v){
-  if(!SB||!SYNC.includes(k))return;
-  lastPush[k]=Date.now();{const now=Date.now();myPush[k]=(myPush[k]||[]).filter(x=>now-x.at<60000);myPush[k].push({c:canon(v),at:now});}
+/* ---------- 목록 합치기: 두 기기가 같은 목록을 고쳐도 서로의 내용이 지워지지 않게 ----------
+   예전에는 목록 전체를 통째로 덮어써서, 오래된 화면을 보던 기기가 저장하면 상대가 방금 남긴 쪽지·일정이 사라졌어요.
+   이제는 올리기 직전에 서버의 최신 목록을 받아 와서 '내가 더한 것·지운 것·고친 것'만 거기에 반영해요. */
+const MERGE=new Set(['mr-memos','mr-events','mr-comments','mr-anni','mr-movies','mr-books','mr-menu','mr-travel','mr-dates','mr-letters','mr-qna']);
+const base={};   // 키마다 '마지막으로 서버와 맞춰 본 값' (여기서 무엇이 바뀌었는지 비교해요)
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const itemKey=x=>{if(x&&typeof x==='object'){if(x.id!=null)return 'i'+x.id;if(typeof x.d==='number'&&x.d>1e11)return 't'+x.d+'|'+(x.u||x.by||'');return 'j'+canon(x);}return 'p'+canon(x);};
+function merge3(B,M,T){   // B: 예전 값, M: 내 값, T: 서버 최신 값
+  if(Array.isArray(M)&&Array.isArray(T)){const b=Array.isArray(B)?B:[],kb=new Map(b.map(x=>[itemKey(x),x])),km=new Map(M.map(x=>[itemKey(x),x])),out=[],seen=new Set();
+    for(const x of T){const k=itemKey(x);seen.add(k);if(kb.has(k)&&!km.has(k))continue;   // 내가 지운 것
+      out.push(km.has(k)?(kb.has(k)?merge3(kb.get(k),km.get(k),x):km.get(k)):x);}
+    M.forEach((x,i)=>{const k=itemKey(x);if(seen.has(k)||kb.has(k))return;out.splice(Math.min(i,out.length),0,x);seen.add(k);});   // 내가 더한 것 (상대가 지운 건 그대로 지운 채로)
+    return out;}
+  if(isObj(M)&&isObj(T)){const b=isObj(B)?B:{},out={};
+    for(const k of new Set([...Object.keys(T),...Object.keys(M),...Object.keys(b)])){const inB=k in b,inM=k in M,inT=k in T;
+      if(inM&&inT)out[k]=canon(M[k])===canon(b[k])?T[k]:canon(T[k])===canon(b[k])?M[k]:merge3(b[k],M[k],T[k]);
+      else if(inM){if(!(inB&&canon(M[k])===canon(b[k])))out[k]=M[k];}
+      else if(inT){if(!(inB&&canon(T[k])===canon(b[k])))out[k]=T[k];}}
+    return out;}
+  return canon(M)===canon(B)?T:M;}
+function refreshKey(k){   // 서버에서 바뀐 목록을 화면과 메모리에 바로 반영 (새로고침 없이)
+  const v=(()=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}})(),open=id=>{const d=document.getElementById(id);return d&&d.open;};
+  try{
+    if(k==='mr-memos'){memos=Array.isArray(v)?v:[];if(open('diaDlg'))drawMemos();}
+    else if(k==='mr-comments'){comments=Array.isArray(v)?v:[];drawComments();}
+    else if(k==='mr-anni'){anni=Array.isArray(v)?v:[];drawAnni();if(open('calDlg'))drawCal();}
+    else if(k==='mr-events'){if(open('calDlg')){drawCal();drawDay();}}
+    else if(k==='mr-movies'){movies=isObj(v)?v:{rated:[],wish:[]};movies.rated=movies.rated||[];movies.wish=movies.wish||[];if(open('tvDlg'))drawMovies();}
+    else if(k==='mr-books'){books=isObj(v)?v:{reviews:[],quotes:[]};books.reviews=books.reviews||[];books.quotes=books.quotes||[];if(open('bkDlg'))drawBooks();}
+    else if(k==='mr-menu'){menu=Array.isArray(v)?v:[];if(open('foodDlg'))drawMenu();}
+    else if(k==='mr-travel'){if(open('trDlg'))drawTravel();}
+    else if(k==='mr-dates'){if(open('dtDlg'))drawDates();}
+    else if(k==='mr-letters'){onLetters();}
+    else if(k==='mr-qna'){render();if(open('qnaDlg'))drawQna();}
+  }catch(e){}}
+async function fetchKV(k){try{const r=await Promise.race([SB.from('kv').select('value').eq('key',k).maybeSingle(),new Promise(res=>setTimeout(()=>res(null),4000))]);
+  if(r&&!r.error)return{ok:true,value:r.data?r.data.value:undefined};}catch(e){}return{ok:false};}
+const pushChain={};
+function push(k,v){   // 같은 키는 순서대로 하나씩 올려요
+  if(!SB||!SYNC.includes(k))return Promise.resolve();
+  lastPush[k]=Date.now();
+  return pushChain[k]=(pushChain[k]||Promise.resolve()).then(()=>doPush(k,v)).catch(()=>{});}
+async function doPush(k,v){
+  if(MERGE.has(k)){try{v=JSON.parse(localStorage.getItem(k));}catch(e){}   // 가장 최근 내 값으로
+    const r=await fetchKV(k);
+    if(r.ok&&r.value!==undefined&&r.value!==null&&canon(r.value)!==canon(v)){
+      const out=merge3(base[k],v,r.value);
+      if(canon(out)!==canon(v)){try{localStorage.setItem(k,JSON.stringify(out));}catch(e){}v=out;refreshKey(k);}}}
+  {const now=Date.now();myPush[k]=(myPush[k]||[]).filter(x=>now-x.at<60000);myPush[k].push({c:canon(v),at:now});}
   let ok=false;
   try{const r=await SB.from('kv').upsert({key:k,value:v,updated_at:new Date().toISOString()});ok=!r.error;if(r.error)console.warn('sync',k,r.error.message);}catch(e){}
+  if(ok)base[k]=JSON.parse(JSON.stringify(v));
   setDirty(ok?dirty().filter(x=>x!==k):[...dirty(),k]);   // 못 올린 값은 표시해 두었다가 다음에 다시 올림
 }
 async function pullAll(){
@@ -1504,11 +1551,21 @@ async function pullAll(){
   for(const k of SYNC){
     const loc=localStorage.getItem(k);
     if(remote.has(k)&&!dt.includes(k)){
-      if(!sameVal(loc,remote.get(k))){try{localStorage.setItem(k,JSON.stringify(remote.get(k)));if(k!=='mr-gift'&&!k.startsWith('mr-pref-'))changed=true;}catch(e){}}
-    }else if(loc!==null){try{push(k,JSON.parse(loc));}catch(e){}}   // 서버에 없는 값(처음 연결) → 이 기기 값을 올림
+      if(!sameVal(loc,remote.get(k))){try{localStorage.setItem(k,JSON.stringify(remote.get(k)));
+        if(MERGE.has(k))refreshKey(k);else if(k!=='mr-gift'&&!k.startsWith('mr-pref-'))changed=true;}catch(e){}}   // 목록은 새로고침 없이 바로 반영
+      base[k]=remote.get(k);
+    }else if(loc!==null){if(remote.has(k))base[k]=remote.get(k);try{push(k,JSON.parse(loc));}catch(e){}}   // 못 올린 값·처음 값 → 서버 최신과 합쳐서 올림
   }
   return changed;
 }
+// 휴대폰은 앱을 내려 두면 실시간 연결이 끊겨요 → 돌아올 때, 그리고 켜 둔 동안 1분마다 서버 내용을 다시 받아요
+let resumeT=0;
+function resumeSync(){if(!SB||document.hidden||document.getElementById('app').hidden)return;if(Date.now()-resumeT<5000)return;resumeT=Date.now();
+  pullAll().then(c=>{if(c)scheduleReload();}).catch(()=>{});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resumeSync,300);});
+addEventListener('focus',()=>setTimeout(resumeSync,300));addEventListener('online',()=>setTimeout(resumeSync,1000));
+addEventListener('pageshow',e=>{if(e.persisted)setTimeout(resumeSync,300);});
+setInterval(resumeSync,60000);
 function reloadOnce(){   // 무한 새로고침 방지
   try{const now=Date.now(),a=JSON.parse(sessionStorage.getItem('mr-rl')||'[]').filter(t=>now-t<20000);if(a.length>=3)return;a.push(now);sessionStorage.setItem('mr-rl',JSON.stringify(a));}catch(e){}
   location.reload();
@@ -1535,12 +1592,12 @@ function subscribe(){
   SB.channel('miniroom-sync')
     .on('postgres_changes',{event:'*',schema:'public',table:'kv'},p=>{
       const r=p.new;if(!r||!r.key||!SYNC.includes(r.key))return;
-      if(Date.now()-(lastPush[r.key]||0)<2000)return;                       // 내가 방금 올린 값의 메아리
       if(r.value!==undefined&&(myPush[r.key]||[]).some(x=>Date.now()-x.at<60000&&x.c===canon(r.value)))return;   // 조금 늦게 돌아온 내 메아리도 무시
       if(r.value===undefined){pullAll().then(c=>{if(c)scheduleReload();});return;}
       if(dirty().includes(r.key)||sameVal(localStorage.getItem(r.key),r.value))return;
       try{localStorage.setItem(r.key,JSON.stringify(r.value));}catch(e){}
-      if(r.key===KEY)applyState(r.value);else if(r.key==='mr-letters')onLetters();else if(r.key.startsWith('mr-pref-'));else if(r.key==='mr-qna'){render();if(document.getElementById('qnaDlg').open)drawQna();}else if(r.key!=='mr-gift')scheduleReload();})
+      base[r.key]=r.value;
+      if(r.key===KEY)applyState(r.value);else if(MERGE.has(r.key))refreshKey(r.key);else if(r.key.startsWith('mr-pref-'));else if(r.key!=='mr-gift')scheduleReload();})
     .on('postgres_changes',{event:'*',schema:'public',table:'album_items'},()=>syncAlbum())
     .on('postgres_changes',{event:'*',schema:'public',table:'music_items'},()=>syncMusic())
     .subscribe();
