@@ -2790,12 +2790,14 @@ function drawInv(){const me=ls.get('mr-user',''),who=invWho||me,m=myShop(who),AL
   ['SSR','SR','R','N'].forEach(rk=>ALL.filter(i=>i.r===rk).forEach(it=>{const n=m.items[it.k]||0,c=document.createElement('div');c.className='inv-card'+(n?'':' no');c.style.setProperty('--rc',RAR[it.r].c);
     c.innerHTML=`<img alt=""><b></b><small>${RAR[it.r].n}</small>${n?`<span class="cnt">×${n}</span>`:''}`;c.querySelector('img').src=itemImg(it);c.querySelector('b').textContent=n?it.n:'???';
     c.setAttribute('aria-label',n?`${it.n}, ${RAR[it.r].n}, ${n}개`:`아직 없는 ${RAR[it.r].n} 아이템`);
-    if(it.custom){c.insertAdjacentHTML('beforeend','<span class="mine" title="직접 만든 아이템">✎</span>'+(canCI()?'<button type="button" class="del" aria-label="이 아이템 지우기">×</button>':''));
-      if(canCI())c.querySelector('.del').onclick=()=>{if(!confirm(`직접 만든 아이템 「${it.n}」을 지울까요? (뽑기에서도 더 안 나와요)`))return;ls.set('mr-items-custom',getCustom().filter(x=>x.id!==it.id));drawInv();};}
+    if(it.custom){c.insertAdjacentHTML('beforeend','<span class="mine" title="직접 만든 아이템">✎</span>'+(CI_DEL&&canCI()?'<button type="button" class="del" aria-label="이 아이템 지우기">×</button>':''));
+      if(CI_DEL&&canCI())c.querySelector('.del').onclick=()=>{if(!confirm(`직접 만든 아이템 「${it.n}」을 지울까요? (뽑기에서도 더 안 나와요)`))return;ls.set('mr-items-custom',getCustom().filter(x=>x.id!==it.id));drawInv();};}
     g.appendChild(c);}));}
 /* 나만의 아이템 만들기: 사진 → 24×24 도트 그림 */
 const CI_OWNER='juhun';   // 나만의 아이템을 만들고 지울 수 있는 사람 (주훈만)
 const canCI=()=>ls.get('mr-user','')===CI_OWNER;
+const CI_ADD=false,CI_DEL=false;   // 지우기(×) 버튼도 숨김   // 나만의 아이템 '추가' 버튼 보이기 (지금은 숨김. 이미 만든 아이템은 그대로 뽑기에 나와요)
+const canAddCI=()=>CI_ADD&&canCI();
 const ciForm=document.getElementById('ciForm');let ciImg=null,ciR='SSR';
 function drawCiRar(){const box=document.getElementById('ciRar');box.innerHTML='';['SSR','SR','R','N'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=RAR[k].n;b.setAttribute('aria-pressed',k===ciR);b.onclick=()=>{ciR=k;drawCiRar();};box.appendChild(b);});}
 function pixelate(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -2804,18 +2806,18 @@ function pixelate(file){return new Promise((res,rej)=>{const u=URL.createObjectU
     const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(mid,0,0,24,24);   // 24×24 도트로 줄이기
     URL.revokeObjectURL(u);res(c.toDataURL('image/png'));};
   im.onerror=()=>{URL.revokeObjectURL(u);rej();};im.src=u;});}
-document.getElementById('ciOpen').onclick=()=>{if(!canCI())return;ciImg=null;ciR='SSR';ciForm.hidden=false;document.getElementById('ciOpen').hidden=true;document.getElementById('ciName').value='';
+document.getElementById('ciOpen').onclick=()=>{if(!canAddCI())return;ciImg=null;ciR='SSR';ciForm.hidden=false;document.getElementById('ciOpen').hidden=true;document.getElementById('ciName').value='';
   document.getElementById('ciPrev').hidden=true;document.getElementById('ciHint').textContent='사진을 고르면 도트 느낌으로 바뀌어요.';document.getElementById('ciMsg').textContent='';drawCiRar();};
-document.getElementById('ciCancel').onclick=()=>{ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canCI();};
+document.getElementById('ciCancel').onclick=()=>{ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canAddCI();};
 document.getElementById('ciFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{ciImg=await pixelate(f);const pv=document.getElementById('ciPrev');pv.src=ciImg;pv.hidden=false;document.getElementById('ciHint').textContent='이렇게 바뀌었어요! 다른 사진을 고르면 다시 바꿔요.';}
   catch(err){document.getElementById('ciMsg').textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요.';}};
-ciForm.onsubmit=e=>{e.preventDefault();if(!canCI())return;const nm=document.getElementById('ciName'),msg=document.getElementById('ciMsg');
+ciForm.onsubmit=e=>{e.preventDefault();if(!canAddCI())return;const nm=document.getElementById('ciName'),msg=document.getElementById('ciMsg');
   if(!ciImg){msg.textContent='먼저 사진을 골라 주세요.';return;}if(!nm.value.trim()){msg.textContent='아이템 이름을 적어 주세요.';nm.focus();return;}
   const a=getCustom();a.push({id:Date.now(),k:'c'+Date.now(),n:nm.value.trim(),r:ciR,img:ciImg,by:ls.get('mr-user',''),d:Date.now()});ls.set('mr-items-custom',a);
-  ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canCI();drawInv();
+  ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canAddCI();drawInv();
   document.getElementById('invSum').insertAdjacentHTML('beforeend',`<br>「${nm.value.trim().replace(/[<&>]/g,'')}」(${RAR[ciR].n})을 만들었어요! 이제 뽑기에서 나와요.`);};
-document.getElementById('invOpen').onclick=()=>{invWho='';ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canCI();drawInv();invDlg.showModal();};
+document.getElementById('invOpen').onclick=()=>{invWho='';ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canAddCI();drawInv();invDlg.showModal();};
 
 /* ---------- 흔들목마: 우리가 하고 싶은 것 (DATE) ---------- */
 const dtDlg=document.getElementById('dtDlg');let dtTab='wish';
