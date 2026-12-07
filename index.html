@@ -552,6 +552,63 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .inv-card .mine{position:absolute;top:4px;left:6px;font-size:10px;color:#b39aa6}
 .inv-card .del{position:absolute;bottom:2px;right:4px;appearance:none;border:none;background:none;color:#c9a0b2;font-size:14px;cursor:pointer;padding:0 2px}
 #ciOpen{margin-top:10px}
+/* 아이템 교환 */
+.inv-card .give{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);appearance:none;border:1px solid #f3cdd8;background:#fff5f8;color:#d4567a;border-radius:999px;font:inherit;font-size:10.5px;padding:1px 8px;cursor:pointer;white-space:nowrap}
+.inv-card.has-give{padding-bottom:26px}
+.tr-box:empty{display:none}.tr-box{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff7fa;border:1px solid #f6dbe4}
+.tr-box h3{margin:0 0 4px;font-size:12px;color:#e0809c}.tr-box ul{list-style:none;margin:0 0 6px;padding:0}
+.tr-box li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px dotted #f0dde3;font-size:13px;color:#4a3a42}.tr-box li:first-child{border-top:none}
+.tr-box li img{width:28px;image-rendering:pixelated}.tr-box li span{flex:1;min-width:8em}
+.tr-box li button{appearance:none;border:1px solid #f3cdd8;background:#fff;color:#d4567a;border-radius:999px;font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}
+.tr-box li button.ok{background:#f27a98;border-color:#d4567a;color:#fff}
+.tr-form{margin:0 0 10px}#tdForm .ghost{width:auto;margin:0;padding:6px 14px}#tdForm .solid{white-space:nowrap;padding:6px 16px}#tdForm .solid:disabled{opacity:.45;cursor:default}.tr-what{margin:0;font-size:13.5px;color:#4a3a42;font-weight:700}.tr-sub{margin:6px 0 4px;font-size:12px;color:#8a7a80}
+.tr-pick{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}
+.tr-pick button{appearance:none;border:2px solid #eee;background:#fff;border-radius:10px;padding:4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;color:#4a3a42;width:72px}
+.tr-pick button img{width:32px;image-rendering:pixelated}.tr-pick button[aria-pressed="true"]{border-color:#f27a98;background:#fff0f4}
+.tr-pick .none{font-size:12px;color:#b39aa6}
+/* 초콜릿 게임 */
+.gm-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gm-tile{appearance:none;border:2px solid #f3e3e8;background:#fff;border-radius:14px;padding:14px 10px 12px;cursor:pointer;font:inherit;color:#4a3a42;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.gm-tile:hover{border-color:#f2a7bd;background:#fff7fa}.gm-tile i{font-style:normal;font-size:30px;line-height:1.2}.gm-tile b{font-size:14px}.gm-tile small{font-size:11.5px;color:#8a7a80;line-height:1.4}
+.gm-left{margin:0 0 8px;text-align:center;font-size:12.5px;color:#7a5a4a}.gm-left b{color:#d4567a}
+.gm-back{appearance:none;border:none;background:none;color:#d4567a;font:inherit;font-size:13px;cursor:pointer;padding:2px 0;margin-bottom:6px}
+.bt-games.one{grid-template-columns:1fr;max-width:320px;margin:0 auto}
+.cards{display:flex;gap:4px;justify-content:center;min-height:52px;flex-wrap:wrap}
+.card{width:36px;height:50px;border-radius:6px;background:#fff;border:1.5px solid #c9b6c0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#333;line-height:1.1;box-shadow:0 1px 0 #e3d6dc;animation:cdin .2s ease-out}
+.card.red{color:#e0405a}.card.back{background:repeating-linear-gradient(45deg,#f7a3ba 0 5px,#fff0f4 5px 10px);color:transparent}
+@keyframes cdin{from{transform:translateY(-8px);opacity:0}}
+.bj-hand{margin:4px 0 6px}.bj-hand small{display:block;font-size:11.5px;color:#8a7a80;margin-bottom:2px}.bj-hand b{color:#d4567a}
+.hl-pot{margin:6px 0;font-size:13px;color:#7a5a4a}.hl-pot b{color:#d4567a}
+.dice-big{font-size:46px;line-height:1.1;margin:2px 0 8px}.dice-big.roll{animation:dcroll .5s linear}@keyframes dcroll{to{transform:rotate(720deg)}}
+.dc-nums .solid{padding:6px 11px!important}
+.rps-vs{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 10px;font-size:34px}.rps-vs b{font-size:13px;color:#b39aa6}
+.sc-grid{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:2px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.sc-cell{width:52px;height:52px;border-radius:8px;display:grid;place-items:center;font-size:26px;background:#fff6ec;border:2px solid #f0d3b0;position:relative;overflow:hidden}
+.sc-cell::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:700;color:#8a8f9e;background:repeating-linear-gradient(135deg,#cfd4de 0 6px,#e3e7ee 6px 12px);transition:opacity .2s}
+.sc-cell.on::after{opacity:0}.sc-cell.hit{border-color:#e2a72e;background:#fffbe0}
+.sc-grid.empty{display:none}
+.du-box{text-align:left;font-size:12.5px;color:#4a3a42;margin-bottom:8px}.du-box:empty{display:none}
+.du-box h4{margin:6px 0 2px;font-size:11.5px;color:#e0809c}.du-box ul{list-style:none;margin:0;padding:0}
+.du-box li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;border-top:1px dotted #f0dde3}.du-box li:first-child{border-top:none}
+.du-box li span{flex:1;min-width:9em}.du-box li button{appearance:none;border:1px solid #f3cdd8;background:#fff;color:#d4567a;border-radius:999px;font:inherit;font-size:11.5px;padding:2px 9px;cursor:pointer}
+.du-box li button.ok{background:#f27a98;border-color:#d4567a;color:#fff}
+.gm-tile .dot{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:#ff5a7a;color:#fff;font-size:11px;font-style:normal}
+@media (prefers-reduced-motion:reduce){.card,.dice-big.roll{animation:none}.sc-cell::after{transition:none}}
+.bt-amt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;font-size:13px;color:#7a5a4a}
+.bt-amt input{width:6em;text-align:center}
+.bt-quick{display:flex;gap:4px}.bt-quick button{appearance:none;border:1px solid #f0d3b0;background:#fff6ec;color:#a0643c;border-radius:999px;font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}
+.bt-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bt-card{border:1px solid #f3e3e8;border-radius:12px;background:#fff;padding:10px 12px;text-align:center}
+.bt-card h3{margin:0 0 2px;font-size:14px;color:#4a3a42}.bt-card p{margin:0 0 8px;font-size:11.5px;color:#8a7a80}.bt-card p b{color:#d4567a}
+.bt-row{display:flex;gap:6px;justify-content:center}.bt-row .solid{padding:6px 16px}.bt-row .solid:disabled{opacity:.45;cursor:default}
+.bt-coin{width:64px;height:64px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e9b13a);border:3px solid #c99a20;display:grid;place-items:center;font-size:22px;font-weight:700;color:#8a5a10}
+.bt-coin.flip{animation:btflip .9s ease-out}@keyframes btflip{0%{transform:rotateY(0)}100%{transform:rotateY(1440deg)}}
+.bt-reels{display:flex;justify-content:center;gap:6px;margin:4px 0 10px}
+.bt-reels span{width:52px;height:56px;display:grid;place-items:center;font-size:30px;background:#fff6ec;border:2px solid #f0d3b0;border-radius:10px}
+.bt-reels.spin span{animation:btreel .12s linear infinite}@keyframes btreel{50%{transform:translateY(-4px)}}
+.bt-reels.win span{border-color:#e2a72e;background:#fffbe0}
+@media (prefers-reduced-motion:reduce){.bt-coin.flip,.bt-reels.spin span{animation:none}}
+
 .ci-form{margin-top:10px}.ci-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ci-top .ph-pick{flex:none;padding:7px 14px}
 #ciPrev{width:72px;height:72px;image-rendering:pixelated;border:2px solid #f3cdd8;border-radius:10px;background:#fff}
@@ -636,7 +693,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <button class="hot" id="hotYard" aria-label="마당으로 나가기"></button>
       <button class="hot yard-ui" id="hotYardDoor" aria-label="문. 누르면 방으로 돌아가요"></button>
       <button class="hot yard-ui" id="hotHorse" aria-haspopup="dialog" aria-label="흔들목마, 우리가 하고 싶은 데이트"></button>
-      <button class="hot yard-ui" id="hotJob" aria-haspopup="dialog" aria-label="초콜릿 가게, 아르바이트와 뽑기"></button>
+      <button class="hot yard-ui" id="hotJob" aria-haspopup="dialog" aria-label="게임장, 아르바이트와 게임"></button>
       <button class="hot yard-ui" id="hotPlane" aria-haspopup="dialog" aria-label="하늘의 비행기, 우리가 가고 싶은 곳"></button>
       <button class="hot yard-ui" id="hotYardBench" aria-label="벤치, 누르면 미니미가 앉아요"></button>
       <button class="hot yard-ui" id="hotMailbox" aria-haspopup="dialog" aria-label="우체통, 편지함 열기"></button>
@@ -896,16 +953,53 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div id="qnaPast" hidden><ul class="qa-past" id="qnaList"></ul></div>
 </dialog>
 <dialog class="dlg wide" id="jobDlg" aria-labelledby="jobTitle">
-  <div class="dlg-h"><h2 id="jobTitle"><span class="pixt">CHOCO SHOP</span><span class="memo-sub">초콜릿 가게</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
+  <div class="dlg-h"><h2 id="jobTitle"><span class="pixt">GAME CENTER</span><span class="memo-sub">게임장</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
   <p class="sh-bal" id="jobBal" aria-live="polite"></p>
-  <div class="tv-tabs" role="tablist" id="jobTabs"><button role="tab" aria-selected="true" data-p="work">아르바이트</button><button role="tab" aria-selected="false" data-p="gacha">뽑기</button></div>
+  <div class="tv-tabs" role="tablist" id="jobTabs"><button role="tab" aria-selected="true" data-p="work">아르바이트</button><button role="tab" aria-selected="false" data-p="games">게임</button></div>
   <div id="jobWork">
-    <p class="sh-help">초콜릿을 알맞은 상자에 담아 주세요! 30초 동안 맞게 담은 만큼 🍫를 받아요. 5개 연속이면 보너스 +1<br>알바는 하루 5번 무료, 그다음부터는 🍫10개를 내면 횟수 제한 없이 더 할 수 있어요.</p>
+    <p class="sh-help">초콜릿을 알맞은 상자에 담아 주세요! 30초 동안 맞게 담은 만큼 🍫를 받아요. 5개 연속이면 보너스 +1<br>알바는 하루 5번 무료, 그다음부터는 초콜릿을 내면 횟수 제한 없이 더 할 수 있어요. (가진 🍫 100개까지 10개, 200개까지 20개… 100개마다 10개씩)</p>
     <div class="gm-bar"><span>담은 개수 <b id="wkScore">0</b></span><span class="gm-time"><i id="wkTime"></i></span><span>남은 시간 <b id="wkSec">30</b>초</span></div>
     <div class="wk-belt" id="wkBelt"><img id="wkItem" alt=""><span class="wk-pop" id="wkPop"></span></div>
     <div class="wk-btns" id="wkBtns"></div>
     <p class="gm-msg" id="wkMsg" role="status"></p>
     <div class="gm-f"><span class="gm-best" id="wkLeft"></span><button class="solid" id="wkStart">알바 시작</button></div>
+  </div>
+  <div id="jobGames" hidden>
+  <p class="gm-left" id="gmLeft"></p>
+  <div class="gm-menu" id="gmMenu"></div>
+  <button type="button" class="gm-back" id="gmBack" hidden>← 게임 목록</button>
+  <div id="jobBet" hidden>
+    <p class="sh-help">🍫를 걸고 운을 시험해 봐요! 잃은 초콜릿은 돌려받을 수 없어요.</p>
+    <div class="bt-amt" id="btAmtRow"><span>걸 초콜릿</span><input type="number" id="btAmt" min="1" step="1" value="10" inputmode="numeric" aria-label="걸 초콜릿 개수"><div class="bt-quick" id="btQuick"></div></div>
+    <div class="bt-games">
+      <section class="bt-card" id="gpCoin"><h3>🪙 동전 던지기</h3><p>앞인지 뒤인지 맞히면 <b>2배</b> (확률 50%)</p>
+        <div class="bt-coin" id="btCoin" aria-hidden="true">?</div>
+        <div class="bt-row"><button class="solid bt-need" type="button" data-c="H">앞면</button><button class="solid bt-need" type="button" data-c="T">뒷면</button></div></section>
+      <section class="bt-card" id="gpSlot"><h3>🎰 슬롯 머신</h3><p>같은 그림 3개 <b>8배</b> · 🍫🍫🍫 <b>15배</b> · 같은 그림 2개 <b>1.5배</b></p>
+        <div class="bt-reels" id="btReels" aria-hidden="true"><span>🍫</span><span>🍓</span><span>⭐</span></div>
+        <div class="bt-row"><button class="solid bt-need" type="button" id="btSpin">돌리기</button></div></section>
+      <section class="bt-card" id="gpBj"><h3>🃏 블랙잭</h3><p>21에 가까우면 승리 <b>2배</b> · 블랙잭 <b>2.5배</b> · 비기면 돌려받기</p>
+        <div class="bj-hand"><small>딜러 <b id="bjDs"></b></small><div class="cards" id="bjD"></div></div>
+        <div class="bj-hand"><small>나 <b id="bjPs"></b></small><div class="cards" id="bjP"></div></div>
+        <div class="bt-row"><button class="solid bt-need" type="button" id="bjDeal">카드 받기</button><button class="solid" type="button" id="bjHit" hidden>히트</button><button class="solid" type="button" id="bjStand" hidden>스탠드</button><button class="solid" type="button" id="bjDbl" hidden>더블</button></div></section>
+      <section class="bt-card" id="gpHl"><h3>🔼 하이로우</h3><p>다음 카드가 높을지 낮을지! 맞힐수록 판돈이 불어나요. 같은 숫자면 실패</p>
+        <div class="cards hl-cards" id="hlCards"></div><p class="hl-pot" id="hlPot"></p>
+        <div class="bt-row"><button class="solid bt-need" type="button" id="hlStart">시작</button><button class="solid" type="button" id="hlHi" hidden>높다</button><button class="solid" type="button" id="hlLo" hidden>낮다</button><button class="solid" type="button" id="hlCash" hidden>챙기기</button></div></section>
+      <section class="bt-card" id="gpDice"><h3>🎲 주사위 맞히기</h3><p>숫자를 맞히면 <b>5배</b> · 홀짝을 맞히면 <b>2배</b></p>
+        <div class="dice-big" id="dcFace" aria-hidden="true">🎲</div>
+        <div class="bt-row dc-nums"><button class="solid bt-need" type="button" data-n="1">1</button><button class="solid bt-need" type="button" data-n="2">2</button><button class="solid bt-need" type="button" data-n="3">3</button><button class="solid bt-need" type="button" data-n="4">4</button><button class="solid bt-need" type="button" data-n="5">5</button><button class="solid bt-need" type="button" data-n="6">6</button></div>
+        <div class="bt-row" style="margin-top:6px"><button class="solid bt-need" type="button" data-n="odd">홀</button><button class="solid bt-need" type="button" data-n="even">짝</button></div></section>
+      <section class="bt-card" id="gpRps"><h3>✊ 가위바위보</h3><p>이기면 <b>2배</b> · 비기면 돌려받기</p>
+        <div class="rps-vs" aria-hidden="true"><span id="rpsMe">❔</span><b>VS</b><span id="rpsCom">❔</span></div>
+        <div class="bt-row"><button class="solid bt-need" type="button" data-r="0">✌️ 가위</button><button class="solid bt-need" type="button" data-r="1">✊ 바위</button><button class="solid bt-need" type="button" data-r="2">✋ 보</button></div></section>
+      <section class="bt-card" id="gpScratch"><h3>🎟 복권 긁기</h3><p>한 장 <b>🍫10</b> · 같은 그림 3개가 나오면 당첨! 🍫 100 · 💎 50 · ⭐ 30 · 🍀 20 · 🍓 10</p>
+        <div class="sc-grid" id="scGrid"></div>
+        <div class="bt-row"><button class="solid" type="button" id="scBuy">복권 사기 (🍫10)</button><button class="solid" type="button" id="scAll" hidden>한 번에 긁기</button></div></section>
+      <section class="bt-card" id="gpDuel"><h3>⚔️ 둘이 대결</h3><p>같은 초콜릿을 걸고 주사위 두 개를 굴려 합이 큰 사람이 <b>다 가져가요</b> · 같으면 돌려받기</p>
+        <div class="du-box" id="duBox"></div>
+        <div class="bt-row"><button class="solid bt-need" type="button" id="duNew">대결 신청하기</button></div></section>
+    </div>
+    <p class="gm-msg" id="btMsg" role="status" aria-live="polite"></p>
   </div>
   <div id="jobGacha" hidden>
     <div class="gc-machine" id="gcMachine" aria-hidden="true"><div class="gc-dome"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gc-body"><span class="gc-slot"></span><span class="gc-knob"></span></div></div>
@@ -914,11 +1008,19 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
     <div class="gc-res" id="gcRes" aria-live="polite"></div>
     <details class="gc-rate"><summary>확률 안내</summary><p><span id="gcRateTxt">일반 60% · 레어 28% · 에픽 10% · 전설 2%</span><br>같은 등급 안에서는 아이템마다(직접 만든 아이템 포함) 확률이 같아요. 10회 뽑기에는 레어 이상이 1개 이상 꼭 들어 있어요.</p></details>
   </div>
+  </div>
 </dialog>
 <dialog class="dlg wide" id="invDlg" aria-labelledby="invTitle">
   <div class="dlg-h"><h2 id="invTitle"><span class="pixt">INVENTORY</span><span class="memo-sub">인벤토리</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
   <div class="tv-tabs" role="tablist" id="invTabs"></div>
   <p class="sh-bal" id="invSum"></p>
+  <div class="tr-box" id="trBox"></div>
+  <form class="mv-form tr-form" id="tdForm" hidden>
+    <p class="tr-what" id="tdWhat"></p>
+    <div class="chips" id="tdMode" role="group" aria-label="보내는 방법"><button type="button" data-m="gift" aria-pressed="true">그냥 선물하기</button><button type="button" data-m="swap" aria-pressed="false">교환하기</button></div>
+    <div id="tdSwap" hidden><p class="tr-sub" id="tdSwapLbl"></p><div class="tr-pick" id="tdPick"></div></div>
+    <div class="mv-f"><button type="button" class="ghost" id="tdCancel">취소</button><button class="solid" type="submit" id="tdSend">보내기</button></div>
+  </form>
   <div class="inv-grid" id="invGrid"></div>
   <button type="button" class="ghost" id="ciOpen">＋ 나만의 아이템 추가</button>
   <form class="mv-form ci-form" id="ciForm" hidden>
@@ -1566,7 +1668,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-events','mr-qna','mr-shop','mr-items-custom','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-events','mr-qna','mr-shop','mr-items-custom','mr-trades','mr-duels','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
 const lastPush={},myPush={};   // myPush: 최근 1분 동안 내가 올린 값들 (늦게 돌아온 메아리를 알아보려고)
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -1576,7 +1678,7 @@ const setDirty=a=>{try{localStorage.setItem('mr-dirty',JSON.stringify([...new Se
 /* ---------- 목록 합치기: 두 기기가 같은 목록을 고쳐도 서로의 내용이 지워지지 않게 ----------
    예전에는 목록 전체를 통째로 덮어써서, 오래된 화면을 보던 기기가 저장하면 상대가 방금 남긴 쪽지·일정이 사라졌어요.
    이제는 올리기 직전에 서버의 최신 목록을 받아 와서 '내가 더한 것·지운 것·고친 것'만 거기에 반영해요. */
-const MERGE=new Set(['mr-memos','mr-events','mr-comments','mr-anni','mr-movies','mr-books','mr-menu','mr-travel','mr-dates','mr-letters','mr-qna','mr-shop','mr-items-custom']);
+const MERGE=new Set(['mr-memos','mr-events','mr-comments','mr-anni','mr-movies','mr-books','mr-menu','mr-travel','mr-dates','mr-letters','mr-qna','mr-shop','mr-items-custom','mr-trades','mr-duels']);
 const base={};   // 키마다 '마지막으로 서버와 맞춰 본 값' (여기서 무엇이 바뀌었는지 비교해요)
 const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const itemKey=x=>{if(x&&typeof x==='object'){if(x.id!=null)return 'i'+x.id;if(typeof x.d==='number'&&x.d>1e11)return 't'+x.d+'|'+(x.u||x.by||'');return 'j'+canon(x);}return 'p'+canon(x);};
@@ -1607,7 +1709,8 @@ function refreshKey(k){   // 서버에서 바뀐 목록을 화면과 메모리�
     else if(k==='mr-dates'){if(open('dtDlg'))drawDates();}
     else if(k==='mr-letters'){onLetters();}
     else if(k==='mr-qna'){render();if(open('qnaDlg'))drawQna();}
-    else if(k==='mr-shop'||k==='mr-items-custom'){if(open('invDlg'))drawInv();if(open('jobDlg'))drawJobHead();}
+    else if(k==='mr-duels'){if(open('jobDlg'))drawJobHead();}
+    else if(k==='mr-shop'||k==='mr-items-custom'||k==='mr-trades'){if(open('invDlg'))drawInv();if(open('jobDlg'))drawJobHead();drawInvBadge();}
   }catch(e){}}
 async function fetchKV(k){try{const r=await Promise.race([SB.from('kv').select('value').eq('key',k).maybeSingle(),new Promise(res=>setTimeout(()=>res(null),4000))]);
   if(r&&!r.error)return{ok:true,value:r.data?r.data.value:undefined};}catch(e){}return{ok:false};}
@@ -2312,6 +2415,9 @@ const NT=[
   {k:'memo',l:'쪽지',d:'다이어리에 쪽지를 붙이면',b:'쪽지를 붙였어요'},
   {k:'qna',l:'Q&A 답',d:'오늘의 질문에 답하면',b:'Q&A에 답이 올라왔어요'},
   {k:'cmt',l:'미니룸 댓글',d:'방 아래 COMMENT에 댓글을 남기면',b:'댓글이 달렸어요'},
+  {k:'trade',l:'아이템 교환·선물',d:'인벤토리에서 교환이나 선물을 보내면',b:'아이템 교환 제안이 왔어요'},
+  {k:'duel',l:'둘이 대결 신청',d:'게임장에서 대결을 신청하면',b:'주사위 대결 신청이 왔어요'},
+  {k:'duelres',l:'대결 결과',d:'내가 신청한 대결을 받아 주면',b:'대결 결과가 나왔어요'},
   {g:'TV · 책장',k:'mv',l:'영화 평가',d:'MOVIE에 평가를 남기면',b:'영화 평가가 추가되었어요'},
   {k:'ws',l:'보고 싶은 영화',d:'보고싶어요에 담으면',b:'보고 싶은 영화가 추가되었어요'},
   {k:'bk',l:'책 리뷰',d:'BOOK에 리뷰를 남기면',b:'책 리뷰가 추가되었어요'},
@@ -2556,7 +2662,7 @@ giftDlg.addEventListener('close',()=>{if(!giftAck&&ls.get('mr-user','')==='geonh
 function showStep(n){if(giftDlg.open){giftAck=true;giftDlg.close();}login.hidden=false;app.hidden=true;step1.hidden=n!==1;step2.hidden=n!==2;
   if(n===1){const acct=ls.get('mr-acct',null);msg('공동 아이디(영문·숫자)와 비밀번호로 로그인해요.');lgId.value=acct?.id||'';(acct?lgPw:lgId).focus();}
   else{msg('');step2.querySelector('button').focus();}}
-function enter(u){ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;setTimeout(()=>{try{refreshPushOwner();}catch(e){}},1500);bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);setTimeout(()=>{try{letterPopup(u);}catch(e){}},900);}
+function enter(u){setTimeout(()=>{try{drawInvBadge();}catch(e){}},1200);ls.set('mr-user',u);login.hidden=true;app.hidden=false;document.getElementById('whoNow').textContent=`${CHARS.find(c=>c.id===u).name}님 들어옴`;mFrom=u;setTimeout(()=>{try{refreshPushOwner();}catch(e){}},1500);bgmAuto=true;tryAutoBgm();if(typeof drawComments==='function')drawComments();maybeGift(u);setTimeout(()=>{try{moleRecap(u);}catch(e){}},700);setTimeout(()=>{try{letterPopup(u);}catch(e){}},900);}
 document.querySelectorAll('.lg-who button').forEach(b=>{drawMinimi(b.querySelector('canvas'),CHARS.find(c=>c.id===b.dataset.u));b.onclick=()=>enter(b.dataset.u);});
 document.getElementById('lgForm').onsubmit=async e=>{e.preventDefault();const id=lgId.value.trim().toLowerCase(),p=lgPw.value;
   if(!id){msg('아이디를 적어 주세요.',true);lgId.focus();return;}if(!p){msg('비밀번호를 적어 주세요.',true);lgPw.focus();return;}
@@ -2712,7 +2818,13 @@ document.getElementById('hotQna').onclick=()=>{qnaTab='today';qnaEdit=null;drawQ
    mr-shop = {juhun:{choc, items:{아이템:개수}, shift:{d:'2026-12-07', n:오늘 한 알바 수}, earned, pulls}, geonho:{…}} */
 const SHOP_ITEMS=[{"k": "dakbal", "n": "닭발", "r": "SR", "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAmCAYAAACCjRgBAAADJElEQVR4Xu2YT0gUcRTHn5YSFQWdJJbYjQ4iIhIhYhERIR6EFQ8FHcJDdArao6cOnjzuIUI6LR2EOogLESYiESKxSMQiEhG5xBLSyV0qYsWK9xvfb9/85v3m3xK2MB9YZpj5zcz3+977vd/MAiQkJCQkJCQktB+XelJ/8Neq8o5Wb4DEEfLm4aS69urMAmzsVGPrOBrVgCT2/NANz20KY6fUsamluuvc7K+3nrH8nlHNhHLOHyCJvf1hVYsaSB9X+z0To2q7nF9UWzrOmT427DHzubSij4Ux42uAhHPRXOxobkKLlASWKz+tx23M917Xp8iMnxGxhEzhXLQUTS4+P31RC8jNvtP7mfkCFEduWoUTzxYe6f1bk/ed/dKKmuySEU8GUDxF3BRuKwUk82Idiv2DsDp3xWXgzNxjeD02FSgcyW5tARw5AbD/Q48v9vXprGBGTBMuA37ipRIhUDyBJsgoiieCTCjxFvxMaAM28VTnO4vL6vZY1ypa689VSWQ33zcf23VSlFDbXlPHyQReQ0YJMrBXdsqma6BZSmgAofnBMxGpjZJ4BMV7srL33dHT2IXat4pohgzjdnt8RBwThUADGHkuHEVnXm40n/G7Efp5ZrYyr8rua/cbTuR3N/Vxir4NVUJYPt2pC5A6m9bjpN6OKPHGRPOYqH+EWt0pNeT0uSGr4QdrB50GAGbSd11juXjeXqtfK9CoflITupM7wxMEv4DQkWddQtHZ3YxY/6AqL6p3JR4NE2ysRO1LSf38xHM6KPocngkEl38sI7+JhlmwTUwRKj3LfMEAmEHkAUYwC+IcoIFkRC35vQBZWYrCFM+ROot5zbWlgr7kXu4pAFuRTeGBGTDhGeErJWGbaEGt0Yzwk/wdR/wBfsIpA2IJ+YFmxOXegmRYvyIIBInmYAm5ulBczDljYjMcRawJdaHAdSAMQUIuD4+HuU0sVBvFfoqO2gWKPurV60C7mODiEfF1Gk/gyvw/QRXi+zrNkRa4w8KMOifUJ+VhZcMW9dAGCP5R/6/N8GbS8ke9hPS3SlxTUucLIzpyBoKI88cWte+gewfxF5MLh9sziFypAAAAAElFTkSuQmCC"}, {"k": "gyeranjjim", "n": "계란찜", "r": "SR", "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAiCAYAAAAtZZsLAAABl0lEQVR4Xu2XsUoDQRCGN3JYSYQUV6S0CCIWViLWFqktDFhY+g55At/BMoWghbWFhZWIlYVIELFMkeLAYGWjzJoZ7jazu5Mou3uQD0KK5DLf/rNz2VNqyZK4NP5S/mhn41ty/dXT+8J1MkmBMmWpy5sT2eXdAS1kXlnxylCMpJr7vNzk3ind6w7051JRkSDIecVMBKISyRVfj6Ry/Ydz/SJsCU+BBUv2sDPBstzH9a1aPzxQvsKEJcH+y7P+ytnWtn6HlruStApWkjOgInunsw3wtJbDJckKarmLXaVam+wPzoOZGEsxVL3jRzbJGUGSA/5BUEQx/G03I1kZkoocML3QBSSEKbmAPWxLD4GumYNDCdJ9DlprskCS0taaQIoADk4DxdrNVVE3QjGafOlSWWpiCHp5b9SxSV6wcprp5GuxA9O8jj/JI8PNCHTyJPxoQPSQ4DhL/rhDgl7WA2s7b4X0UaNxwdZLfkhIECK9e+NXERJwKB+/rC22RR6a+rQ4VeqVYOxBMQcEqFeCKWJ9aIohK3mQT44fS8enBP+/PvgAAAAASUVORK5CYII="}, {"k": "beef", "n": "소고기", "r": "SR", "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAASCAYAAABFGc6jAAABjUlEQVR4Xt2UsUoDQRCGN3IQBS18jRQponAQIjZBEUTQ4sDOh0ilKaOVL6BVOtHCyiZiZxADxiKgIKRIZWuhKFYr/+DczW1ms7H1gyN3m7n555+dPWP+G4WQof1SxYZijp4fg3miSUkg0ry5oJC59yzyayG7p/XthIqZJKgKsQuIDDb3QoYojqgndhp3BEQ+X4f2vlKz9mVIF+754jXfuq/Vud7KVmlO4rO26e36HZav2lRsq56MtXFG64sUQXLgiuCZ/2PwntxLSepIcxNyoCFdrZ6cmvWVZdIgR53bB3v41CfLEtkmt3pGc4Y8yLdWW6LciI1wgwUJqnLb59sbuY733NaxWG68G70704qrNK6o9Hxjh/RHv78hysakZ+zt49sszhfTV9RhQFU4lFvdy1BuAnEci7ahYJecI1SAoIO4msXNRtmBVEDigdhbFpFuAE2Eu0+wLTkWwvwV4MHRqpci190+TV463jwdcjBcQcCi0wgAHu+xr64mKGFxtzUMHEgBxvt5Z8G/wg5cfgBLNuHJaoByEAAAAABJRU5ErkJggg=="}, {"k": "yellowtail", "n": "방어", "s": ["............", "..kk........", ".kbbk....kk.", "kbbbbkkkkbk.", "kbbbyyyyybbk", "kbbeyyyyyyyk", "kwwwwwwwwwk.", ".kwwwwwwwk..", "..kkkkkkk..."], "p": {"k": "#2e4a66", "b": "#6f8fb0", "y": "#ffd84d", "w": "#eef3f8", "e": "#1b1d27"}, "r": "SR"}, {"k": "ring", "n": "커플링", "r": "R", "s": ["...kkk...", "..kwcwk..", "...kkk...", ".kkkkkkk.", "ky.....yk", "k.......k", "ky.....yk", ".kyyyyyk.", "..kkkkk.."], "p": {"k": "#b0801a", "y": "#ffd84d", "w": "#ffffff", "c": "#bfe6ff"}}, {"k": "penguin", "n": "아기 펭귄", "s": ["...kkkkk...", "..knnnnnk..", ".knnnnnnnk.", ".knwwnwwnk.", "knnewnwennk", "knnwwywwnnk", "knnwwwwwnnk", "kn.wwwwwkn.", ".kwwwwwwwk.", "..kwwwwwk..", "..yy...yy.."], "p": {"k": "#2a2f3e", "n": "#3e4a66", "w": "#ffffff", "e": "#2a2f3e", "y": "#ffb84d"}, "r": "R"}, {"k": "sheep", "n": "솜사탕 양", "s": ["..k.k.k.k..", ".kpkpkpkpk.", "kpppppppppk", "kppkkkkkppk", "kpkfffffkpk", "kpkfefefkpk", "kpkffbffkpk", "kppkkkkkppk", ".kpppppppk.", "..kk...kk..", "..kk...kk.."], "p": {"k": "#b07a9a", "p": "#ffd6e8", "f": "#fff3e6", "e": "#3b2a2a", "b": "#ffb3c8"}, "r": "R"}, {"k": "hamster", "n": "딸기 햄스터", "s": ["..g.g......", ".krrrk.....", "krwrrrk.kk.", "krrrwrkkhhk", ".krrrkhhhhk", "..kkkhhhhhk", ".khhhhehhhk", ".khwwhhhhhk", "khwwwwwbhhk", "khhwwwwwhk.", ".kkkkkkkk.."], "p": {"k": "#8a5a3a", "g": "#5fb36c", "r": "#ff5a6e", "w": "#fff3e6", "h": "#f2c48a", "e": "#3b2a20", "b": "#ffb3c8"}, "r": "R"}, {"k": "crystal", "n": "크리스탈 하트", "r": "R", "s": [".kk.kk.", "kcwkcck", "kwcccbk", "kcccbbk", ".kcbbk.", "..kbk..", "...k..."], "p": {"k": "#5a7ac4", "c": "#bfe6ff", "w": "#ffffff", "b": "#8fbaf2"}}, {"k": "cactus", "n": "하트 선인장", "r": "R", "s": [".kk.kk.", "kgGkGgk", "kgggggk", ".kgggk.", "..kgk..", "..kgk..", ".kkkkk.", ".kpppk.", ".kpppk.", "..kkk.."], "p": {"k": "#3f6a4a", "g": "#7cc988", "G": "#b6e8b4", "p": "#ff9fbe"}}, {"k": "crown", "n": "작은 왕관", "r": "N", "s": ["k...k...k", "kk.kyk.kk", "kykyyykyk", "kyyyyyyyk", "kyrybyryk", "kyyyyyyyk", "kkkkkkkkk"], "p": {"k": "#b0801a", "y": "#ffd84d", "r": "#ff5a6e", "b": "#6ab0ff"}}, {"k": "bouquet", "n": "꽃다발", "r": "N", "s": [".kk.kk.kk", "kpwkyykrr", "kppkyykrr", ".kk.kk.kk", "..kgkgkg.", "...kgggk.", "...kpppk.", "....kpk..", ".....k..."], "p": {"k": "#7a4a5a", "p": "#ff9fbe", "w": "#ffffff", "y": "#ffe066", "r": "#ff6a7a", "g": "#7cc988"}}, {"k": "musicbox", "n": "오르골", "r": "N", "s": ["...kkk...", "...kpk...", "..kkkkk..", ".kwwwwwk.", "kkkkkkkkk", "kpppppppk", "kpyypyypk", "kpppppppk", "kkkkkkkkk"], "p": {"k": "#8a5a7a", "p": "#ffc2d4", "w": "#ffffff", "y": "#ffd84d"}}, {"k": "duck", "n": "고무 오리", "r": "N", "s": ["..kkk....", ".kyyyk...", ".kyeyk...", "kkoyyykkk", ".kyyyyyyk", ".kyyyYyyk", "..kyyyyk.", "...kkkk.."], "p": {"k": "#c98a12", "y": "#ffdd55", "Y": "#ffc233", "e": "#3b2a20", "o": "#ff8a3d"}}, {"k": "candy", "n": "알사탕", "r": "N", "s": ["...k.....", "..kpk....", ".kpwpk...", ".kpppk...", "..kpk.kk.", "...k.kpk.", "....kppk.", "....kkk..", "........."], "p": {"k": "#c4406a", "p": "#ff8fb1", "w": "#ffffff"}}, {"k": "balloon", "n": "하트 풍선", "r": "N", "s": [".kk.kk.", "kppkppk", "kpwpppk", "kpppppk", ".kpppk.", "..kpk..", "...k...", "...g...", "..g....", "...g..."], "p": {"k": "#c4406a", "p": "#ff9fbe", "w": "#ffffff", "g": "#9a8a9a"}}, {"k": "clover", "n": "네잎클로버", "r": "N", "s": [".kk.kk.", "kggkggk", "kgGkGgk", ".kkkkk.", "kgGkGgk", "kggkggk", ".kk.kk.", "...k...", "....k.."], "p": {"k": "#3f8a4a", "g": "#7cc988", "G": "#b6e8b4"}}, {"k": "cookie", "n": "하트 쿠키", "r": "N", "s": [".kk.kk.", "kcckcck", "kcdcccc", "kcccdck", ".kcccck", "..kcck.", "...kk.."], "p": {"k": "#9a6438", "c": "#e9b77a", "d": "#7a4a2a"}}];
 const RAR={N:{n:'일반',c:'#9aa3b8',w:60},R:{n:'레어',c:'#5fb2e4',w:28},SR:{n:'에픽',c:'#9b7be0',w:10},SSR:{n:'전설',c:'#e2a72e',w:2}};
-const JOB_MAX=5,JOB_SEC=30,JOB_EXTRA=10,GACHA1=10,GACHA10=90;   // 하루 무료 알바 횟수, 알바 시간(초), 무료 횟수를 다 쓴 뒤 추가 알바 값(🍫), 뽑기 값
+const JOB_MAX=5,JOB_SEC=30,GACHA1=10,GACHA10=90;   // 하루 무료 알바 횟수, 알바 시간(초), 뽑기 값
+// 무료 알바를 다 쓴 뒤 추가 알바 값: 가진 초콜릿 0~100개 → 🍫10, 101~200 → 20, 201~300 → 30 … (100개마다 10개씩, 끝없이)
+const playsLeft=()=>{const p=myShop().plays||{};return GAME_MAX-(p.d===dkey(today0())?p.n||0:0);};
+function usePlay(){if(playsLeft()<=0){say(`오늘 게임은 ${GAME_MAX}번을 다 했어요. 내일 또 만나요! (아이템 뽑기와 둘이 대결은 계속 할 수 있어요)`);const gm=document.getElementById('gcMsg');if(gm)gm.textContent=document.getElementById('btMsg').textContent;drawJobHead();return false;}
+  updShop(m=>{const d=dkey(today0()),p=m.plays||{};m.plays=p.d===d?{d,n:(p.n||0)+1}:{d,n:1};});return true;}   // 게임 한 판 시작할 때 하나 씀
+const jobExtra=(c=myShop().choc)=>10*Math.max(1,Math.ceil(c/100));
+const GAME_MAX=20;   // 하루에 할 수 있는 게임 횟수 (모든 게임을 합쳐서, 아이템 뽑기와 둘이 대결은 빼고)
 const ITEM_IMG={};SHOP_ITEMS.forEach(it=>{ITEM_IMG[it.k]=it.img||pixIcon(it.s,it.p,6);});   // 닭발·계란찜·소고기는 냉장고 그림을 그대로 써요
 // 나만의 아이템: 두 사람이 사진으로 직접 만든 아이템 (둘이 같이 뽑을 수 있어요). mr-items-custom = [{id, k:'c…', n, r, img, by, d}]
 const getCustom=()=>{const a=ls.get('mr-items-custom',[]);return Array.isArray(a)?a.filter(c=>c&&c.k&&c.img&&RAR[c.r]):[];};
@@ -2724,19 +2836,44 @@ const SHOP_RESET='reset-1';   // ← 초콜릿·아이템·알바 횟수를 모�
 const getShop=()=>{const v=ls.get('mr-shop',{});
   if(!isObj(v)||v._r!==SHOP_RESET){const n={_r:SHOP_RESET};if(isObj(v)&&Object.keys(v).length)ls.set('mr-shop',n);return n;}   // 예전 기록이면 비우고 처음부터
   return v;};
-const myShop=(u=ls.get('mr-user',''))=>{const s=getShop()[u]||{};return{choc:s.choc||0,items:s.items||{},shift:s.shift||{},earned:s.earned||0,pulls:s.pulls||0};};
+const myShop=(u=ls.get('mr-user',''))=>{const s=getShop()[u]||{};return{choc:s.choc||0,items:s.items||{},shift:s.shift||{},earned:s.earned||0,pulls:s.pulls||0,plays:s.plays||{},betIn:s.betIn||0,betOut:s.betOut||0};};
 function updShop(fn){const u=ls.get('mr-user','');if(!u)return;const all=getShop(),me=myShop(u);fn(me);all[u]=me;ls.set('mr-shop',all);}
 const shiftsLeft=()=>{const sh=myShop().shift;return JOB_MAX-(sh.d===dkey(today0())?sh.n||0:0);};
 const jobDlg=document.getElementById('jobDlg');let jobTab='work';
 function drawJobHead(){const m=myShop();document.getElementById('jobBal').innerHTML=`${meName()||''} 님의 초콜릿 <b>🍫 ${m.choc}</b>개`;
   jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===jobTab));
-  document.getElementById('jobWork').hidden=jobTab!=='work';document.getElementById('jobGacha').hidden=jobTab!=='gacha';
-  const left=shiftsLeft();document.getElementById('wkLeft').textContent=left>0?`오늘 남은 무료 알바 ${left} / ${JOB_MAX}번`:`오늘 무료 알바는 끝! 🍫${JOB_EXTRA}개를 내면 더 할 수 있어요`;
-  if(!wk.on){const st=document.getElementById('wkStart');st.textContent=left>0?(wk.done?'한 번 더':'알바 시작'):`🍫${JOB_EXTRA} 내고 알바`;st.disabled=left<=0&&m.choc<JOB_EXTRA;}
+  document.getElementById('jobWork').hidden=jobTab!=='work';document.getElementById('jobGames').hidden=jobTab!=='games';
+  if(jobTab==='games')drawGames();
+  const left=shiftsLeft();document.getElementById('wkLeft').textContent=left>0?`오늘 남은 무료 알바 ${left} / ${JOB_MAX}번`:`오늘 무료 알바는 끝! 🍫${jobExtra(m.choc)}개를 내면 더 할 수 있어요`;
+  if(!wk.on){const st=document.getElementById('wkStart');st.textContent=left>0?(wk.done?'한 번 더':'알바 시작'):`🍫${jobExtra(m.choc)} 내고 알바`;st.disabled=left<=0&&m.choc<jobExtra(m.choc);}
   {const AI=allItems(),on=Object.entries(RAR).filter(([k])=>AI.some(i=>i.r===k)),tot=on.reduce((a,[,r])=>a+r.w,0);   // 아이템이 없는 등급은 빼고 다시 계산
     document.getElementById('gcRateTxt').textContent=['N','R','SR','SSR'].map(k=>{const has=on.some(([x])=>x===k);return `${RAR[k].n} ${has?Math.round(RAR[k].w/tot*1000)/10+'%':'없음'}`;}).join(' · ');}
   document.getElementById('gc1').disabled=m.choc<GACHA1||gcBusy;document.getElementById('gc10').disabled=m.choc<GACHA10||gcBusy;}
-jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.onclick=()=>{if(wk.on)return;jobTab=b.dataset.p;drawJobHead();});
+jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.onclick=()=>{if(wk.on)return;if(b.dataset.p==='games'&&jobTab!=='games')gameSel=null;jobTab=b.dataset.p;drawJobHead();});
+/* 게임장 게임 목록: 새 확률 게임을 만들 때는 여기에 한 줄 더하고, 게임 칸(panel)을 하나 만들면 돼요 */
+const GAMES=[
+  {id:'gacha',ic:'🎁',n:'아이템 뽑기',d:'🍫10으로 아이템을 뽑아요'},
+  {id:'coin',ic:'🪙',n:'동전 던지기',d:'앞뒤를 맞히면 2배'},
+  {id:'slot',ic:'🎰',n:'슬롯 머신',d:'같은 그림 3개면 8배, 🍫🍫🍫면 15배'},
+  {id:'bj',ic:'🃏',n:'블랙잭',d:'딜러보다 21에 가깝게! 2배'},
+  {id:'hl',ic:'🔼',n:'하이로우',d:'높을까 낮을까, 맞힐수록 불어나요'},
+  {id:'dice',ic:'🎲',n:'주사위 맞히기',d:'숫자 5배, 홀짝 2배'},
+  {id:'rps',ic:'✊',n:'가위바위보',d:'이기면 2배, 비기면 그대로'},
+  {id:'scratch',ic:'🎟',n:'복권 긁기',d:'🍫10으로 긁어서 최대 100'},
+  {id:'duel',ic:'⚔️',n:'둘이 대결',d:'주훈 vs 건호 주사위 승부'}];
+const PANEL={coin:'gpCoin',slot:'gpSlot',bj:'gpBj',hl:'gpHl',dice:'gpDice',rps:'gpRps',scratch:'gpScratch',duel:'gpDuel'};   // 🍫 거는 게임 칸
+let gameSel=null;
+function drawGames(){const menu=document.getElementById('gmMenu'),pl=playsLeft();
+  document.getElementById('gmLeft').innerHTML=gameSel==='duel'?'둘이 대결은 횟수 제한 없이 할 수 있어요':gameSel==='gacha'?'아이템 뽑기는 횟수 제한 없이 할 수 있어요':pl>0?`오늘 남은 게임 <b>${pl}</b> / ${GAME_MAX}번 (아이템 뽑기·둘이 대결은 제한 없음)`:`오늘 게임 ${GAME_MAX}번을 다 했어요 · 아이템 뽑기와 둘이 대결은 계속 할 수 있어요`;
+  document.getElementById('gmBack').hidden=!gameSel;menu.hidden=!!gameSel;
+  document.getElementById('jobGacha').hidden=gameSel!=='gacha';
+  const bet=!!PANEL[gameSel];document.getElementById('jobBet').hidden=!bet;
+  Object.entries(PANEL).forEach(([k,id])=>{document.getElementById(id).hidden=gameSel!==k;});
+  document.getElementById('btAmtRow').hidden=gameSel==='scratch';
+  document.querySelector('#jobBet .bt-games').classList.add('one');if(bet)drawBet();if(gameSel==='duel')drawDuel();if(gameSel==='scratch')drawScratchBtns();
+  if(!gameSel){menu.innerHTML='';GAMES.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='gm-tile';b.innerHTML='<i></i><b></b><small></small>';
+    b.querySelector('i').textContent=g.ic;b.querySelector('b').textContent=g.n;if(g.id==='duel'){const n=duelsForMe().length;if(n)b.querySelector('b').insertAdjacentHTML('beforeend',`<em class="dot">${n}</em>`);}b.querySelector('small').textContent=g.d;b.onclick=()=>{gameSel=g.id;document.getElementById('btMsg').textContent='';drawJobHead();};menu.appendChild(b);});}}
+document.getElementById('gmBack').onclick=()=>{if(gcBusy||btBusy)return;gameSel=null;drawJobHead();};
 {const bx=document.getElementById('wkBtns');CHOC.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<img alt=""><span></span><kbd>${i+1}</kbd>`;b.querySelector('img').src=c.img;b.querySelector('span').textContent=c.n+' 상자';b.disabled=true;b.onclick=()=>wkAnswer(i);bx.appendChild(b);});}
 // 알바: 초콜릿 분류하기
 let wk={on:false};
@@ -2746,8 +2883,8 @@ function wkAnswer(i){if(!wk.on)return;const belt=document.getElementById('wkBelt
     document.getElementById('wkScore').textContent=wk.score;setTimeout(()=>{belt.classList.remove('ok');if(wk.on)wkNext();},120);}
   else{wk.combo=0;pop.textContent='앗!';belt.classList.add('no');try{squeak(false);}catch(e){}}}
 function wkTick(){const left=Math.max(0,wk.end-performance.now());document.getElementById('wkSec').textContent=Math.ceil(left/1000);document.getElementById('wkTime').style.width=(left/(JOB_SEC*10))+'%';if(left<=0)wkEnd();}
-document.getElementById('wkStart').onclick=()=>{if(wk.on)return;const free=shiftsLeft()>0;if(!free&&myShop().choc<JOB_EXTRA)return;
-  updShop(m=>{const d=dkey(today0());m.shift=m.shift.d===d?{d,n:(m.shift.n||0)+1}:{d,n:1};if(!free)m.choc-=JOB_EXTRA;});   // 무료 횟수를 쓰거나, 다 썼으면 🍫10개를 내고 시작
+document.getElementById('wkStart').onclick=()=>{if(wk.on)return;const free=shiftsLeft()>0,cost=jobExtra();if(!free&&myShop().choc<cost)return;
+  updShop(m=>{const d=dkey(today0());m.shift=m.shift.d===d?{d,n:(m.shift.n||0)+1}:{d,n:1};if(!free)m.choc-=cost;});   // 무료 횟수를 쓰거나, 다 썼으면 가진 초콜릿에 따라 값을 내고 시작
   wk={on:true,score:0,combo:0,bonus:0,end:performance.now()+JOB_SEC*1000,t:setInterval(wkTick,100)};
   document.getElementById('wkScore').textContent='0';document.getElementById('wkMsg').textContent='초콜릿을 알맞은 상자에! (키보드 1·2·3도 돼요)';document.getElementById('wkPop').textContent='';
   document.querySelectorAll('#wkBtns button').forEach(b=>b.disabled=false);document.getElementById('wkStart').disabled=true;wkNext();drawJobHead();};
@@ -2779,17 +2916,19 @@ function gacha(n){const cost=n===10?GACHA10:GACHA1;if(gcBusy||myShop().choc<cost
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)show();else setTimeout(show,900);}
 document.getElementById('gc1').onclick=()=>gacha(1);document.getElementById('gc10').onclick=()=>gacha(10);
 placeHot(document.getElementById('hotJob'),[340,318,388,356]);
-document.getElementById('hotJob').onclick=()=>{jobTab='work';document.getElementById('wkMsg').textContent='';document.getElementById('gcMsg').textContent='';document.getElementById('gcRes').innerHTML='';
+document.getElementById('hotJob').onclick=()=>{jobTab='work';gameSel=null;document.getElementById('wkMsg').textContent='';document.getElementById('gcMsg').textContent='';document.getElementById('gcRes').innerHTML='';
   wk.done=false;drawJobHead();jobDlg.showModal();};
 // 인벤토리 (가진 아이템 보기)
 const invDlg=document.getElementById('invDlg');let invWho='';
 function drawInv(){const me=ls.get('mr-user',''),who=invWho||me,m=myShop(who),ALL=allItems(),owned=ALL.filter(i=>m.items[i.k]).length;
   const tabs=document.getElementById('invTabs');tabs.innerHTML='';[me,OTHER[me]].filter(Boolean).forEach(u=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',u===who);b.textContent=u===me?`내 아이템 (${NM[u]})`:`${NM[u]} 아이템`;b.onclick=()=>{invWho=u;drawInv();};tabs.appendChild(b);});
   document.getElementById('invSum').innerHTML=`🍫 <b>${m.choc}</b>개 · 모은 아이템 <b>${owned}</b> / ${ALL.length}종 · 지금까지 뽑기 ${m.pulls}번`;
+  drawTrades();
   const g=document.getElementById('invGrid');g.innerHTML='';
   ['SSR','SR','R','N'].forEach(rk=>ALL.filter(i=>i.r===rk).forEach(it=>{const n=m.items[it.k]||0,c=document.createElement('div');c.className='inv-card'+(n?'':' no');c.style.setProperty('--rc',RAR[it.r].c);
     c.innerHTML=`<img alt=""><b></b><small>${RAR[it.r].n}</small>${n?`<span class="cnt">×${n}</span>`:''}`;c.querySelector('img').src=itemImg(it);c.querySelector('b').textContent=n?it.n:'???';
     c.setAttribute('aria-label',n?`${it.n}, ${RAR[it.r].n}, ${n}개`:`아직 없는 ${RAR[it.r].n} 아이템`);
+    if(n&&who===me&&OTHER[me]){c.classList.add('has-give');const gb=document.createElement('button');gb.type='button';gb.className='give';gb.textContent='선물·교환';gb.setAttribute('aria-label',it.n+' 선물하거나 교환하기');gb.onclick=()=>openTrade(it);c.appendChild(gb);}
     if(it.custom){c.insertAdjacentHTML('beforeend','<span class="mine" title="직접 만든 아이템">✎</span>'+(CI_DEL&&canCI()?'<button type="button" class="del" aria-label="이 아이템 지우기">×</button>':''));
       if(CI_DEL&&canCI())c.querySelector('.del').onclick=()=>{if(!confirm(`직접 만든 아이템 「${it.n}」을 지울까요? (뽑기에서도 더 안 나와요)`))return;ls.set('mr-items-custom',getCustom().filter(x=>x.id!==it.id));drawInv();};}
     g.appendChild(c);}));}
@@ -2818,6 +2957,168 @@ ciForm.onsubmit=e=>{e.preventDefault();if(!canAddCI())return;const nm=document.g
   ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canAddCI();drawInv();
   document.getElementById('invSum').insertAdjacentHTML('beforeend',`<br>「${nm.value.trim().replace(/[<&>]/g,'')}」(${RAR[ciR].n})을 만들었어요! 이제 뽑기에서 나와요.`);};
 document.getElementById('invOpen').onclick=()=>{invWho='';ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canAddCI();drawInv();invDlg.showModal();};
+
+/* ---------- 아이템 교환·선물 ----------
+   mr-trades = [{id, from, to, give:'아이템키', want:'아이템키'|null(선물), st:'wait'|'done'|'no'|'cancel', d, at}]
+   받는 사람이 '받기/수락'을 누르는 순간, 두 사람이 아직 그 아이템을 갖고 있는지 확인하고 주고받아요. */
+const getTrades=()=>{const a=ls.get('mr-trades',[]);return Array.isArray(a)?a:[];};
+const itemOf=k=>allItems().find(i=>i.k===k)||{k,n:'(없어진 아이템)',r:'N'};
+let tdItem=null,tdMode='gift',tdWant=null;
+function openTrade(it){tdItem=it;tdMode='gift';tdWant=null;const f=document.getElementById('tdForm');f.hidden=false;
+  document.getElementById('tdWhat').textContent=`「${it.n}」을(를) ${NM[OTHER[ls.get('mr-user','')]]}에게`;drawTdForm();f.scrollIntoView({block:'nearest'});}
+function drawTdForm(){const you=OTHER[ls.get('mr-user','')],ym=myShop(you);
+  document.querySelectorAll('#tdMode button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===tdMode);b.onclick=()=>{tdMode=b.dataset.m;drawTdForm();};});
+  document.getElementById('tdSwap').hidden=tdMode!=='swap';document.getElementById('tdSwapLbl').textContent=`${NM[you]}의 아이템 중 받고 싶은 걸 골라요`;
+  const pk=document.getElementById('tdPick');pk.innerHTML='';const have=allItems().filter(i=>ym.items[i.k]);
+  if(!have.length)pk.innerHTML=`<span class="none">${NM[you]}에게 아직 아이템이 없어요.</span>`;
+  have.forEach(i=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',i.k===tdWant);b.innerHTML='<img alt=""><span></span>';b.querySelector('img').src=itemImg(i);b.querySelector('span').textContent=i.n;b.onclick=()=>{tdWant=i.k;drawTdForm();};pk.appendChild(b);});
+  document.getElementById('tdSend').textContent=tdMode==='gift'?'선물 보내기':'교환 제안하기';
+  document.getElementById('tdSend').disabled=tdMode==='swap'&&!tdWant;}
+document.getElementById('tdCancel').onclick=()=>{document.getElementById('tdForm').hidden=true;};
+document.getElementById('tdForm').onsubmit=e=>{e.preventDefault();const me=ls.get('mr-user','');if(!tdItem||!me)return;if(tdMode==='swap'&&!tdWant)return;
+  const a=getTrades();a.push({id:Date.now(),from:me,to:OTHER[me],give:tdItem.k,want:tdMode==='swap'?tdWant:null,st:'wait',d:Date.now()});ls.set('mr-trades',a);
+  sendPush('미니룸 🎁 아이템','아이템 교환 제안이 왔어요','trade-'+Date.now());
+  document.getElementById('tdForm').hidden=true;drawInv();};
+function setTrade(id,st){const a=getTrades(),t=a.find(x=>x.id===id);if(!t)return;t.st=st;t.at=Date.now();ls.set('mr-trades',a);}
+function acceptTrade(t){const all=getShop(),A=all[t.from]=all[t.from]||{},B=all[t.to]=all[t.to]||{};A.items=A.items||{};B.items=B.items||{};
+  if(!(A.items[t.give]>0)){alert(`${NM[t.from]}에게 이제 「${itemOf(t.give).n}」이(가) 없어서 받을 수 없어요.`);setTrade(t.id,'cancel');drawInv();return;}
+  if(t.want&&!(B.items[t.want]>0)){alert(`내게 「${itemOf(t.want).n}」이(가) 없어서 교환할 수 없어요.`);return;}
+  const mv=(X,Y,k)=>{X.items[k]-=1;if(X.items[k]<=0)delete X.items[k];Y.items[k]=(Y.items[k]||0)+1;};
+  mv(A,B,t.give);if(t.want)mv(B,A,t.want);ls.set('mr-shop',all);setTrade(t.id,'done');try{squeak(true);}catch(e){}drawInv();}
+function trLine(t,me){const li=document.createElement('li'),g=itemOf(t.give),w=t.want?itemOf(t.want):null;
+  li.innerHTML='<img alt=""><span></span>';li.querySelector('img').src=itemImg(g);
+  li.querySelector('span').textContent=t.from===me?(w?`${NM[t.to]}에게 「${g.n}」 ↔ 「${w.n}」 교환을 제안했어요`:`${NM[t.to]}에게 「${g.n}」을(를) 선물했어요`)
+    :(w?`${josaIG(NM[t.from])} 「${g.n}」을(를) 주고 내 「${w.n}」을(를) 원해요`:`${josaIG(NM[t.from])} 「${g.n}」을(를) 선물했어요`);
+  return li;}
+function drawTrades(){const me=ls.get('mr-user',''),box=document.getElementById('trBox');box.innerHTML='';if(!me)return;
+  const ts=getTrades().filter(t=>t.st==='wait'),inc=ts.filter(t=>t.to===me),out=ts.filter(t=>t.from===me);
+  if(inc.length){box.insertAdjacentHTML('beforeend','<h3>받은 선물·교환 제안</h3><ul id="trIn"></ul>');const ul=box.querySelector('#trIn');
+    inc.forEach(t=>{const li=trLine(t,me),ok=document.createElement('button'),no=document.createElement('button');ok.className='ok';ok.textContent=t.want?'수락':'받기';no.textContent=t.want?'거절':'안 받기';
+      ok.onclick=()=>acceptTrade(t);no.onclick=()=>{setTrade(t.id,'no');drawInv();};li.append(ok,no);ul.appendChild(li);});}
+  if(out.length){box.insertAdjacentHTML('beforeend','<h3>내가 보낸 것 (기다리는 중)</h3><ul id="trOut"></ul>');const ul=box.querySelector('#trOut');
+    out.forEach(t=>{const li=trLine(t,me),c=document.createElement('button');c.textContent='취소';c.onclick=()=>{setTrade(t.id,'cancel');drawInv();};li.appendChild(c);ul.appendChild(li);});}}
+function drawInvBadge(){const me=ls.get('mr-user',''),n=getTrades().filter(t=>t.st==='wait'&&t.to===me).length;document.getElementById('invOpen').textContent=n?`인벤토리 🎁${n}`:'인벤토리';}
+/* ---------- 초콜릿 게임: 동전 던지기, 슬롯 머신 ---------- */
+const SLOT=['🍫','🍓','⭐','💎','🍀','🔔'];let btBusy=false;
+function drawBet(){const m=myShop(),q=document.getElementById('btQuick');q.innerHTML='';
+  [10,50,100].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>{document.getElementById('btAmt').value=v;};q.appendChild(b);});
+  const all=document.createElement('button');all.type='button';all.textContent='올인';all.onclick=()=>{document.getElementById('btAmt').value=myShop().choc;};q.appendChild(all);
+  const out=playsLeft()<=0;document.querySelectorAll('#jobBet .bt-need').forEach(b=>b.disabled=btBusy||m.choc<1||(b.closest('#gpBj')&&bj.on)||(b.closest('#gpHl')&&hl.on)||(out&&!b.closest('#gpDuel')));}
+function betAmt(){const v=Math.floor(+document.getElementById('btAmt').value||0),c=myShop().choc,msg=document.getElementById('btMsg');
+  if(v<1){msg.textContent='1개 이상 걸어 주세요.';return 0;}if(v>c){msg.textContent=`초콜릿이 모자라요. (지금 🍫${c}개)`;return 0;}return v;}
+function betDone(bet,win,text){updShop(m=>{m.choc+=win-bet;m.betIn=(m.betIn||0)+bet;m.betOut=(m.betOut||0)+win;});
+  document.getElementById('btMsg').textContent=text+(win>bet?` 🍫${win-bet}개를 땄어요!`:win===bet?' 본전이에요.':` 🍫${bet-win}개를 잃었어요.`);try{squeak(win>bet);}catch(e){}
+  btBusy=false;drawJobHead();}
+document.querySelectorAll('#jobBet [data-c]').forEach(b=>b.onclick=()=>{if(btBusy)return;const bet=betAmt();if(!bet||!usePlay())return;btBusy=true;drawBet();
+  const pick=b.dataset.c,res=Math.random()<.5?'H':'T',coin=document.getElementById('btCoin');coin.textContent='?';coin.classList.remove('flip');void coin.offsetWidth;coin.classList.add('flip');
+  document.getElementById('btMsg').textContent='휘리릭…';
+  setTimeout(()=>{coin.textContent=res==='H'?'앞':'뒤';betDone(bet,pick===res?bet*2:0,`${res==='H'?'앞면':'뒷면'}! ${pick===res?'맞혔어요.':'틀렸어요.'}`);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:900);});
+document.getElementById('btSpin').onclick=()=>{if(btBusy)return;const bet=betAmt();if(!bet||!usePlay())return;btBusy=true;drawBet();
+  const R=document.getElementById('btReels'),sp=[...R.children],res=[0,0,0].map(()=>SLOT[Math.floor(Math.random()*SLOT.length)]);R.classList.remove('win');R.classList.add('spin');
+  document.getElementById('btMsg').textContent='드르르륵…';const tk=setInterval(()=>sp.forEach(s=>s.textContent=SLOT[Math.floor(Math.random()*SLOT.length)]),80);
+  setTimeout(()=>{clearInterval(tk);R.classList.remove('spin');sp.forEach((s,i)=>s.textContent=res[i]);
+    const same=Math.max(...res.map(x=>res.filter(y=>y===x).length));let mult=0,t='꽝!';
+    if(same===3){mult=res[0]==='🍫'?15:8;t=res[0]==='🍫'?'🍫🍫🍫 잭팟!!':'같은 그림 3개!';R.classList.add('win');}else if(same===2){mult=1.5;t='같은 그림 2개!';}
+    betDone(bet,Math.floor(bet*mult),t);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:1100);};
+
+/* ---------- 게임장: 블랙잭 · 하이로우 · 주사위 · 가위바위보 · 복권 · 둘이 대결 ---------- */
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const say=t=>{document.getElementById('btMsg').textContent=t;};
+function takeBet(n){if(n<1||myShop().choc<n)return false;updShop(m=>{m.choc-=n;m.betIn=(m.betIn||0)+n;});drawJobHead();return true;}   // 판돈을 먼저 내요
+function payOut(n){if(n>0)updShop(m=>{m.choc+=n;m.betOut=(m.betOut||0)+n;});drawJobHead();}
+// 카드 (1=A, 11=J, 12=Q, 13=K)
+const SUITS=['♠','♥','♦','♣'],RANK=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':String(r);
+function newDeck(){const d=[];for(const s of SUITS)for(let r=1;r<=13;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+function cardEl(c,hide){const e=document.createElement('span');e.className='card'+(hide?' back':(c.s==='♥'||c.s==='♦'?' red':''));e.innerHTML=hide?'':`${RANK(c.r)}<br>${c.s}`;e.setAttribute('aria-label',hide?'뒤집힌 카드':`${c.s} ${RANK(c.r)}`);return e;}
+// 블랙잭
+let bj={on:false};
+const bjVal=h=>{let t=0,a=0;h.forEach(c=>{const v=c.r===1?11:Math.min(10,c.r);t+=v;if(c.r===1)a++;});while(t>21&&a){t-=10;a--;}return t;};
+function bjDraw(showAll){const d=document.getElementById('bjD'),p=document.getElementById('bjP');d.innerHTML='';p.innerHTML='';
+  (bj.d||[]).forEach((c,i)=>d.appendChild(cardEl(c,!showAll&&i===1)));(bj.p||[]).forEach(c=>p.appendChild(cardEl(c)));
+  document.getElementById('bjDs').textContent=bj.d?(showAll?bjVal(bj.d):'?'):'';document.getElementById('bjPs').textContent=bj.p?bjVal(bj.p):'';
+  ['bjHit','bjStand'].forEach(id=>document.getElementById(id).hidden=!bj.on);
+  document.getElementById('bjDbl').hidden=!(bj.on&&bj.p.length===2&&myShop().choc>=bj.bet);document.getElementById('bjDeal').hidden=bj.on;drawBet();}
+function bjEnd(text,pay){bj.on=false;payOut(pay);bjDraw(true);say(text+(pay>bj.bet?` 🍫${pay-bj.bet}개를 땄어요!`:pay===bj.bet?' 판돈을 돌려받았어요.':` 🍫${bj.bet}개를 잃었어요.`));try{squeak(pay>bj.bet);}catch(e){}}
+function bjDealer(){while(bjVal(bj.d)<17)bj.d.push(bj.deck.pop());const p=bjVal(bj.p),d=bjVal(bj.d);
+  if(d>21)bjEnd(`딜러 ${d}, 버스트!`,bj.bet*2);else if(p>d)bjEnd(`${p} 대 ${d}, 이겼어요!`,bj.bet*2);else if(p===d)bjEnd(`${p} 대 ${d}, 비겼어요.`,bj.bet);else bjEnd(`${p} 대 ${d}, 졌어요.`,0);}
+document.getElementById('bjDeal').onclick=()=>{if(bj.on)return;const bet=betAmt();if(!bet||playsLeft()<=0&&!usePlay())return;if(!takeBet(bet))return;usePlay();const deck=newDeck();
+  bj={on:true,bet,deck,p:[deck.pop(),deck.pop()],d:[deck.pop(),deck.pop()]};say('히트(한 장 더) 또는 스탠드(멈추기)를 골라요.');
+  const pb=bjVal(bj.p)===21,db=bjVal(bj.d)===21;
+  if(pb||db){bj.on=false;if(pb&&db)bjEnd('둘 다 블랙잭! 비겼어요.',bet);else if(pb)bjEnd('블랙잭!! 🎉',Math.floor(bet*2.5));else bjEnd('딜러 블랙잭…',0);return;}bjDraw(false);};
+document.getElementById('bjHit').onclick=()=>{if(!bj.on)return;bj.p.push(bj.deck.pop());const v=bjVal(bj.p);if(v>21)bjEnd(`${v}, 버스트!`,0);else if(v===21)bjDealer();else bjDraw(false);};
+document.getElementById('bjStand').onclick=()=>{if(bj.on)bjDealer();};
+document.getElementById('bjDbl').onclick=()=>{if(!bj.on||bj.p.length!==2||!takeBet(bj.bet))return;bj.bet*=2;bj.p.push(bj.deck.pop());const v=bjVal(bj.p);if(v>21)bjEnd(`더블! ${v}, 버스트!`,0);else bjDealer();};
+// 하이로우: 확률에 맞춰 배수가 정해져요 (같은 숫자는 실패)
+let hl={on:false};
+const hlMult=(r,up)=>{const ok=up?13-r:r-1;return ok?Math.max(1.05,Math.round(0.96*13/ok*100)/100):0;};
+function hlDraw(){const c=document.getElementById('hlCards');c.innerHTML='';(hl.seen||[]).slice(-5).forEach(x=>c.appendChild(cardEl(x)));
+  const r=hl.cur&&hl.cur.r;['hlHi','hlLo','hlCash'].forEach(id=>document.getElementById(id).hidden=!hl.on);document.getElementById('hlStart').hidden=hl.on;
+  if(hl.on){const hi=hlMult(r,true),lo=hlMult(r,false);const H=document.getElementById('hlHi'),L=document.getElementById('hlLo');
+    H.textContent=hi?`높다 ×${hi}`:'높다 (없음)';H.disabled=!hi;L.textContent=lo?`낮다 ×${lo}`:'낮다 (없음)';L.disabled=!lo;}
+  document.getElementById('hlPot').innerHTML=hl.on?`지금 판돈 <b>🍫${hl.pot}</b> · 맞힌 횟수 ${hl.n}`:'';drawBet();}
+document.getElementById('hlStart').onclick=()=>{if(hl.on)return;const bet=betAmt();if(!bet||playsLeft()<=0&&!usePlay())return;if(!takeBet(bet))return;usePlay();const deck=newDeck(),c=deck.pop();hl={on:true,bet,pot:bet,n:0,deck,cur:c,seen:[c]};say('다음 카드는 높을까요, 낮을까요?');hlDraw();};
+function hlGuess(up){if(!hl.on)return;const m=hlMult(hl.cur.r,up),c=hl.deck.pop();hl.seen.push(c);
+  const ok=up?c.r>hl.cur.r:c.r<hl.cur.r;hl.cur=c;
+  if(ok){hl.pot=Math.floor(hl.pot*m);hl.n++;say(`${RANK(c.r)}! 맞혔어요. 더 갈까요, 챙길까요?`);try{squeak(true);}catch(e){}if(hl.deck.length<2){hlCashOut();return;}hlDraw();}
+  else{hl.on=false;say(`${RANK(c.r)}… 아쉬워요! 🍫${hl.bet}개를 잃었어요.`);try{squeak(false);}catch(e){}hlDraw();}}
+function hlCashOut(){if(!hl.on)return;hl.on=false;payOut(hl.pot);say(`🍫${hl.pot}개를 챙겼어요!${hl.pot>hl.bet?` (+${hl.pot-hl.bet})`:''}`);hlDraw();}
+document.getElementById('hlHi').onclick=()=>hlGuess(true);document.getElementById('hlLo').onclick=()=>hlGuess(false);document.getElementById('hlCash').onclick=hlCashOut;
+// 주사위 맞히기
+const DIE=['⚀','⚁','⚂','⚃','⚄','⚅'];
+document.querySelectorAll('#gpDice [data-n]').forEach(b=>b.onclick=()=>{if(btBusy)return;const bet=betAmt();if(!bet||!usePlay())return;btBusy=true;drawBet();
+  const pick=b.dataset.n,n=1+Math.floor(Math.random()*6),f=document.getElementById('dcFace');f.classList.remove('roll');void f.offsetWidth;f.classList.add('roll');f.textContent='🎲';say('데굴데굴…');
+  setTimeout(()=>{f.textContent=DIE[n-1];const win=pick==='odd'?n%2===1:pick==='even'?n%2===0:+pick===n;
+    betDone(bet,win?bet*(pick==='odd'||pick==='even'?2:5):0,`${n}이(가) 나왔어요! ${win?'맞혔어요.':'틀렸어요.'}`.replace(/(\d)이\(가\)/,(m,d)=>d+('13678'.includes(d)?'이':'가')));},reduce()?0:550);});
+// 가위바위보
+const RPS=['✌️','✊','✋'],RPSN=['가위','바위','보'];
+document.querySelectorAll('#gpRps [data-r]').forEach(b=>b.onclick=()=>{if(btBusy)return;const bet=betAmt();if(!bet||!usePlay())return;btBusy=true;drawBet();
+  const me=+b.dataset.r,com=Math.floor(Math.random()*3);document.getElementById('rpsMe').textContent=RPS[me];const ce=document.getElementById('rpsCom');let i=0;say('가위! 바위! 보!');
+  const tk=setInterval(()=>{ce.textContent=RPS[i++%3];},90);
+  setTimeout(()=>{clearInterval(tk);ce.textContent=RPS[com];const r=(me-com+3)%3;   // 1: 이김, 0: 비김, 2: 짐
+    betDone(bet,r===1?bet*2:r===0?bet:0,`컴퓨터는 ${RPSN[com]}! ${r===1?'이겼어요.':r===0?'비겼어요.':'졌어요.'}`);},reduce()?0:700);});
+// 복권 긁기: 사는 순간 당첨 여부가 정해지고, 긁어서 확인해요
+const SC_PRICE=10,SC_SYM=['🍫','💎','⭐','🍀','🍓'],SC_PRIZE={'🍫':100,'💎':50,'⭐':30,'🍀':20,'🍓':10},SC_ODDS=[['🍫',.02],['💎',.04],['⭐',.06],['🍀',.10],['🍓',.15]];
+let sc=null;
+function makeTicket(){let x=Math.random(),win=null;for(const [s,p] of SC_ODDS){if((x-=p)<0){win=s;break;}}
+  const cells=[];if(win)cells.push(win,win,win);const cnt={};cells.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+  while(cells.length<9){const s=SC_SYM[Math.floor(Math.random()*SC_SYM.length)];if(s===win||(cnt[s]||0)>=2)continue;cnt[s]=(cnt[s]||0)+1;cells.push(s);}
+  for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}return{cells,win,open:Array(9).fill(false),paid:false};}
+function drawScratchBtns(){const buy=document.getElementById('scBuy');buy.disabled=(sc&&!sc.paid)||myShop().choc<SC_PRICE||playsLeft()<=0;document.getElementById('scAll').hidden=!(sc&&!sc.paid);
+  if(!sc)document.getElementById('scGrid').className='sc-grid empty';}
+function scReveal(i){if(!sc||sc.paid||sc.open[i])return;sc.open[i]=true;document.getElementById('scGrid').children[i].classList.add('on');
+  if(sc.open.every(Boolean)){sc.paid=true;const pr=sc.win?SC_PRIZE[sc.win]:0;
+    if(sc.win)[...document.getElementById('scGrid').children].forEach((c,k)=>{if(sc.cells[k]===sc.win)c.classList.add('hit');});
+    payOut(pr);say(pr?`${sc.win} 3개! 🍫${pr}개 당첨!`:'꽝! 다음 기회에…');try{squeak(!!pr);}catch(e){}drawScratchBtns();}}
+document.getElementById('scBuy').onclick=()=>{if(sc&&!sc.paid)return;if(playsLeft()<=0){usePlay();return;}if(!takeBet(SC_PRICE))return;usePlay();sc=makeTicket();const g=document.getElementById('scGrid');g.className='sc-grid';g.innerHTML='';
+  sc.cells.forEach((c,i)=>{const d=document.createElement('div');d.className='sc-cell';d.textContent=c;d.dataset.i=i;g.appendChild(d);});say('손가락이나 마우스로 문질러서 긁어 보세요!');drawScratchBtns();};
+document.getElementById('scAll').onclick=()=>{if(sc)sc.open.forEach((o,i)=>scReveal(i));};
+{const g=document.getElementById('scGrid');let down=false;const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.classList.contains('sc-cell'))scReveal(+el.dataset.i);};
+  g.addEventListener('pointerdown',e=>{down=true;hit(e);});addEventListener('pointerup',()=>down=false);g.addEventListener('pointermove',e=>{if(down)hit(e);});}
+// 둘이 대결: 신청한 사람이 먼저 주사위를 굴려 두고(결과는 숨김), 상대가 받아 주면 그때 굴려서 비교
+const getDuels=()=>{const a=ls.get('mr-duels',[]);return Array.isArray(a)?a:[];};
+const duelsForMe=()=>{const me=ls.get('mr-user','');return getDuels().filter(d=>d.st==='wait'&&d.to===me);};
+const roll2=()=>[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+function drawDuel(){const me=ls.get('mr-user',''),box=document.getElementById('duBox'),all=getDuels();box.innerHTML='';if(!me)return;
+  const inc=all.filter(d=>d.st==='wait'&&d.to===me),out=all.filter(d=>d.st==='wait'&&d.from===me),done=all.filter(d=>d.st==='done'&&(d.to===me||d.from===me)).sort((a,b)=>b.at-a.at).slice(0,5);
+  const sec=(t,id)=>{box.insertAdjacentHTML('beforeend',`<h4>${t}</h4><ul id="${id}"></ul>`);return box.querySelector('#'+id);};
+  if(inc.length){const ul=sec('받은 대결 신청','duIn');inc.forEach(d=>{const li=document.createElement('li');li.innerHTML=`<span>${josaIG(NM[d.from])} 🍫${d.bet} 걸고 대결을 신청했어요</span>`;
+    const ok=document.createElement('button'),no=document.createElement('button');ok.className='ok';ok.textContent=`받아들이기 (🍫${d.bet})`;no.textContent='거절';ok.onclick=()=>acceptDuel(d.id);no.onclick=()=>endDuel(d.id,'no');li.append(ok,no);ul.appendChild(li);});}
+  if(out.length){const ul=sec('보낸 대결 (기다리는 중)','duOut');out.forEach(d=>{const li=document.createElement('li');li.innerHTML=`<span>${NM[d.to]}에게 🍫${d.bet} 대결 신청</span>`;const c=document.createElement('button');c.textContent='취소';c.onclick=()=>endDuel(d.id,'cancel');li.appendChild(c);ul.appendChild(li);});}
+  if(done.length){const ul=sec('최근 대결 결과','duDone');done.forEach(d=>{const li=document.createElement('li'),sa=d.a[0]+d.a[1],sb=d.b[0]+d.b[1],w=sa>sb?d.from:sb>sa?d.to:null;
+    li.innerHTML=`<span>${NM[d.from]} ${DIE[d.a[0]-1]}${DIE[d.a[1]-1]} ${sa} vs ${sb} ${DIE[d.b[0]-1]}${DIE[d.b[1]-1]} ${NM[d.to]} → ${w?`<b>${NM[w]} 승리</b> (🍫${d.bet*2})`:'무승부'}</span>`;ul.appendChild(li);});}}
+document.getElementById('duNew').onclick=()=>{const me=ls.get('mr-user','');if(!me)return;const bet=betAmt();if(!bet||!takeBet(bet))return;
+  const a=getDuels();a.push({id:Date.now(),from:me,to:OTHER[me],bet,a:roll2(),st:'wait',d:Date.now()});ls.set('mr-duels',a);
+  sendPush('미니룸 🎲 대결','주사위 대결 신청이 왔어요','duel-'+Date.now());say(`${NM[OTHER[me]]}에게 🍫${bet} 대결을 신청했어요! 받아 주면 결과가 나와요.`);drawDuel();};
+function endDuel(id,st){const a=getDuels(),d=a.find(x=>x.id===id);if(!d||d.st!=='wait')return;d.st=st;d.at=Date.now();
+  const all=getShop(),A=all[d.from]=all[d.from]||{};A.choc=(A.choc||0)+d.bet;ls.set('mr-shop',all);ls.set('mr-duels',a);   // 취소·거절이면 신청한 사람에게 돌려줘요
+  say(st==='no'?'대결을 거절했어요.':'대결 신청을 취소했어요. 초콜릿을 돌려받았어요.');drawJobHead();}
+function acceptDuel(id){const a=getDuels(),d=a.find(x=>x.id===id),me=ls.get('mr-user','');if(!d||d.st!=='wait'||d.to!==me)return;
+  if(myShop().choc<d.bet){say(`초콜릿이 모자라요. 🍫${d.bet}개가 필요해요.`);return;}
+  d.b=roll2();d.st='done';d.at=Date.now();const sa=d.a[0]+d.a[1],sb=d.b[0]+d.b[1];
+  const all=getShop(),A=all[d.from]=all[d.from]||{},B=all[d.to]=all[d.to]||{};B.choc=(B.choc||0)-d.bet;
+  if(sa>sb)A.choc=(A.choc||0)+d.bet*2;else if(sb>sa)B.choc+=d.bet*2;else{A.choc=(A.choc||0)+d.bet;B.choc+=d.bet;}
+  ls.set('mr-shop',all);ls.set('mr-duels',a);sendPush('미니룸 🎲 대결','대결 결과가 나왔어요','duelres-'+d.id);
+  say(`${NM[d.from]} ${sa} vs ${sb} 나 → ${sb>sa?`이겼어요! 🍫${d.bet*2}개를 가져와요 🎉`:sa>sb?`졌어요… ${NM[d.from]}의 승리`:'무승부! 서로 돌려받아요.'}`);try{squeak(sb>=sa);}catch(e){}drawJobHead();}
 
 /* ---------- 흔들목마: 우리가 하고 싶은 것 (DATE) ---------- */
 const dtDlg=document.getElementById('dtDlg');let dtTab='wish';
