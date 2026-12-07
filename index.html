@@ -549,6 +549,15 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .inv-card img{width:48px;image-rendering:pixelated;display:block;margin:0 auto 6px}
 .inv-card b{display:block;font-size:12px;color:#4a3a42}.inv-card small{font-size:10.5px;color:var(--rc);font-weight:700}
 .inv-card .cnt{position:absolute;top:4px;right:6px;font-size:11px;font-weight:700;color:#fff;background:var(--rc);border-radius:999px;padding:0 6px}
+.inv-card .mine{position:absolute;top:4px;left:6px;font-size:10px;color:#b39aa6}
+.inv-card .del{position:absolute;bottom:2px;right:4px;appearance:none;border:none;background:none;color:#c9a0b2;font-size:14px;cursor:pointer;padding:0 2px}
+#ciOpen{margin-top:10px}
+.ci-form{margin-top:10px}.ci-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ci-top .ph-pick{flex:none;padding:7px 14px}
+#ciPrev{width:72px;height:72px;image-rendering:pixelated;border:2px solid #f3cdd8;border-radius:10px;background:#fff}
+.ci-hint{font-size:12px;color:#8a7a80;flex:1}
+#ciRar{margin:0}
+#ciForm .ghost{width:auto;margin:0;padding:6px 14px}#ciForm .solid{white-space:nowrap;padding:6px 16px}
 .inv-card.no{border-color:#eee;background:#fafafa}.inv-card.no img{filter:brightness(0);opacity:.15}.inv-card.no b{color:#c0b8bc}
 @media (prefers-reduced-motion:reduce){.gc-machine.spin .gc-dome i,.gc-machine.spin .gc-knob,.gc-card,.wk-belt.no{animation:none}.wk-belt img{transition:none}}
 /* 선물 팝업 (옛날 윈도우 스타일) */
@@ -891,8 +900,8 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <p class="sh-bal" id="jobBal" aria-live="polite"></p>
   <div class="tv-tabs" role="tablist" id="jobTabs"><button role="tab" aria-selected="true" data-p="work">아르바이트</button><button role="tab" aria-selected="false" data-p="gacha">뽑기</button></div>
   <div id="jobWork">
-    <p class="sh-help">초콜릿을 알맞은 상자에 담아 주세요! 20초 동안 맞게 담은 만큼 🍫를 받아요. 5개 연속이면 보너스 +1</p>
-    <div class="gm-bar"><span>담은 개수 <b id="wkScore">0</b></span><span class="gm-time"><i id="wkTime"></i></span><span>남은 시간 <b id="wkSec">20</b>초</span></div>
+    <p class="sh-help">초콜릿을 알맞은 상자에 담아 주세요! 30초 동안 맞게 담은 만큼 🍫를 받아요. 5개 연속이면 보너스 +1<br>알바는 하루 5번 무료, 그다음부터는 🍫10개를 내면 횟수 제한 없이 더 할 수 있어요.</p>
+    <div class="gm-bar"><span>담은 개수 <b id="wkScore">0</b></span><span class="gm-time"><i id="wkTime"></i></span><span>남은 시간 <b id="wkSec">30</b>초</span></div>
     <div class="wk-belt" id="wkBelt"><img id="wkItem" alt=""><span class="wk-pop" id="wkPop"></span></div>
     <div class="wk-btns" id="wkBtns"></div>
     <p class="gm-msg" id="wkMsg" role="status"></p>
@@ -903,7 +912,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
     <div class="gc-btns"><button class="solid" id="gc1">1회 뽑기 · 🍫10</button><button class="solid" id="gc10">10회 뽑기 · 🍫90</button></div>
     <p class="gm-msg" id="gcMsg" role="status"></p>
     <div class="gc-res" id="gcRes" aria-live="polite"></div>
-    <details class="gc-rate"><summary>확률 안내</summary><p>일반 60% · 레어 28% · 에픽 10% · 전설 2%<br>같은 등급 안에서는 아이템마다 확률이 같아요. 10회 뽑기에는 레어 이상이 1개 이상 꼭 들어 있어요.</p></details>
+    <details class="gc-rate"><summary>확률 안내</summary><p>일반 60% · 레어 28% · 에픽 10% · 전설 2%<br>같은 등급 안에서는 아이템마다(직접 만든 아이템 포함) 확률이 같아요. 10회 뽑기에는 레어 이상이 1개 이상 꼭 들어 있어요.</p></details>
   </div>
 </dialog>
 <dialog class="dlg wide" id="invDlg" aria-labelledby="invTitle">
@@ -911,6 +920,14 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <div class="tv-tabs" role="tablist" id="invTabs"></div>
   <p class="sh-bal" id="invSum"></p>
   <div class="inv-grid" id="invGrid"></div>
+  <button type="button" class="ghost" id="ciOpen">＋ 나만의 아이템 추가</button>
+  <form class="mv-form ci-form" id="ciForm" hidden>
+    <div class="ci-top"><label class="ph-pick">사진 고르기<input type="file" id="ciFile" accept="image/*" hidden></label><img id="ciPrev" alt="도트로 바뀐 미리보기" hidden><span class="ci-hint" id="ciHint">사진을 고르면 도트 느낌으로 바뀌어요.</span></div>
+    <input id="ciName" maxlength="12" placeholder="아이템 이름 (12자까지)" aria-label="아이템 이름">
+    <div class="chips" id="ciRar" role="group" aria-label="등급"></div>
+    <div class="mv-f"><button type="button" class="ghost" id="ciCancel">취소</button><button class="solid" type="submit">만들기</button></div>
+    <p class="gm-msg" id="ciMsg" role="status"></p>
+  </form>
 </dialog>
 <dialog class="dlg" id="ntDlg" aria-labelledby="ntTitle">
   <div class="dlg-h"><h2 id="ntTitle"><span class="pixt">ALARM</span><span class="memo-sub">미니룸 알림</span></h2><button class="close" data-close aria-label="닫기">×</button></div>
@@ -1549,7 +1566,7 @@ const SB_KEY='sb_publishable_ScL2HuXklpw-2yVmBBEfAw_dF7LnCk8';
 const ACCT_DOMAIN='@miniroom.app';   // 공동 아이디 뒤에 붙는 가짜 이메일 도메인 (Supabase 사용자 만들 때와 동일해야 함)
 const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 // 기기마다 따로 둘 값(mr-acct, mr-user, mr-session, mr-bgm)은 제외
-const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-events','mr-qna','mr-shop','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
+const SYNC=['mr-anni','mr-books','mr-comments','mr-memos','mr-letters','mr-menu','mr-mole','mr-mood','mr-movies','mr-travel','mr-dates','mr-events','mr-qna','mr-shop','mr-items-custom','mr-name','mr-photos','mr-plant','mr-garden','mr-status','mr-lamps','mr-lights','mr-bathlights','mr-weather','miniroom-v2','mr-gift','mr-pref-juhun','mr-pref-geonho'];
 const lastPush={},myPush={};   // myPush: 최근 1분 동안 내가 올린 값들 (늦게 돌아온 메아리를 알아보려고)
 // jsonb는 키 순서를 바꿔 저장하므로, 비교할 때는 키를 정렬한 문자열로 비교
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:a>b?1:0)):x);
@@ -1559,7 +1576,7 @@ const setDirty=a=>{try{localStorage.setItem('mr-dirty',JSON.stringify([...new Se
 /* ---------- 목록 합치기: 두 기기가 같은 목록을 고쳐도 서로의 내용이 지워지지 않게 ----------
    예전에는 목록 전체를 통째로 덮어써서, 오래된 화면을 보던 기기가 저장하면 상대가 방금 남긴 쪽지·일정이 사라졌어요.
    이제는 올리기 직전에 서버의 최신 목록을 받아 와서 '내가 더한 것·지운 것·고친 것'만 거기에 반영해요. */
-const MERGE=new Set(['mr-memos','mr-events','mr-comments','mr-anni','mr-movies','mr-books','mr-menu','mr-travel','mr-dates','mr-letters','mr-qna','mr-shop']);
+const MERGE=new Set(['mr-memos','mr-events','mr-comments','mr-anni','mr-movies','mr-books','mr-menu','mr-travel','mr-dates','mr-letters','mr-qna','mr-shop','mr-items-custom']);
 const base={};   // 키마다 '마지막으로 서버와 맞춰 본 값' (여기서 무엇이 바뀌었는지 비교해요)
 const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const itemKey=x=>{if(x&&typeof x==='object'){if(x.id!=null)return 'i'+x.id;if(typeof x.d==='number'&&x.d>1e11)return 't'+x.d+'|'+(x.u||x.by||'');return 'j'+canon(x);}return 'p'+canon(x);};
@@ -1590,7 +1607,7 @@ function refreshKey(k){   // 서버에서 바뀐 목록을 화면과 메모리�
     else if(k==='mr-dates'){if(open('dtDlg'))drawDates();}
     else if(k==='mr-letters'){onLetters();}
     else if(k==='mr-qna'){render();if(open('qnaDlg'))drawQna();}
-    else if(k==='mr-shop'){if(open('invDlg'))drawInv();if(open('jobDlg'))drawJobHead();}
+    else if(k==='mr-shop'||k==='mr-items-custom'){if(open('invDlg'))drawInv();if(open('jobDlg'))drawJobHead();}
   }catch(e){}}
 async function fetchKV(k){try{const r=await Promise.race([SB.from('kv').select('value').eq('key',k).maybeSingle(),new Promise(res=>setTimeout(()=>res(null),4000))]);
   if(r&&!r.error)return{ok:true,value:r.data?r.data.value:undefined};}catch(e){}return{ok:false};}
@@ -2693,13 +2710,20 @@ document.getElementById('hotQna').onclick=()=>{qnaTab='today';qnaEdit=null;drawQ
 
 /* ---------- 초콜릿 가게: 아르바이트로 🍫 모으고, 🍫로 아이템 뽑기 ----------
    mr-shop = {juhun:{choc, items:{아이템:개수}, shift:{d:'2026-12-07', n:오늘 한 알바 수}, earned, pulls}, geonho:{…}} */
-const SHOP_ITEMS=[{"k": "candy", "n": "알사탕", "r": "N", "s": ["...k.....", "..kpk....", ".kpwpk...", ".kpppk...", "..kpk.kk.", "...k.kpk.", "....kppk.", "....kkk..", "........."], "p": {"k": "#c4406a", "p": "#ff8fb1", "w": "#ffffff"}}, {"k": "balloon", "n": "하트 풍선", "r": "N", "s": [".kk.kk.", "kppkppk", "kpwpppk", "kpppppk", ".kpppk.", "..kpk..", "...k...", "...g...", "..g....", "...g..."], "p": {"k": "#c4406a", "p": "#ff9fbe", "w": "#ffffff", "g": "#9a8a9a"}}, {"k": "clover", "n": "네잎클로버", "r": "N", "s": [".kk.kk.", "kggkggk", "kgGkGgk", ".kkkkk.", "kgGkGgk", "kggkggk", ".kk.kk.", "...k...", "....k.."], "p": {"k": "#3f8a4a", "g": "#7cc988", "G": "#b6e8b4"}}, {"k": "ribbon", "n": "분홍 리본", "r": "N", "s": ["kk.....kk", "kppk.kppk", "kpwpkpppp", "kpppkpppk", "kppk.kppk", "kk.kpk.kk", "...kpk...", "..kp.pk..", "..k...k.."], "p": {"k": "#c4406a", "p": "#ff9fbe", "w": "#ffffff"}}, {"k": "button", "n": "곰돌이 단추", "r": "N", "s": [".kk...kk.", "kbbk.kbbk", "kbbbkbbbk", ".kbbbbbk.", ".kbebebk.", ".kbbnbbk.", "..kbbbk..", "...kkk..."], "p": {"k": "#7a4a2a", "b": "#d99d62", "e": "#2b1d18", "n": "#3a2620"}}, {"k": "milk", "n": "딸기우유", "r": "N", "s": ["..kkk..", "..kwk..", ".kwwwk.", "kpppppp", "kpwpppk", "kpppwpk", "kpppppk", "kpppppk", ".kkkkk."], "p": {"k": "#c4406a", "w": "#ffffff", "p": "#ffc2d4"}}, {"k": "star", "n": "별사탕", "r": "N", "s": ["....k....", "...kyk...", "kkkyyykkk", ".kyywyyk.", "..kyyyk..", ".kyykyyk.", ".kyk.kyk.", ".kk...kk."], "p": {"k": "#c99a20", "y": "#ffe066", "w": "#ffffff"}}, {"k": "cookie", "n": "하트 쿠키", "r": "N", "s": [".kk.kk.", "kcckcck", "kcdcccc", "kcccdck", ".kcccck", "..kcck.", "...kk.."], "p": {"k": "#9a6438", "c": "#e9b77a", "d": "#7a4a2a"}}, {"k": "duck", "n": "고무 오리", "r": "R", "s": ["..kkk....", ".kyyyk...", ".kyeyk...", "kkoyyykkk", ".kyyyyyyk", ".kyyyYyyk", "..kyyyyk.", "...kkkk.."], "p": {"k": "#c98a12", "y": "#ffdd55", "Y": "#ffc233", "e": "#3b2a20", "o": "#ff8a3d"}}, {"k": "cactus", "n": "하트 선인장", "r": "R", "s": [".kk.kk.", "kgGkGgk", "kgggggk", ".kgggk.", "..kgk..", "..kgk..", ".kkkkk.", ".kpppk.", ".kpppk.", "..kkk.."], "p": {"k": "#3f6a4a", "g": "#7cc988", "G": "#b6e8b4", "p": "#ff9fbe"}}, {"k": "cupcake", "n": "딸기 컵케이크", "r": "R", "s": ["...kk....", "..krrk...", ".kwwwwk..", "kwwpwwwk.", "kwwwwpwk.", "kkkkkkkk.", ".kcCcCk..", ".kcCcCk..", "..kkkk..."], "p": {"k": "#9a5a6a", "r": "#ff5a6e", "w": "#fff6f0", "p": "#ffc2d4", "c": "#e9b77a", "C": "#d39a5a"}}, {"k": "lollipop", "n": "무지개 막대사탕", "r": "R", "s": [".kkkkk.", "krroyyk", "kbpgoyk", "kbpwgyk", "kbbppgk", ".kkkkk.", "...k...", "...k...", "...k..."], "p": {"k": "#7a6a8a", "r": "#ff7a8a", "o": "#ffb36b", "y": "#ffe066", "g": "#9be08a", "b": "#8fc4ff", "p": "#c9a6ff", "w": "#ffffff"}}, {"k": "bunny", "n": "토끼 인형", "r": "R", "s": [".kk.kk.", ".kpkpk.", ".kwkwk.", "kwwwwwk", "kwewewk", "kwpwpwk", ".kwwwk.", "kwwwwwk", ".kkkkk."], "p": {"k": "#b08a9a", "w": "#fff6f8", "p": "#ffb3c8", "e": "#3b2a2a"}}, {"k": "mug", "n": "커플 머그컵", "r": "R", "s": [".k.k.k..", "..k.k...", "kkkkkkk.", "kwwwwwkk", "kwpwpwk.", "kwwpwwkk", "kwwwwwk.", ".kkkkk.."], "p": {"k": "#7a6a8a", "w": "#ffffff", "p": "#ff8fb1"}}, {"k": "crown", "n": "작은 왕관", "r": "SR", "s": ["k...k...k", "kk.kyk.kk", "kykyyykyk", "kyyyyyyyk", "kyrybyryk", "kyyyyyyyk", "kkkkkkkkk"], "p": {"k": "#b0801a", "y": "#ffd84d", "r": "#ff5a6e", "b": "#6ab0ff"}}, {"k": "bouquet", "n": "꽃다발", "r": "SR", "s": [".kk.kk.kk", "kpwkyykrr", "kppkyykrr", ".kk.kk.kk", "..kgkgkg.", "...kgggk.", "...kpppk.", "....kpk..", ".....k..."], "p": {"k": "#7a4a5a", "p": "#ff9fbe", "w": "#ffffff", "y": "#ffe066", "r": "#ff6a7a", "g": "#7cc988"}}, {"k": "musicbox", "n": "오르골", "r": "SR", "s": ["...kkk...", "...kpk...", "..kkkkk..", ".kwwwwwk.", "kkkkkkkkk", "kpppppppk", "kpyypyypk", "kpppppppk", "kkkkkkkkk"], "p": {"k": "#8a5a7a", "p": "#ffc2d4", "w": "#ffffff", "y": "#ffd84d"}}, {"k": "crystal", "n": "크리스탈 하트", "r": "SR", "s": [".kk.kk.", "kcwkcck", "kwcccbk", "kcccbbk", ".kcbbk.", "..kbk..", "...k..."], "p": {"k": "#5a7ac4", "c": "#bfe6ff", "w": "#ffffff", "b": "#8fbaf2"}}, {"k": "goldchoco", "n": "황금 초콜릿", "r": "SSR", "s": ["kkkkkkkkk", "kyYyYyYyk", "kYwYyYyYk", "kyYyYyYyk", "kYyYyYyYk", "kyYyYyYyk", "kkkkkkkkk"], "p": {"k": "#9a6a10", "y": "#ffd84d", "Y": "#f0b83a", "w": "#fffbe0"}}, {"k": "ring", "n": "커플링", "r": "SSR", "s": ["...kkk...", "..kwcwk..", "...kkk...", ".kkkkkkk.", "ky.....yk", "k.......k", "ky.....yk", ".kyyyyyk.", "..kkkkk.."], "p": {"k": "#b0801a", "y": "#ffd84d", "w": "#ffffff", "c": "#bfe6ff"}}];
+const SHOP_ITEMS=[{"k": "starcat", "n": "별빛 고양이", "s": ["k.........k", "kk.......kk", "kpk.....kpk", "kppkkkkkppk", "kpppppypppp", "kppppyyyppk", "kpwepppwepk", "kpppppppppk", "kpbppmppbpk", "kpppppppppk", ".kpppppppk.", "..kkkkkkk.."], "p": {"k": "#2e2a5a", "p": "#5b5aa8", "y": "#ffe066", "w": "#ffffff", "e": "#ffe066", "b": "#ff9fbe", "m": "#ffb3c8"}, "r": "SSR"}, {"k": "unicorn", "n": "무지개 유니콘", "s": [".......y...", "......yy...", ".....kyk...", "...kkwwwkk.", "..kwwwwwwwk", ".kwwwewwwwk", "kwwwwwwwbwk", "kwwwwwwwwk.", ".kkwwwwwk..", "...krogbk..", "..krogbpk..", "..kkkkkk..."], "p": {"k": "#8a7aa8", "w": "#fffafc", "y": "#ffd84d", "e": "#3b2a3a", "b": "#ffb3c8", "r": "#ff8a9a", "o": "#ffc27a", "g": "#9be08a", "p": "#a9c8ff"}, "r": "SSR"}, {"k": "ring", "n": "커플링", "r": "SR", "s": ["...kkk...", "..kwcwk..", "...kkk...", ".kkkkkkk.", "ky.....yk", "k.......k", "ky.....yk", ".kyyyyyk.", "..kkkkk.."], "p": {"k": "#b0801a", "y": "#ffd84d", "w": "#ffffff", "c": "#bfe6ff"}}, {"k": "penguin", "n": "아기 펭귄", "s": ["...kkkkk...", "..knnnnnk..", ".knnnnnnnk.", ".knwwnwwnk.", "knnewnwennk", "knnwwywwnnk", "knnwwwwwnnk", "kn.wwwwwkn.", ".kwwwwwwwk.", "..kwwwwwk..", "..yy...yy.."], "p": {"k": "#2a2f3e", "n": "#3e4a66", "w": "#ffffff", "e": "#2a2f3e", "y": "#ffb84d"}, "r": "SR"}, {"k": "sheep", "n": "솜사탕 양", "s": ["..k.k.k.k..", ".kpkpkpkpk.", "kpppppppppk", "kppkkkkkppk", "kpkfffffkpk", "kpkfefefkpk", "kpkffbffkpk", "kppkkkkkppk", ".kpppppppk.", "..kk...kk..", "..kk...kk.."], "p": {"k": "#b07a9a", "p": "#ffd6e8", "f": "#fff3e6", "e": "#3b2a2a", "b": "#ffb3c8"}, "r": "SR"}, {"k": "hamster", "n": "딸기 햄스터", "s": ["..g.g......", ".krrrk.....", "krwrrrk.kk.", "krrrwrkkhhk", ".krrrkhhhhk", "..kkkhhhhhk", ".khhhhehhhk", ".khwwhhhhhk", "khwwwwwbhhk", "khhwwwwwhk.", ".kkkkkkkk.."], "p": {"k": "#8a5a3a", "g": "#5fb36c", "r": "#ff5a6e", "w": "#fff3e6", "h": "#f2c48a", "e": "#3b2a20", "b": "#ffb3c8"}, "r": "SR"}, {"k": "crystal", "n": "크리스탈 하트", "r": "R", "s": [".kk.kk.", "kcwkcck", "kwcccbk", "kcccbbk", ".kcbbk.", "..kbk..", "...k..."], "p": {"k": "#5a7ac4", "c": "#bfe6ff", "w": "#ffffff", "b": "#8fbaf2"}}, {"k": "cactus", "n": "하트 선인장", "r": "R", "s": [".kk.kk.", "kgGkGgk", "kgggggk", ".kgggk.", "..kgk..", "..kgk..", ".kkkkk.", ".kpppk.", ".kpppk.", "..kkk.."], "p": {"k": "#3f6a4a", "g": "#7cc988", "G": "#b6e8b4", "p": "#ff9fbe"}}, {"k": "crown", "n": "작은 왕관", "r": "R", "s": ["k...k...k", "kk.kyk.kk", "kykyyykyk", "kyyyyyyyk", "kyrybyryk", "kyyyyyyyk", "kkkkkkkkk"], "p": {"k": "#b0801a", "y": "#ffd84d", "r": "#ff5a6e", "b": "#6ab0ff"}}, {"k": "bouquet", "n": "꽃다발", "r": "R", "s": [".kk.kk.kk", "kpwkyykrr", "kppkyykrr", ".kk.kk.kk", "..kgkgkg.", "...kgggk.", "...kpppk.", "....kpk..", ".....k..."], "p": {"k": "#7a4a5a", "p": "#ff9fbe", "w": "#ffffff", "y": "#ffe066", "r": "#ff6a7a", "g": "#7cc988"}}, {"k": "musicbox", "n": "오르골", "r": "R", "s": ["...kkk...", "...kpk...", "..kkkkk..", ".kwwwwwk.", "kkkkkkkkk", "kpppppppk", "kpyypyypk", "kpppppppk", "kkkkkkkkk"], "p": {"k": "#8a5a7a", "p": "#ffc2d4", "w": "#ffffff", "y": "#ffd84d"}}, {"k": "duck", "n": "고무 오리", "r": "R", "s": ["..kkk....", ".kyyyk...", ".kyeyk...", "kkoyyykkk", ".kyyyyyyk", ".kyyyYyyk", "..kyyyyk.", "...kkkk.."], "p": {"k": "#c98a12", "y": "#ffdd55", "Y": "#ffc233", "e": "#3b2a20", "o": "#ff8a3d"}}, {"k": "candy", "n": "알사탕", "r": "N", "s": ["...k.....", "..kpk....", ".kpwpk...", ".kpppk...", "..kpk.kk.", "...k.kpk.", "....kppk.", "....kkk..", "........."], "p": {"k": "#c4406a", "p": "#ff8fb1", "w": "#ffffff"}}, {"k": "balloon", "n": "하트 풍선", "r": "N", "s": [".kk.kk.", "kppkppk", "kpwpppk", "kpppppk", ".kpppk.", "..kpk..", "...k...", "...g...", "..g....", "...g..."], "p": {"k": "#c4406a", "p": "#ff9fbe", "w": "#ffffff", "g": "#9a8a9a"}}, {"k": "clover", "n": "네잎클로버", "r": "N", "s": [".kk.kk.", "kggkggk", "kgGkGgk", ".kkkkk.", "kgGkGgk", "kggkggk", ".kk.kk.", "...k...", "....k.."], "p": {"k": "#3f8a4a", "g": "#7cc988", "G": "#b6e8b4"}}, {"k": "cookie", "n": "하트 쿠키", "r": "N", "s": [".kk.kk.", "kcckcck", "kcdcccc", "kcccdck", ".kcccck", "..kcck.", "...kk.."], "p": {"k": "#9a6438", "c": "#e9b77a", "d": "#7a4a2a"}}, {"k": "dakbal", "n": "닭발", "r": "N", "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAmCAYAAACCjRgBAAADJElEQVR4Xu2YT0gUcRTHn5YSFQWdJJbYjQ4iIhIhYhERIR6EFQ8FHcJDdArao6cOnjzuIUI6LR2EOogLESYiESKxSMQiEhG5xBLSyV0qYsWK9xvfb9/85v3m3xK2MB9YZpj5zcz3+977vd/MAiQkJCQkJCQktB+XelJ/8Neq8o5Wb4DEEfLm4aS69urMAmzsVGPrOBrVgCT2/NANz20KY6fUsamluuvc7K+3nrH8nlHNhHLOHyCJvf1hVYsaSB9X+z0To2q7nF9UWzrOmT427DHzubSij4Ux42uAhHPRXOxobkKLlASWKz+tx23M917Xp8iMnxGxhEzhXLQUTS4+P31RC8jNvtP7mfkCFEduWoUTzxYe6f1bk/ed/dKKmuySEU8GUDxF3BRuKwUk82Idiv2DsDp3xWXgzNxjeD02FSgcyW5tARw5AbD/Q48v9vXprGBGTBMuA37ipRIhUDyBJsgoiieCTCjxFvxMaAM28VTnO4vL6vZY1ypa689VSWQ33zcf23VSlFDbXlPHyQReQ0YJMrBXdsqma6BZSmgAofnBMxGpjZJ4BMV7srL33dHT2IXat4pohgzjdnt8RBwThUADGHkuHEVnXm40n/G7Efp5ZrYyr8rua/cbTuR3N/Vxir4NVUJYPt2pC5A6m9bjpN6OKPHGRPOYqH+EWt0pNeT0uSGr4QdrB50GAGbSd11juXjeXqtfK9CoflITupM7wxMEv4DQkWddQtHZ3YxY/6AqL6p3JR4NE2ysRO1LSf38xHM6KPocngkEl38sI7+JhlmwTUwRKj3LfMEAmEHkAUYwC+IcoIFkRC35vQBZWYrCFM+ROot5zbWlgr7kXu4pAFuRTeGBGTDhGeErJWGbaEGt0Yzwk/wdR/wBfsIpA2IJ+YFmxOXegmRYvyIIBInmYAm5ulBczDljYjMcRawJdaHAdSAMQUIuD4+HuU0sVBvFfoqO2gWKPurV60C7mODiEfF1Gk/gyvw/QRXi+zrNkRa4w8KMOifUJ+VhZcMW9dAGCP5R/6/N8GbS8ke9hPS3SlxTUucLIzpyBoKI88cWte+gewfxF5MLh9sziFypAAAAAElFTkSuQmCC"}, {"k": "gyeranjjim", "n": "계란찜", "r": "N", "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAiCAYAAAAtZZsLAAABl0lEQVR4Xu2XsUoDQRCGN3JYSYQUV6S0CCIWViLWFqktDFhY+g55At/BMoWghbWFhZWIlYVIELFMkeLAYGWjzJoZ7jazu5Mou3uQD0KK5DLf/rNz2VNqyZK4NP5S/mhn41ty/dXT+8J1MkmBMmWpy5sT2eXdAS1kXlnxylCMpJr7vNzk3ind6w7051JRkSDIecVMBKISyRVfj6Ry/Ydz/SJsCU+BBUv2sDPBstzH9a1aPzxQvsKEJcH+y7P+ytnWtn6HlruStApWkjOgInunsw3wtJbDJckKarmLXaVam+wPzoOZGEsxVL3jRzbJGUGSA/5BUEQx/G03I1kZkoocML3QBSSEKbmAPWxLD4GumYNDCdJ9DlprskCS0taaQIoADk4DxdrNVVE3QjGafOlSWWpiCHp5b9SxSV6wcprp5GuxA9O8jj/JI8PNCHTyJPxoQPSQ4DhL/rhDgl7WA2s7b4X0UaNxwdZLfkhIECK9e+NXERJwKB+/rC22RR6a+rQ4VeqVYOxBMQcEqFeCKWJ9aIohK3mQT44fS8enBP+/PvgAAAAASUVORK5CYII="}, {"k": "beef", "n": "소고기", "r": "N", "img": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAASCAYAAABFGc6jAAABjUlEQVR4Xt2UsUoDQRCGN3IQBS18jRQponAQIjZBEUTQ4sDOh0ilKaOVL6BVOtHCyiZiZxADxiKgIKRIZWuhKFYr/+DczW1ms7H1gyN3m7n555+dPWP+G4WQof1SxYZijp4fg3miSUkg0ry5oJC59yzyayG7p/XthIqZJKgKsQuIDDb3QoYojqgndhp3BEQ+X4f2vlKz9mVIF+754jXfuq/Vud7KVmlO4rO26e36HZav2lRsq56MtXFG64sUQXLgiuCZ/2PwntxLSepIcxNyoCFdrZ6cmvWVZdIgR53bB3v41CfLEtkmt3pGc4Y8yLdWW6LciI1wgwUJqnLb59sbuY733NaxWG68G70704qrNK6o9Hxjh/RHv78hysakZ+zt49sszhfTV9RhQFU4lFvdy1BuAnEci7ahYJecI1SAoIO4msXNRtmBVEDigdhbFpFuAE2Eu0+wLTkWwvwV4MHRqpci190+TV463jwdcjBcQcCi0wgAHu+xr64mKGFxtzUMHEgBxvt5Z8G/wg5cfgBLNuHJaoByEAAAAABJRU5ErkJggg=="}, {"k": "yellowtail", "n": "방어", "s": ["............", "..kk........", ".kbbk....kk.", "kbbbbkkkkbk.", "kbbbyyyyybbk", "kbbeyyyyyyyk", "kwwwwwwwwwk.", ".kwwwwwwwk..", "..kkkkkkk..."], "p": {"k": "#2e4a66", "b": "#6f8fb0", "y": "#ffd84d", "w": "#eef3f8", "e": "#1b1d27"}, "r": "N"}];
 const RAR={N:{n:'일반',c:'#9aa3b8',w:60},R:{n:'레어',c:'#5fb2e4',w:28},SR:{n:'에픽',c:'#9b7be0',w:10},SSR:{n:'전설',c:'#e2a72e',w:2}};
-const JOB_MAX=5,JOB_SEC=20,GACHA1=10,GACHA10=90;   // 하루 알바 횟수, 알바 시간(초), 뽑기 값
-const ITEM_IMG={};SHOP_ITEMS.forEach(it=>{ITEM_IMG[it.k]=pixIcon(it.s,it.p,6);});
+const JOB_MAX=5,JOB_SEC=30,JOB_EXTRA=10,GACHA1=10,GACHA10=90;   // 하루 무료 알바 횟수, 알바 시간(초), 무료 횟수를 다 쓴 뒤 추가 알바 값(🍫), 뽑기 값
+const ITEM_IMG={};SHOP_ITEMS.forEach(it=>{ITEM_IMG[it.k]=it.img||pixIcon(it.s,it.p,6);});   // 닭발·계란찜·소고기는 냉장고 그림을 그대로 써요
+// 나만의 아이템: 두 사람이 사진으로 직접 만든 아이템 (둘이 같이 뽑을 수 있어요). mr-items-custom = [{id, k:'c…', n, r, img, by, d}]
+const getCustom=()=>{const a=ls.get('mr-items-custom',[]);return Array.isArray(a)?a.filter(c=>c&&c.k&&c.img&&RAR[c.r]):[];};
+const allItems=()=>[...SHOP_ITEMS,...getCustom().map(c=>({k:c.k,n:c.n,r:c.r,img:c.img,custom:true,id:c.id,by:c.by}))];
+const itemImg=it=>ITEM_IMG[it.k]||it.img;
 const CHOC=[{k:'milk',n:'밀크',c:'#a0643c',C:'#c98a5a'},{k:'dark',n:'다크',c:'#4a2a1a',C:'#6a3e28'},{k:'white',n:'화이트',c:'#f6ecd8',C:'#fffaf0'}];
 CHOC.forEach(c=>{c.img=pixIcon(["kkkkkkkkkkk","kcCcCcCcCck","kCcCcCcCcCk","kcCcCcCcCck","kCcCcCcCcCk","kkkkkkkkkkk"],{k:'#5a3422',c:c.c,C:c.C},8);});
-const getShop=()=>{const v=ls.get('mr-shop',{});return isObj(v)?v:{};};
+const SHOP_RESET='reset-1';   // ← 초콜릿·아이템·알바 횟수를 모두 처음으로 되돌리고 싶을 때 'reset-2'처럼 번호를 바꿔서 올리세요 (두 사람 모두 0부터)
+const getShop=()=>{const v=ls.get('mr-shop',{});
+  if(!isObj(v)||v._r!==SHOP_RESET){const n={_r:SHOP_RESET};if(isObj(v)&&Object.keys(v).length)ls.set('mr-shop',n);return n;}   // 예전 기록이면 비우고 처음부터
+  return v;};
 const myShop=(u=ls.get('mr-user',''))=>{const s=getShop()[u]||{};return{choc:s.choc||0,items:s.items||{},shift:s.shift||{},earned:s.earned||0,pulls:s.pulls||0};};
 function updShop(fn){const u=ls.get('mr-user','');if(!u)return;const all=getShop(),me=myShop(u);fn(me);all[u]=me;ls.set('mr-shop',all);}
 const shiftsLeft=()=>{const sh=myShop().shift;return JOB_MAX-(sh.d===dkey(today0())?sh.n||0:0);};
@@ -2707,8 +2731,8 @@ const jobDlg=document.getElementById('jobDlg');let jobTab='work';
 function drawJobHead(){const m=myShop();document.getElementById('jobBal').innerHTML=`${meName()||''} 님의 초콜릿 <b>🍫 ${m.choc}</b>개`;
   jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===jobTab));
   document.getElementById('jobWork').hidden=jobTab!=='work';document.getElementById('jobGacha').hidden=jobTab!=='gacha';
-  const left=shiftsLeft();document.getElementById('wkLeft').textContent=`오늘 남은 알바 ${Math.max(0,left)} / ${JOB_MAX}번`;
-  if(!wk.on)document.getElementById('wkStart').disabled=left<=0;
+  const left=shiftsLeft();document.getElementById('wkLeft').textContent=left>0?`오늘 남은 무료 알바 ${left} / ${JOB_MAX}번`:`오늘 무료 알바는 끝! 🍫${JOB_EXTRA}개를 내면 더 할 수 있어요`;
+  if(!wk.on){const st=document.getElementById('wkStart');st.textContent=left>0?(wk.done?'한 번 더':'알바 시작'):`🍫${JOB_EXTRA} 내고 알바`;st.disabled=left<=0&&m.choc<JOB_EXTRA;}
   document.getElementById('gc1').disabled=m.choc<GACHA1||gcBusy;document.getElementById('gc10').disabled=m.choc<GACHA10||gcBusy;}
 jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.onclick=()=>{if(wk.on)return;jobTab=b.dataset.p;drawJobHead();});
 {const bx=document.getElementById('wkBtns');CHOC.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<img alt=""><span></span><kbd>${i+1}</kbd>`;b.querySelector('img').src=c.img;b.querySelector('span').textContent=c.n+' 상자';b.disabled=true;b.onclick=()=>wkAnswer(i);bx.appendChild(b);});}
@@ -2720,8 +2744,8 @@ function wkAnswer(i){if(!wk.on)return;const belt=document.getElementById('wkBelt
     document.getElementById('wkScore').textContent=wk.score;setTimeout(()=>{belt.classList.remove('ok');if(wk.on)wkNext();},120);}
   else{wk.combo=0;pop.textContent='앗!';belt.classList.add('no');try{squeak(false);}catch(e){}}}
 function wkTick(){const left=Math.max(0,wk.end-performance.now());document.getElementById('wkSec').textContent=Math.ceil(left/1000);document.getElementById('wkTime').style.width=(left/(JOB_SEC*10))+'%';if(left<=0)wkEnd();}
-document.getElementById('wkStart').onclick=()=>{if(wk.on||shiftsLeft()<=0)return;
-  updShop(m=>{const d=dkey(today0());m.shift=m.shift.d===d?{d,n:(m.shift.n||0)+1}:{d,n:1};});   // 시작할 때 오늘 횟수에서 하나 씀
+document.getElementById('wkStart').onclick=()=>{if(wk.on)return;const free=shiftsLeft()>0;if(!free&&myShop().choc<JOB_EXTRA)return;
+  updShop(m=>{const d=dkey(today0());m.shift=m.shift.d===d?{d,n:(m.shift.n||0)+1}:{d,n:1};if(!free)m.choc-=JOB_EXTRA;});   // 무료 횟수를 쓰거나, 다 썼으면 🍫10개를 내고 시작
   wk={on:true,score:0,combo:0,bonus:0,end:performance.now()+JOB_SEC*1000,t:setInterval(wkTick,100)};
   document.getElementById('wkScore').textContent='0';document.getElementById('wkMsg').textContent='초콜릿을 알맞은 상자에! (키보드 1·2·3도 돼요)';document.getElementById('wkPop').textContent='';
   document.querySelectorAll('#wkBtns button').forEach(b=>b.disabled=false);document.getElementById('wkStart').disabled=true;wkNext();drawJobHead();};
@@ -2729,13 +2753,13 @@ function wkEnd(){if(!wk.on)return;clearInterval(wk.t);wk.on=false;const pay=wk.s
   document.querySelectorAll('#wkBtns button').forEach(b=>b.disabled=true);
   if(pay)updShop(m=>{m.choc+=pay;m.earned+=pay;});
   document.getElementById('wkMsg').textContent=pay?`수고했어요! 🍫 ${pay}개를 받았어요${wk.bonus?` (보너스 ${wk.bonus}개 포함)`:''}.`:'이번엔 하나도 못 담았어요. 다시 해 볼까요?';
-  document.getElementById('wkStart').textContent=shiftsLeft()>0?'한 번 더':'오늘 알바 끝';drawJobHead();}
+  wk.done=true;drawJobHead();}
 jobDlg.addEventListener('keydown',e=>{if(!wk.on)return;const i={'1':0,'2':1,'3':2}[e.key];if(i!==undefined){e.preventDefault();wkAnswer(i);}});
 jobDlg.addEventListener('close',()=>{if(wk.on)wkEnd();});
 // 뽑기
 let gcBusy=false;
 function rollOne(minR){const pool=Object.entries(RAR).filter(([k])=>!minR||k!=='N'),tot=pool.reduce((a,[,r])=>a+r.w,0);let x=Math.random()*tot,rk='N';
-  for(const [k,r] of pool){if((x-=r.w)<0){rk=k;break;}}const list=SHOP_ITEMS.filter(i=>i.r===rk);return list[Math.floor(Math.random()*list.length)];}
+  for(const [k,r] of pool){if((x-=r.w)<0){rk=k;break;}}const list=allItems().filter(i=>i.r===rk);return list[Math.floor(Math.random()*list.length)];}
 function gacha(n){const cost=n===10?GACHA10:GACHA1;if(gcBusy||myShop().choc<cost)return;gcBusy=true;
   const res=[];for(let i=0;i<n;i++)res.push(rollOne(false));
   if(n===10&&res.every(r=>r.r==='N'))res[Math.floor(Math.random()*10)]=rollOne(true);   // 10회 뽑기는 레어 이상 1개 보장
@@ -2746,7 +2770,7 @@ function gacha(n){const cost=n===10?GACHA10:GACHA1;if(gcBusy||myShop().choc<cost
   const show=()=>{mc.classList.remove('spin');const seen=new Set();
     res.forEach((r,i)=>{const c=document.createElement('div');c.className='gc-card '+r.r;c.style.setProperty('--rc',RAR[r.r].c);c.style.animationDelay=(i*.06)+'s';
       const isNew=!before[r.k]&&!seen.has(r.k);seen.add(r.k);
-      c.innerHTML=`<img alt=""><b></b><small>${RAR[r.r].n}</small>${isNew?'<div class="nw">NEW!</div>':''}`;c.querySelector('img').src=ITEM_IMG[r.k];c.querySelector('b').textContent=r.n;out.appendChild(c);});
+      c.innerHTML=`<img alt=""><b></b><small>${RAR[r.r].n}</small>${isNew?'<div class="nw">NEW!</div>':''}`;c.querySelector('img').src=itemImg(r);c.querySelector('b').textContent=r.n;out.appendChild(c);});
     const best=res.reduce((a,r)=>['N','R','SR','SSR'].indexOf(r.r)>['N','R','SR','SSR'].indexOf(a.r)?r:a,res[0]);
     document.getElementById('gcMsg').textContent=best.r==='SSR'?`✨ 전설 아이템 「${best.n}」이 나왔어요! ✨`:n===1?`「${best.n}」(${RAR[best.r].n})이 나왔어요!`:`${n}개를 뽑았어요! 제일 좋은 건 「${best.n}」(${RAR[best.r].n})`;
     try{squeak(true);}catch(e){}gcBusy=false;drawJobHead();};
@@ -2754,17 +2778,42 @@ function gacha(n){const cost=n===10?GACHA10:GACHA1;if(gcBusy||myShop().choc<cost
 document.getElementById('gc1').onclick=()=>gacha(1);document.getElementById('gc10').onclick=()=>gacha(10);
 placeHot(document.getElementById('hotJob'),[340,318,388,356]);
 document.getElementById('hotJob').onclick=()=>{jobTab='work';document.getElementById('wkMsg').textContent='';document.getElementById('gcMsg').textContent='';document.getElementById('gcRes').innerHTML='';
-  document.getElementById('wkStart').textContent='알바 시작';drawJobHead();jobDlg.showModal();};
+  wk.done=false;drawJobHead();jobDlg.showModal();};
 // 인벤토리 (가진 아이템 보기)
 const invDlg=document.getElementById('invDlg');let invWho='';
-function drawInv(){const me=ls.get('mr-user',''),who=invWho||me,m=myShop(who),owned=SHOP_ITEMS.filter(i=>m.items[i.k]).length;
+function drawInv(){const me=ls.get('mr-user',''),who=invWho||me,m=myShop(who),ALL=allItems(),owned=ALL.filter(i=>m.items[i.k]).length;
   const tabs=document.getElementById('invTabs');tabs.innerHTML='';[me,OTHER[me]].filter(Boolean).forEach(u=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',u===who);b.textContent=u===me?`내 아이템 (${NM[u]})`:`${NM[u]} 아이템`;b.onclick=()=>{invWho=u;drawInv();};tabs.appendChild(b);});
-  document.getElementById('invSum').innerHTML=`🍫 <b>${m.choc}</b>개 · 모은 아이템 <b>${owned}</b> / ${SHOP_ITEMS.length}종 · 지금까지 뽑기 ${m.pulls}번`;
+  document.getElementById('invSum').innerHTML=`🍫 <b>${m.choc}</b>개 · 모은 아이템 <b>${owned}</b> / ${ALL.length}종 · 지금까지 뽑기 ${m.pulls}번`;
   const g=document.getElementById('invGrid');g.innerHTML='';
-  ['SSR','SR','R','N'].forEach(rk=>SHOP_ITEMS.filter(i=>i.r===rk).forEach(it=>{const n=m.items[it.k]||0,c=document.createElement('div');c.className='inv-card'+(n?'':' no');c.style.setProperty('--rc',RAR[it.r].c);
-    c.innerHTML=`<img alt=""><b></b><small>${RAR[it.r].n}</small>${n?`<span class="cnt">×${n}</span>`:''}`;c.querySelector('img').src=ITEM_IMG[it.k];c.querySelector('b').textContent=n?it.n:'???';
-    c.setAttribute('aria-label',n?`${it.n}, ${RAR[it.r].n}, ${n}개`:`아직 없는 ${RAR[it.r].n} 아이템`);g.appendChild(c);}));}
-document.getElementById('invOpen').onclick=()=>{invWho='';drawInv();invDlg.showModal();};
+  ['SSR','SR','R','N'].forEach(rk=>ALL.filter(i=>i.r===rk).forEach(it=>{const n=m.items[it.k]||0,c=document.createElement('div');c.className='inv-card'+(n?'':' no');c.style.setProperty('--rc',RAR[it.r].c);
+    c.innerHTML=`<img alt=""><b></b><small>${RAR[it.r].n}</small>${n?`<span class="cnt">×${n}</span>`:''}`;c.querySelector('img').src=itemImg(it);c.querySelector('b').textContent=n?it.n:'???';
+    c.setAttribute('aria-label',n?`${it.n}, ${RAR[it.r].n}, ${n}개`:`아직 없는 ${RAR[it.r].n} 아이템`);
+    if(it.custom){c.insertAdjacentHTML('beforeend','<span class="mine" title="직접 만든 아이템">✎</span>'+(canCI()?'<button type="button" class="del" aria-label="이 아이템 지우기">×</button>':''));
+      if(canCI())c.querySelector('.del').onclick=()=>{if(!confirm(`직접 만든 아이템 「${it.n}」을 지울까요? (뽑기에서도 더 안 나와요)`))return;ls.set('mr-items-custom',getCustom().filter(x=>x.id!==it.id));drawInv();};}
+    g.appendChild(c);}));}
+/* 나만의 아이템 만들기: 사진 → 24×24 도트 그림 */
+const CI_OWNER='juhun';   // 나만의 아이템을 만들고 지울 수 있는 사람 (주훈만)
+const canCI=()=>ls.get('mr-user','')===CI_OWNER;
+const ciForm=document.getElementById('ciForm');let ciImg=null,ciR='SSR';
+function drawCiRar(){const box=document.getElementById('ciRar');box.innerHTML='';['SSR','SR','R','N'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=RAR[k].n;b.setAttribute('aria-pressed',k===ciR);b.onclick=()=>{ciR=k;drawCiRar();};box.appendChild(b);});}
+function pixelate(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const side=Math.min(im.width,im.height),sx=(im.width-side)/2,sy=(im.height-side)/2;   // 가운데를 정사각형으로 잘라서
+    const mid=document.createElement('canvas');mid.width=mid.height=96;const m=mid.getContext('2d');m.imageSmoothingQuality='high';m.drawImage(im,sx,sy,side,side,0,0,96,96);
+    const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(mid,0,0,24,24);   // 24×24 도트로 줄이기
+    URL.revokeObjectURL(u);res(c.toDataURL('image/png'));};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej();};im.src=u;});}
+document.getElementById('ciOpen').onclick=()=>{if(!canCI())return;ciImg=null;ciR='SSR';ciForm.hidden=false;document.getElementById('ciOpen').hidden=true;document.getElementById('ciName').value='';
+  document.getElementById('ciPrev').hidden=true;document.getElementById('ciHint').textContent='사진을 고르면 도트 느낌으로 바뀌어요.';document.getElementById('ciMsg').textContent='';drawCiRar();};
+document.getElementById('ciCancel').onclick=()=>{ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canCI();};
+document.getElementById('ciFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{ciImg=await pixelate(f);const pv=document.getElementById('ciPrev');pv.src=ciImg;pv.hidden=false;document.getElementById('ciHint').textContent='이렇게 바뀌었어요! 다른 사진을 고르면 다시 바꿔요.';}
+  catch(err){document.getElementById('ciMsg').textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요.';}};
+ciForm.onsubmit=e=>{e.preventDefault();if(!canCI())return;const nm=document.getElementById('ciName'),msg=document.getElementById('ciMsg');
+  if(!ciImg){msg.textContent='먼저 사진을 골라 주세요.';return;}if(!nm.value.trim()){msg.textContent='아이템 이름을 적어 주세요.';nm.focus();return;}
+  const a=getCustom();a.push({id:Date.now(),k:'c'+Date.now(),n:nm.value.trim(),r:ciR,img:ciImg,by:ls.get('mr-user',''),d:Date.now()});ls.set('mr-items-custom',a);
+  ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canCI();drawInv();
+  document.getElementById('invSum').insertAdjacentHTML('beforeend',`<br>「${nm.value.trim().replace(/[<&>]/g,'')}」(${RAR[ciR].n})을 만들었어요! 이제 뽑기에서 나와요.`);};
+document.getElementById('invOpen').onclick=()=>{invWho='';ciForm.hidden=true;document.getElementById('ciOpen').hidden=!canCI();drawInv();invDlg.showModal();};
 
 /* ---------- 흔들목마: 우리가 하고 싶은 것 (DATE) ---------- */
 const dtDlg=document.getElementById('dtDlg');let dtTab='wish';
