@@ -520,6 +520,22 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .wk-belt img{width:96px;height:auto;image-rendering:pixelated;transition:transform .12s}
 .wk-belt.ok img{transform:scale(.6) translateY(30px);opacity:.3}.wk-belt.no{animation:g-shake .3s}
 .wk-pop{position:absolute;top:10px;right:14px;font-weight:700;color:#d4567a;font-size:15px}
+.wk-pick{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.wk-pick button{appearance:none;border:2px solid #f0d3b0;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;color:#7a5a4a;cursor:pointer}
+.wk-pick button[aria-pressed="true"]{background:#ffe3ea;border-color:#f3a6b8;color:#d4567a;font-weight:700}.wk-pick button:disabled{opacity:.5;cursor:default}
+.pr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px auto;max-width:360px}
+.pr-card{appearance:none;aspect-ratio:1;border:2px solid #f0d3b0;border-radius:10px;background:#ffcfdb;background-image:radial-gradient(#ffe6ed 2px,transparent 2.5px);background-size:12px 12px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.pr-card img{width:72%;image-rendering:pixelated;visibility:hidden}
+.pr-card.up{background:#fff;transform:rotateY(180deg) scaleX(-1)}.pr-card.up img{visibility:visible}
+.pr-card.got{background:#eaf7ea;border-color:#9fd3a5;cursor:default}.pr-card.no{animation:g-shake .3s}
+.pr-card:disabled{cursor:default}
+.rc-track{position:relative;margin:4px 0 10px;padding:4px 0;border-radius:10px;background:#eaf5e4;overflow:hidden}
+.rc-track::after{content:"";position:absolute;top:0;bottom:0;right:34px;width:6px;background:repeating-linear-gradient(#333 0 6px,#fff 6px 12px)}
+.rc-lane{position:relative;height:34px;border-bottom:1px dashed #cfe5c6}.rc-lane:last-child{border-bottom:none}
+.rc-lane small{position:absolute;left:6px;top:9px;font-size:10px;color:#8aa58a}
+.rc-lane i{position:absolute;top:2px;left:0;font-style:normal;font-size:24px;line-height:30px;transition:left .12s linear;transform:scaleX(-1)}
+.rc-lane.win{background:#fff6c8}
+#gpRace .bt-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#gpRace .bt-row button{white-space:nowrap;padding:8px 2px;font-size:12.5px;min-width:0}
 .wk-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wk-btns button{appearance:none;border:2px solid #f0d3b0;background:#fff;border-radius:12px;padding:8px 4px 6px;font:inherit;font-size:13px;color:#7a5a4a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
 .wk-btns button img{width:44px;image-rendering:pixelated}.wk-btns button kbd{font-size:10px;color:#b39aa6;font-family:inherit}
@@ -593,7 +609,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
 .du-box li span{flex:1;min-width:9em}.du-box li button{appearance:none;border:1px solid #f3cdd8;background:#fff;color:#d4567a;border-radius:999px;font:inherit;font-size:11.5px;padding:2px 9px;cursor:pointer}
 .du-box li button.ok{background:#f27a98;border-color:#d4567a;color:#fff}
 .gm-tile .dot{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:#ff5a7a;color:#fff;font-size:11px;font-style:normal}
-@media (prefers-reduced-motion:reduce){.card,.dice-big.roll{animation:none}.sc-cell::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.card,.dice-big.roll,.pr-card.no{animation:none}.pr-card,.rc-lane i{transition:none}.sc-cell::after{transition:none}}
 .bt-amt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;font-size:13px;color:#7a5a4a}
 .bt-amt input{width:6em;text-align:center}
 .bt-quick{display:flex;gap:4px}.bt-quick button{appearance:none;border:1px solid #f0d3b0;background:#fff6ec;color:#a0643c;border-radius:999px;font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}
@@ -957,12 +973,22 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
   <p class="sh-bal" id="jobBal" aria-live="polite"></p>
   <div class="tv-tabs" role="tablist" id="jobTabs"><button role="tab" aria-selected="true" data-p="work">아르바이트</button><button role="tab" aria-selected="false" data-p="games">게임</button></div>
   <div id="jobWork">
+    <div class="wk-pick" id="wkPick" role="group" aria-label="알바 고르기"><button type="button" data-j="sort">🍫 초콜릿 담기</button><button type="button" data-j="pair">🃏 짝 맞추기</button></div>
+    <div id="wkSort">
     <p class="sh-help">초콜릿을 알맞은 상자에 담아 주세요! 30초 동안 맞게 담은 만큼 🍫를 받아요. 5개 연속이면 보너스 +1<br>알바는 하루 5번 무료, 그다음부터는 초콜릿을 내면 횟수 제한 없이 더 할 수 있어요. (가진 🍫 100개까지 10개, 200개까지 20개… 100개마다 10개씩)</p>
     <div class="gm-bar"><span>담은 개수 <b id="wkScore">0</b></span><span class="gm-time"><i id="wkTime"></i></span><span>남은 시간 <b id="wkSec">30</b>초</span></div>
     <div class="wk-belt" id="wkBelt"><img id="wkItem" alt=""><span class="wk-pop" id="wkPop"></span></div>
     <div class="wk-btns" id="wkBtns"></div>
     <p class="gm-msg" id="wkMsg" role="status"></p>
     <div class="gm-f"><span class="gm-best" id="wkLeft"></span><button class="solid" id="wkStart">알바 시작</button></div>
+    </div>
+    <div id="wkPair" hidden>
+      <p class="sh-help">같은 그림 두 장을 찾아 주세요! 60초 안에 짝 하나마다 🍫3개, 다 찾으면 보너스 🍫10개에 남은 시간 3초마다 🍫1개 더<br>짝 맞추기는 하루 5번 무료, 그다음부터는 초콜릿 담기와 똑같이 초콜릿을 내면 더 할 수 있어요.</p>
+      <div class="gm-bar"><span>찾은 짝 <b id="prScore">0</b> / 8</span><span class="gm-time"><i id="prTime"></i></span><span>남은 시간 <b id="prSec">60</b>초</span></div>
+      <div class="pr-grid" id="prGrid"></div>
+      <p class="gm-msg" id="prMsg" role="status"></p>
+      <div class="gm-f"><span class="gm-best" id="prLeft"></span><button class="solid" id="prStart">짝 맞추기 시작</button></div>
+    </div>
   </div>
   <div id="jobGames" hidden>
   <p class="gm-left" id="gmLeft"></p>
@@ -992,6 +1018,9 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
       <section class="bt-card" id="gpRps"><h3>✊ 가위바위보</h3><p>이기면 <b>2배</b> · 비기면 돌려받기</p>
         <div class="rps-vs" aria-hidden="true"><span id="rpsMe">❔</span><b>VS</b><span id="rpsCom">❔</span></div>
         <div class="bt-row"><button class="solid bt-need" type="button" data-r="0">✌️ 가위</button><button class="solid bt-need" type="button" data-r="1">✊ 바위</button><button class="solid bt-need" type="button" data-r="2">✋ 보</button></div></section>
+      <section class="bt-card" id="gpRace"><h3>🏁 동물 달리기</h3><p>고른 동물이 1등 <b>4배</b> · 2등 <b>2배</b> · 3등 돌려받기 · 꼴등이면 <b>2배로 잃어요</b></p>
+        <div class="rc-track" id="rcTrack" aria-hidden="true"></div>
+        <div class="bt-row"><button class="solid bt-need" type="button" data-a="0">🐻 곰</button><button class="solid bt-need" type="button" data-a="1">🐰 토끼</button><button class="solid bt-need" type="button" data-a="2">🐱 고양이</button><button class="solid bt-need" type="button" data-a="3">🐶 강아지</button></div></section>
       <section class="bt-card" id="gpScratch"><h3>🎟 복권 긁기</h3><p>한 장 <b>🍫10</b> · 같은 그림 3개가 나오면 당첨! 🍫 100 · 💎 50 · ⭐ 30 · 🍀 20 · 🍓 10</p>
         <div class="sc-grid" id="scGrid"></div>
         <div class="bt-row"><button class="solid" type="button" id="scBuy">복권 사기 (🍫10)</button><button class="solid" type="button" id="scAll" hidden>한 번에 긁기</button></div></section>
@@ -2822,7 +2851,7 @@ const JOB_MAX=5,JOB_SEC=30,GACHA1=10,GACHA10=90;   // 하루 무료 알바 횟�
 // 무료 알바를 다 쓴 뒤 추가 알바 값: 가진 초콜릿 0~100개 → 🍫10, 101~200 → 20, 201~300 → 30 … (100개마다 10개씩, 끝없이)
 const playsLeft=()=>{const p=myShop().plays||{};return GAME_MAX-(p.d===dkey(today0())?p.n||0:0);};
 function usePlay(){if(playsLeft()<=0){say(`오늘 게임은 ${GAME_MAX}번을 다 했어요. 내일 또 만나요! (아이템 뽑기와 둘이 대결은 계속 할 수 있어요)`);const gm=document.getElementById('gcMsg');if(gm)gm.textContent=document.getElementById('btMsg').textContent;drawJobHead();return false;}
-  updShop(m=>{const d=dkey(today0()),p=m.plays||{};m.plays=p.d===d?{d,n:(p.n||0)+1}:{d,n:1};});return true;}   // 게임 한 판 시작할 때 하나 씀
+  updShop(m=>{const d=dkey(today0()),p=m.plays||{};m.plays=p.d===d?{d,n:(p.n||0)+1}:{d,n:1};});drawGmLeft();return true;}   // 게임 한 판 시작할 때 하나 씀
 const jobExtra=(c=myShop().choc)=>10*Math.max(1,Math.ceil(c/100));
 const GAME_MAX=20;   // 하루에 할 수 있는 게임 횟수 (모든 게임을 합쳐서, 아이템 뽑기와 둘이 대결은 빼고)
 const ITEM_IMG={};SHOP_ITEMS.forEach(it=>{ITEM_IMG[it.k]=it.img||pixIcon(it.s,it.p,6);});   // 닭발·계란찜·소고기는 냉장고 그림을 그대로 써요
@@ -2836,20 +2865,27 @@ const SHOP_RESET='reset-1';   // ← 초콜릿·아이템·알바 횟수를 모�
 const getShop=()=>{const v=ls.get('mr-shop',{});
   if(!isObj(v)||v._r!==SHOP_RESET){const n={_r:SHOP_RESET};if(isObj(v)&&Object.keys(v).length)ls.set('mr-shop',n);return n;}   // 예전 기록이면 비우고 처음부터
   return v;};
-const myShop=(u=ls.get('mr-user',''))=>{const s=getShop()[u]||{};return{choc:s.choc||0,items:s.items||{},shift:s.shift||{},earned:s.earned||0,pulls:s.pulls||0,plays:s.plays||{},betIn:s.betIn||0,betOut:s.betOut||0};};
+const myShop=(u=ls.get('mr-user',''))=>{const s=getShop()[u]||{};return{choc:s.choc||0,items:s.items||{},shift:s.shift||{},pair:s.pair||{},earned:s.earned||0,pulls:s.pulls||0,plays:s.plays||{},betIn:s.betIn||0,betOut:s.betOut||0};};
 function updShop(fn){const u=ls.get('mr-user','');if(!u)return;const all=getShop(),me=myShop(u);fn(me);all[u]=me;ls.set('mr-shop',all);}
 const shiftsLeft=()=>{const sh=myShop().shift;return JOB_MAX-(sh.d===dkey(today0())?sh.n||0:0);};
-const jobDlg=document.getElementById('jobDlg');let jobTab='work';
+const PAIR_MAX=5,PAIR_SEC=60;   // 짝 맞추기: 하루 횟수, 시간(초)
+const pairsLeft=()=>{const p=myShop().pair;return PAIR_MAX-(p.d===dkey(today0())?p.n||0:0);};
+const jobDlg=document.getElementById('jobDlg');let jobTab='work',wkJob='sort';
 function drawJobHead(){const m=myShop();document.getElementById('jobBal').innerHTML=`${meName()||''} 님의 초콜릿 <b>🍫 ${m.choc}</b>개`;
   jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===jobTab));
   document.getElementById('jobWork').hidden=jobTab!=='work';document.getElementById('jobGames').hidden=jobTab!=='games';
   if(jobTab==='games')drawGames();
+  document.querySelectorAll('#wkPick button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.j===wkJob);b.disabled=wk.on||pr.on;});
+  document.getElementById('wkSort').hidden=wkJob!=='sort';document.getElementById('wkPair').hidden=wkJob!=='pair';
+  {const pl=pairsLeft();document.getElementById('prLeft').textContent=pl>0?`오늘 남은 무료 짝 맞추기 ${pl} / ${PAIR_MAX}번`:`오늘 무료 짝 맞추기는 끝! 🍫${jobExtra(m.choc)}개를 내면 더 할 수 있어요`;
+    if(!pr.on){const b=document.getElementById('prStart');b.textContent=pl>0?(pr.done?'한 번 더':'짝 맞추기 시작'):`🍫${jobExtra(m.choc)} 내고 짝 맞추기`;b.disabled=pl<=0&&m.choc<jobExtra(m.choc);}}
   const left=shiftsLeft();document.getElementById('wkLeft').textContent=left>0?`오늘 남은 무료 알바 ${left} / ${JOB_MAX}번`:`오늘 무료 알바는 끝! 🍫${jobExtra(m.choc)}개를 내면 더 할 수 있어요`;
   if(!wk.on){const st=document.getElementById('wkStart');st.textContent=left>0?(wk.done?'한 번 더':'알바 시작'):`🍫${jobExtra(m.choc)} 내고 알바`;st.disabled=left<=0&&m.choc<jobExtra(m.choc);}
   {const AI=allItems(),on=Object.entries(RAR).filter(([k])=>AI.some(i=>i.r===k)),tot=on.reduce((a,[,r])=>a+r.w,0);   // 아이템이 없는 등급은 빼고 다시 계산
     document.getElementById('gcRateTxt').textContent=['N','R','SR','SSR'].map(k=>{const has=on.some(([x])=>x===k);return `${RAR[k].n} ${has?Math.round(RAR[k].w/tot*1000)/10+'%':'없음'}`;}).join(' · ');}
   document.getElementById('gc1').disabled=m.choc<GACHA1||gcBusy;document.getElementById('gc10').disabled=m.choc<GACHA10||gcBusy;}
-jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.onclick=()=>{if(wk.on)return;if(b.dataset.p==='games'&&jobTab!=='games')gameSel=null;jobTab=b.dataset.p;drawJobHead();});
+document.querySelectorAll('#wkPick button').forEach(b=>b.onclick=()=>{if(wk.on||pr.on)return;wkJob=b.dataset.j;drawJobHead();});
+jobDlg.querySelectorAll('#jobTabs button').forEach(b=>b.onclick=()=>{if(wk.on||pr.on)return;if(b.dataset.p==='games'&&jobTab!=='games')gameSel=null;jobTab=b.dataset.p;drawJobHead();});
 /* 게임장 게임 목록: 새 확률 게임을 만들 때는 여기에 한 줄 더하고, 게임 칸(panel)을 하나 만들면 돼요 */
 const GAMES=[
   {id:'gacha',ic:'🎁',n:'아이템 뽑기',d:'🍫10으로 아이템을 뽑아요'},
@@ -2859,12 +2895,13 @@ const GAMES=[
   {id:'hl',ic:'🔼',n:'하이로우',d:'높을까 낮을까, 맞힐수록 불어나요'},
   {id:'dice',ic:'🎲',n:'주사위 맞히기',d:'숫자 5배, 홀짝 2배'},
   {id:'rps',ic:'✊',n:'가위바위보',d:'이기면 2배, 비기면 그대로'},
+  {id:'race',ic:'🏁',n:'동물 달리기',d:'1등 4배, 2등 2배, 꼴등은 2배로 잃어요'},
   {id:'scratch',ic:'🎟',n:'복권 긁기',d:'🍫10으로 긁어서 최대 100'},
   {id:'duel',ic:'⚔️',n:'둘이 대결',d:'주훈 vs 건호 주사위 승부'}];
-const PANEL={coin:'gpCoin',slot:'gpSlot',bj:'gpBj',hl:'gpHl',dice:'gpDice',rps:'gpRps',scratch:'gpScratch',duel:'gpDuel'};   // 🍫 거는 게임 칸
+const PANEL={coin:'gpCoin',slot:'gpSlot',bj:'gpBj',hl:'gpHl',dice:'gpDice',rps:'gpRps',race:'gpRace',scratch:'gpScratch',duel:'gpDuel'};   // 🍫 거는 게임 칸
 let gameSel=null;
-function drawGames(){const menu=document.getElementById('gmMenu'),pl=playsLeft();
-  document.getElementById('gmLeft').innerHTML=gameSel==='duel'?'둘이 대결은 횟수 제한 없이 할 수 있어요':gameSel==='gacha'?'아이템 뽑기는 횟수 제한 없이 할 수 있어요':pl>0?`오늘 남은 게임 <b>${pl}</b> / ${GAME_MAX}번 (아이템 뽑기·둘이 대결은 제한 없음)`:`오늘 게임 ${GAME_MAX}번을 다 했어요 · 아이템 뽑기와 둘이 대결은 계속 할 수 있어요`;
+function drawGmLeft(){const pl=playsLeft();document.getElementById('gmLeft').innerHTML=gameSel==='duel'?'둘이 대결은 횟수 제한 없이 할 수 있어요':gameSel==='gacha'?'아이템 뽑기는 횟수 제한 없이 할 수 있어요':pl>0?`오늘 남은 게임 <b>${pl}</b> / ${GAME_MAX}번 (아이템 뽑기·둘이 대결은 제한 없음)`:`오늘 게임 ${GAME_MAX}번을 다 했어요 · 아이템 뽑기와 둘이 대결은 계속 할 수 있어요`;}
+function drawGames(){const menu=document.getElementById('gmMenu');drawGmLeft();
   document.getElementById('gmBack').hidden=!gameSel;menu.hidden=!!gameSel;
   document.getElementById('jobGacha').hidden=gameSel!=='gacha';
   const bet=!!PANEL[gameSel];document.getElementById('jobBet').hidden=!bet;
@@ -2872,9 +2909,35 @@ function drawGames(){const menu=document.getElementById('gmMenu'),pl=playsLeft()
   document.getElementById('btAmtRow').hidden=gameSel==='scratch';
   document.querySelector('#jobBet .bt-games').classList.add('one');if(bet)drawBet();if(gameSel==='duel')drawDuel();if(gameSel==='scratch')drawScratchBtns();
   if(!gameSel){menu.innerHTML='';GAMES.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='gm-tile';b.innerHTML='<i></i><b></b><small></small>';
-    b.querySelector('i').textContent=g.ic;b.querySelector('b').textContent=g.n;if(g.id==='duel'){const n=duelsForMe().length;if(n)b.querySelector('b').insertAdjacentHTML('beforeend',`<em class="dot">${n}</em>`);}b.querySelector('small').textContent=g.d;b.onclick=()=>{gameSel=g.id;document.getElementById('btMsg').textContent='';drawJobHead();};menu.appendChild(b);});}}
+    b.querySelector('i').textContent=g.ic;b.querySelector('b').textContent=g.n;if(g.id==='duel'){const n=duelsForMe().length;if(n)b.querySelector('b').insertAdjacentHTML('beforeend',`<em class="dot">${n}</em>`);}b.querySelector('small').textContent=g.d;b.onclick=()=>{gameSel=g.id;document.getElementById('btMsg').textContent='';if(g.id==='race')rcDraw(null,-1);drawJobHead();};menu.appendChild(b);});}}
 document.getElementById('gmBack').onclick=()=>{if(gcBusy||btBusy)return;gameSel=null;drawJobHead();};
 {const bx=document.getElementById('wkBtns');CHOC.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<img alt=""><span></span><kbd>${i+1}</kbd>`;b.querySelector('img').src=c.img;b.querySelector('span').textContent=c.n+' 상자';b.disabled=true;b.onclick=()=>wkAnswer(i);bx.appendChild(b);});}
+// 알바: 짝 맞추기 (아이템 그림 8쌍)
+let pr={on:false};
+function prTick(){const left=Math.max(0,pr.end-performance.now());document.getElementById('prSec').textContent=Math.ceil(left/1000);document.getElementById('prTime').style.width=(left/(PAIR_SEC*10))+'%';if(left<=0)prEnd(false);}
+function prDraw(){const g=document.getElementById('prGrid');g.innerHTML='';
+  (pr.cards||Array(16).fill(null)).forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='pr-card';const im=document.createElement('img');im.alt='';b.appendChild(im);
+    if(c){im.src=c.img;b.setAttribute('aria-label',(pr.up.includes(i)||pr.got[i])?c.n:`카드 ${i+1}`);if(pr.up.includes(i))b.classList.add('up');if(pr.got[i])b.classList.add('up','got');}
+    b.disabled=!pr.on||!c||pr.got[i];b.onclick=()=>prFlip(i);g.appendChild(b);});}
+function prFlip(i){if(!pr.on||pr.lock||pr.got[i]||pr.up.includes(i))return;pr.up.push(i);
+  const el=document.getElementById('prGrid').children[i];el.classList.add('up');el.setAttribute('aria-label',pr.cards[i].n);
+  if(pr.up.length<2)return;const [a,b]=pr.up;
+  if(pr.cards[a].k===pr.cards[b].k){pr.got[a]=pr.got[b]=true;pr.up=[];pr.n++;document.getElementById('prScore').textContent=pr.n;try{squeak(true);}catch(e){}
+    [a,b].forEach(k=>{const e=document.getElementById('prGrid').children[k];e.classList.add('got');e.disabled=true;});
+    document.getElementById('prMsg').textContent=`${pr.cards[a].n} 짝 찾았다! +🍫3`;if(pr.n===8)prEnd(true);}
+  else{pr.lock=true;try{squeak(false);}catch(e){}setTimeout(()=>{if(!pr.on)return;[a,b].forEach(k=>{const e=document.getElementById('prGrid').children[k];e.classList.remove('up');e.classList.add('no');setTimeout(()=>e.classList.remove('no'),300);e.setAttribute('aria-label',`카드 ${k+1}`);});pr.up=[];pr.lock=false;},650);}}
+document.getElementById('prStart').onclick=()=>{if(pr.on||wk.on)return;const free=pairsLeft()>0,cost=jobExtra();if(!free&&myShop().choc<cost)return;
+  updShop(m=>{const d=dkey(today0()),p=m.pair||{};m.pair=p.d===d?{d,n:(p.n||0)+1}:{d,n:1};if(!free)m.choc-=cost;});
+  const pool=allItems().slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const pick=pool.slice(0,8).map(it=>({k:it.k,n:it.n,img:itemImg(it)})),cards=[...pick,...pick];
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  pr={on:true,cards,up:[],got:Array(16).fill(false),n:0,lock:false,end:performance.now()+PAIR_SEC*1000,t:setInterval(prTick,100)};
+  document.getElementById('prScore').textContent='0';document.getElementById('prMsg').textContent='같은 그림 두 장을 찾아요!';prDraw();drawJobHead();};
+function prEnd(clear){if(!pr.on)return;clearInterval(pr.t);pr.on=false;
+  const secLeft=Math.max(0,Math.ceil((pr.end-performance.now())/1000)),bonus=clear?10+Math.floor(secLeft/3):0,pay=pr.n*3+bonus;
+  if(pay)updShop(m=>{m.choc+=pay;m.earned+=pay;});
+  document.getElementById('prMsg').textContent=clear?`다 찾았어요! 🍫 ${pay}개를 받았어요 (보너스 ${bonus}개 포함).`:pay?`시간 끝! 짝 ${pr.n}개, 🍫 ${pay}개를 받았어요.`:'시간 끝! 다음엔 꼭 찾아봐요.';
+  pr.cards.forEach((c,i)=>{if(!pr.got[i])pr.up.push(i);});prDraw();pr.done=true;drawJobHead();}
 // 알바: 초콜릿 분류하기
 let wk={on:false};
 function wkNext(){wk.cur=Math.floor(Math.random()*3);const it=document.getElementById('wkItem');it.src=CHOC[wk.cur].img;it.alt=CHOC[wk.cur].n+' 초콜릿';}
@@ -2883,7 +2946,7 @@ function wkAnswer(i){if(!wk.on)return;const belt=document.getElementById('wkBelt
     document.getElementById('wkScore').textContent=wk.score;setTimeout(()=>{belt.classList.remove('ok');if(wk.on)wkNext();},120);}
   else{wk.combo=0;pop.textContent='앗!';belt.classList.add('no');try{squeak(false);}catch(e){}}}
 function wkTick(){const left=Math.max(0,wk.end-performance.now());document.getElementById('wkSec').textContent=Math.ceil(left/1000);document.getElementById('wkTime').style.width=(left/(JOB_SEC*10))+'%';if(left<=0)wkEnd();}
-document.getElementById('wkStart').onclick=()=>{if(wk.on)return;const free=shiftsLeft()>0,cost=jobExtra();if(!free&&myShop().choc<cost)return;
+document.getElementById('wkStart').onclick=()=>{if(wk.on||pr.on)return;const free=shiftsLeft()>0,cost=jobExtra();if(!free&&myShop().choc<cost)return;
   updShop(m=>{const d=dkey(today0());m.shift=m.shift.d===d?{d,n:(m.shift.n||0)+1}:{d,n:1};if(!free)m.choc-=cost;});   // 무료 횟수를 쓰거나, 다 썼으면 가진 초콜릿에 따라 값을 내고 시작
   wk={on:true,score:0,combo:0,bonus:0,end:performance.now()+JOB_SEC*1000,t:setInterval(wkTick,100)};
   document.getElementById('wkScore').textContent='0';document.getElementById('wkMsg').textContent='초콜릿을 알맞은 상자에! (키보드 1·2·3도 돼요)';document.getElementById('wkPop').textContent='';
@@ -2894,7 +2957,7 @@ function wkEnd(){if(!wk.on)return;clearInterval(wk.t);wk.on=false;const pay=wk.s
   document.getElementById('wkMsg').textContent=pay?`수고했어요! 🍫 ${pay}개를 받았어요${wk.bonus?` (보너스 ${wk.bonus}개 포함)`:''}.`:'이번엔 하나도 못 담았어요. 다시 해 볼까요?';
   wk.done=true;drawJobHead();}
 jobDlg.addEventListener('keydown',e=>{if(!wk.on)return;const i={'1':0,'2':1,'3':2}[e.key];if(i!==undefined){e.preventDefault();wkAnswer(i);}});
-jobDlg.addEventListener('close',()=>{if(wk.on)wkEnd();});
+jobDlg.addEventListener('close',()=>{if(wk.on)wkEnd();if(pr.on)prEnd(false);});
 // 뽑기
 let gcBusy=false;
 function rollOne(minR){const AI=allItems(),pool=Object.entries(RAR).filter(([k])=>(!minR||k!=='N')&&AI.some(i=>i.r===k)),tot=pool.reduce((a,[,r])=>a+r.w,0);let x=Math.random()*tot,rk='N';
@@ -3076,6 +3139,19 @@ document.querySelectorAll('#gpRps [data-r]').forEach(b=>b.onclick=()=>{if(btBusy
   const tk=setInterval(()=>{ce.textContent=RPS[i++%3];},90);
   setTimeout(()=>{clearInterval(tk);ce.textContent=RPS[com];const r=(me-com+3)%3;   // 1: 이김, 0: 비김, 2: 짐
     betDone(bet,r===1?bet*2:r===0?bet:0,`컴퓨터는 ${RPSN[com]}! ${r===1?'이겼어요.':r===0?'비겼어요.':'졌어요.'}`);},reduce()?0:700);});
+// 동물 달리기: 네 마리가 똑같은 확률로 달려요. 1등을 맞히면 4배
+const RACERS=[['🐻','곰'],['🐰','토끼'],['🐱','고양이'],['🐶','강아지']];
+function rcDraw(pos,win){const t=document.getElementById('rcTrack');if(!t.children.length)RACERS.forEach(([e,n])=>{const l=document.createElement('div');l.className='rc-lane';l.innerHTML=`<small>${n}</small><i>${e}</i>`;t.appendChild(l);});
+  [...t.children].forEach((l,i)=>{l.querySelector('i').style.left=`calc(44px + (100% - 104px) * ${(pos?pos[i]:0)/100})`;l.classList.toggle('win',win===i);});}
+document.querySelectorAll('#gpRace [data-a]').forEach(b=>b.onclick=()=>{if(btBusy)return;const bet=betAmt();if(!bet)return;
+  if(myShop().choc<bet*2){say(`꼴등이면 2배로 잃어서, 건 초콜릿의 2배(🍫${bet*2}개)가 있어야 해요.`);return;}if(!usePlay())return;btBusy=true;drawBet();
+  const pick=+b.dataset.a,pos=[0,0,0,0],frames=[];let win=-1;
+  while(win<0){for(let i=0;i<4;i++)pos[i]+=Math.random()*5;frames.push(pos.slice());const top=Math.max(...pos);if(top>=100){const c=[0,1,2,3].filter(i=>pos[i]===top);win=c[0];}}
+  say('준비… 출발! 🏁');rcDraw(null,-1);let f=0;const fin=()=>{rcDraw(frames[frames.length-1].map(v=>Math.min(100,v)),win);
+    const last=frames[frames.length-1],rank=1+last.filter((v,i)=>i!==pick&&(v>last[pick]||(v===last[pick]&&i<pick))).length;   // 고른 동물의 순위
+    const nm=k=>RACERS[k][1]+('곰'===RACERS[k][1]?'이':'가');
+    betDone(bet,[0,bet*4,bet*2,bet,-bet][rank],`${RACERS[win][0]} ${nm(win)} 1등! ${rank===1?'맞혔어요.':`${RACERS[pick][0]} ${nm(pick)} ${rank===4?'꼴등…':rank+'등!'}`}`);};
+  if(reduce()){fin();return;}const tk=setInterval(()=>{if(f>=frames.length){clearInterval(tk);fin();return;}rcDraw(frames[f++].map(v=>Math.min(100,v)),-1);},110);});
 // 복권 긁기: 사는 순간 당첨 여부가 정해지고, 긁어서 확인해요
 const SC_PRICE=10,SC_SYM=['🍫','💎','⭐','🍀','🍓'],SC_PRIZE={'🍫':100,'💎':50,'⭐':30,'🍀':20,'🍓':10},SC_ODDS=[['🍫',.02],['💎',.04],['⭐',.06],['🍀',.10],['🍓',.15]];
 let sc=null;
