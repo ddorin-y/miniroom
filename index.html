@@ -1063,7 +1063,7 @@ body{margin:0;color:var(--ink);background-color:var(--bg);
     <p class="sp-have" id="spHave"></p>
     <section class="sp-card"><div class="sp-ic" aria-hidden="true">🎫</div><div class="sp-t"><b>알바 이용권</b><small>무료 알바 5번을 다 쓴 뒤 한 번 더 할 수 있어요. 초콜릿 담기·짝 맞추기 둘 다 써요.<br>값은 가진 초콜릿에 따라 달라요: 100개까지 🍫10, 200개까지 🍫20… 100개마다 10개씩</small></div>
       <div class="sp-buy"><button class="solid" type="button" id="spJob">사기</button></div></section>
-    <section class="sp-card"><div class="sp-ic" aria-hidden="true">🎟</div><div class="sp-t"><b>게임 이용권</b><small>하루 게임 30번을 다 쓴 뒤 한 판 더 할 수 있어요. (아이템 뽑기·둘이 대결은 원래 제한 없음)</small></div>
+    <section class="sp-card"><div class="sp-ic" aria-hidden="true">🎟</div><div class="sp-t"><b>게임 이용권</b><small>하루 게임 30번을 다 쓴 뒤 한 판 더 할 수 있어요. (아이템 뽑기·둘이 대결은 원래 제한 없음)<br>값은 가진 초콜릿에 따라 달라요: 200개까지 🍫10, 그다음부터 100개마다 🍫5씩 · 10장은 5% 할인</small></div>
       <div class="sp-buy"><button class="solid" type="button" id="spGame1">1장 · 🍫10</button><button class="solid" type="button" id="spGame10">10장 · 🍫95</button></div></section>
     <section class="sp-card sp-gift"><div class="sp-ic" aria-hidden="true">🍫</div><div class="sp-t"><b id="spGiftT">초콜릿 선물하기</b><small id="spGiftS"></small>
       <form class="sp-gf" id="spGiftForm"><input type="number" id="spGiftN" min="1" step="1" value="10" inputmode="numeric" aria-label="선물할 초콜릿 개수"><span>개</span><input id="spGiftMsg" maxlength="40" placeholder="한마디 (안 써도 돼요)" aria-label="선물에 남길 한마디"><button class="solid" type="submit">선물하기</button></form></div></section>
@@ -2890,7 +2890,8 @@ const playsLeft=()=>{const p=myShop().plays||{};return GAME_MAX-(p.d===dkey(toda
 const tixOf=(u)=>{const t=myShop(u).tix||{};return{job:t.job||0,game:t.game||0};};   // 아이템 숍에서 산 이용권 (날이 바뀌어도 남아요)
 const useTix=k=>updShop(m=>{m.tix=Object.assign({job:0,game:0},m.tix);m.tix[k]=Math.max(0,(m.tix[k]||0)-1);});
 const canPlay=()=>playsLeft()>0||tixOf().game>0;
-const GAME_TIX1=10,GAME_TIX10=95;   // 게임 이용권 값: 1장, 10장 묶음
+// 게임 이용권 값: 1장 = 가진 초콜릿 100개마다 🍫5 (최소 10) → 0~200개 10, 300개 15, 500개 25, 1000개 50 …  10장 묶음 = 1장 값 × 9.5
+const gameTix1=(c=myShop().choc)=>Math.max(10,5*Math.ceil(c/100)),gameTix10=(c=myShop().choc)=>Math.round(gameTix1(c)*9.5);
 function usePlay(){if(playsLeft()<=0&&tixOf().game>0){useTix('game');drawGmLeft();return true;}   // 무료 횟수를 다 썼으면 게임 이용권을 한 장 써요
   if(playsLeft()<=0){say(`오늘 게임 ${GAME_MAX}번을 다 했어요. 아이템 숍에서 게임 이용권을 사면 더 할 수 있어요! (아이템 뽑기와 둘이 대결은 계속 할 수 있어요)`);const gm=document.getElementById('gcMsg');if(gm)gm.textContent=document.getElementById('btMsg').textContent;drawJobHead();return false;}
   updShop(m=>{const d=dkey(today0()),p=m.plays||{};m.plays=p.d===d?{d,n:(p.n||0)+1}:{d,n:1};});drawGmLeft();return true;}   // 게임 한 판 시작할 때 하나 씀
@@ -2966,7 +2967,7 @@ function drawTown(){const cv=document.getElementById('twBg');if(!cv.dataset.done
 function drawShop(){const me=ls.get('mr-user',''),you=OTHER[me],m=myShop(),T=tixOf(),jp=jobExtra(m.choc);
   document.getElementById('spHave').innerHTML=`가진 이용권 · 🎫 알바 <b>${T.job}</b>장 · 🎟 게임 <b>${T.game}</b>장`;
   const j=document.getElementById('spJob');j.textContent=`1장 · 🍫${jp}`;j.disabled=m.choc<jp;
-  document.getElementById('spGame1').disabled=m.choc<GAME_TIX1;document.getElementById('spGame10').disabled=m.choc<GAME_TIX10;
+  {const g1=gameTix1(m.choc),g10=gameTix10(m.choc),a=document.getElementById('spGame1'),b=document.getElementById('spGame10');a.textContent=`1장 · 🍫${g1}`;b.textContent=`10장 · 🍫${g10}`;a.disabled=m.choc<g1;b.disabled=m.choc<g10;}
   document.getElementById('spGiftT').textContent=`${NM[you]||'상대'}에게 초콜릿 선물하기`;
   document.getElementById('spGiftS').textContent=`보내는 즉시 ${NM[you]||'상대'}에게 가요. ${josaIG(NM[you]||'상대')} 미니룸을 열면 선물 창이 떠요.`;}
 const spSay=t=>{document.getElementById('spMsg').textContent=t;};
@@ -2974,8 +2975,8 @@ function buyTix(k,n,cost){if(myShop().choc<cost){spSay(`초콜릿이 모자라�
   updShop(m=>{m.choc-=cost;m.tix=Object.assign({job:0,game:0},m.tix);m.tix[k]=(m.tix[k]||0)+n;});try{squeak(true);}catch(e){}
   spSay(`${k==='job'?'🎫 알바':'🎟 게임'} 이용권 ${n}장을 샀어요!`);drawJobHead();}
 document.getElementById('spJob').onclick=()=>buyTix('job',1,jobExtra());
-document.getElementById('spGame1').onclick=()=>buyTix('game',1,GAME_TIX1);
-document.getElementById('spGame10').onclick=()=>buyTix('game',10,GAME_TIX10);
+document.getElementById('spGame1').onclick=()=>buyTix('game',1,gameTix1());
+document.getElementById('spGame10').onclick=()=>buyTix('game',10,gameTix10());
 document.getElementById('spGiftForm').onsubmit=e=>{e.preventDefault();const me=ls.get('mr-user',''),you=OTHER[me],n=Math.floor(+document.getElementById('spGiftN').value||0),c=myShop().choc;if(!me||!you)return;
   if(n<1){spSay('1개 이상 골라 주세요.');return;}if(n>c){spSay(`초콜릿이 모자라요. (지금 🍫${c}개)`);return;}
   updShop(s=>{s.choc-=n;});const id=Date.now(),a=getRg();a.push({id,from:me,to:you,kind:'c',k:null,n,msg:document.getElementById('spGiftMsg').value.trim(),st:'wait',d:id});ls.set('mr-room-gifts',a);
